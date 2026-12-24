@@ -549,3 +549,112 @@ h1 span::after { background: linear-gradient(90deg, #79c65f, #c1ef91, transparen
   .footer-note, .footer-links { grid-column: 1; grid-row: auto; }
   .footer-note { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 }
+
+
+/* ===== Fine-tuning: original logo colour, balanced type, centered footer ===== */
+.brand img,
+.footer-brand img {
+  filter: none !important;
+}
+.hero-logo {
+  filter: drop-shadow(0 22px 30px rgba(90, 164, 86, .13));
+}
+.hero-art:hover .hero-logo {
+  filter: drop-shadow(0 30px 38px rgba(90, 164, 86, .18));
+}
+
+/* Slightly smaller, more balanced typography */
+h1 {
+  font-size: clamp(44px, 4.55vw, 66px);
+  line-height: 1.10;
+  letter-spacing: -2.8px;
+}
+.hero-lead { font-size: 17px; line-height: 1.8; }
+.site-nav { font-size: 15px; gap: 34px; }
+.section-heading h2, .approach-heading h2 { font-size: clamp(32px, 3vw, 42px); }
+.approach-heading h2 { font-size: clamp(35px, 3.3vw, 45px); }
+.docking-content h2 { font-size: 30px; }
+.join-inner h2 { font-size: 28px; }
+.tool-card h3 { font-size: 19px; }
+.tool-card p { font-size: 14px; }
+
+.footer-inner {
+  grid-template-columns: 1fr 1.35fr 1fr;
+  align-items: center;
+  column-gap: 28px;
+  row-gap: 12px;
+}
+.footer-note {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 0;
+  text-align: center;
+  line-height: 1.55;
+  font-size: 13px;
+}
+.footer-copy {
+  display: block;
+  color: #91a992;
+  font-size: 12px;
+  text-align: center;
+}
+.footer-links {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  align-items: center;
+  white-space: nowrap;
+}
+.footer-inner small { display: none; }
+
+@media (max-width: 1100px) {
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .footer-brand { grid-column: 1; grid-row: 1; }
+  .footer-note {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .footer-links {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+@media (max-width: 760px) {
+  h1 {
+    font-size: clamp(39px, 9vw, 51px);
+    line-height: 1.11;
+    letter-spacing: -2px;
+  }
+  .hero-lead { font-size: 16px; }
+  .site-nav { font-size: 16px; }
+  .section-heading h2 { font-size: 31px; }
+  .approach-heading h2 { font-size: 35px; }
+  .docking-content h2 { font-size: 26px; }
+  .join-inner h2 { font-size: 25px; }
+  .footer-inner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 13px;
+  }
+  .footer-brand,
+  .footer-note,
+  .footer-links {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: center;
+  }
+  .footer-note { align-items: center; }
+  .footer-links { justify-content: center; }
+}
