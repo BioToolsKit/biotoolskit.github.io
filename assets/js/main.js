@@ -79,33 +79,87 @@
     sections.forEach(section => sectionObserver.observe(section));
   }
 
-  // AOS-inspired staggered reveals for the page's main content groups.
-  const revealTargets = [
-    ".hero-copy", ".hero-art", ".section-heading", ".tool-card",
-    ".docking-symbol", ".docking-content", ".docking-meta",
-    ".approach-heading", ".principle", ".join-inner > *"
-  ];
-  const revealElements = [...new Set(revealTargets.flatMap(selector => [...document.querySelectorAll(selector)]))];
-
-  if (!reduceMotion && "IntersectionObserver" in window) {
-    revealElements.forEach((element, index) => {
-      element.classList.add("reveal");
-      if (element.classList.contains("tool-card")) {
-        element.style.setProperty("--reveal-delay", (index % 4) * 85 + "ms");
-      } else if (element.classList.contains("principle")) {
-        element.style.setProperty("--reveal-delay", (index % 4) * 95 + "ms");
-      }
+  // Element-by-element entrance choreography: each content item enters on its own.
+  const enterItems = new Set();
+  const prepareEnter = (element, direction = "up", delay = 0) => {
+    if (!element || enterItems.has(element)) return;
+    element.classList.add("enter-item", `enter-${direction}`);
+    element.style.setProperty("--enter-delay", `${delay}ms`);
+    enterItems.add(element);
+  };
+  const prepareGroup = (selector, direction, step = 70, initial = 0) => {
+    document.querySelectorAll(selector).forEach((element, index) => {
+      prepareEnter(element, direction, initial + index * step);
     });
+  };
 
-    const revealObserver = new IntersectionObserver((entries, observer) => {
+  // Header and hero: brand/navigation arrive first, then the copy and emblem.
+  prepareGroup(".brand", "left", 0);
+  prepareGroup(".site-nav a", "up", 65, 90);
+  prepareGroup(".menu-toggle", "scale", 0);
+  prepareGroup(".hero-copy > .eyebrow", "left", 0);
+  prepareGroup(".hero-copy > h1", "left", 0, 100);
+  prepareGroup(".hero-copy > .hero-lead", "left", 0, 210);
+  prepareGroup(".hero-copy > .hero-actions", "up", 0, 320);
+  prepareGroup(".hero-copy > .hero-values", "up", 0, 430);
+  prepareGroup(".hero-art > .hero-logo", "scale", 0, 220);
+  prepareGroup(".hero-art > .art-caption", "right", 0, 360);
+
+  // Section titles: eyebrow and heading enter from the left; descriptions from the right.
+  prepareGroup(".section-heading .eyebrow", "left");
+  prepareGroup(".section-heading h2", "left", 0, 90);
+  prepareGroup(".section-heading > p", "right", 0, 180);
+
+  // Each card's icon, status, title, description and action gets its own short delay.
+  document.querySelectorAll(".tool-card").forEach(card => {
+    card.querySelectorAll(".tool-icon, .tool-card-top, h3, p, .card-link, .card-note")
+      .forEach((element, index) => {
+        const direction = element.matches(".tool-icon") ? "scale"
+          : element.matches(".card-link, .card-note") ? "right"
+          : element.matches(".tool-card-top") ? "left" : "up";
+        prepareEnter(element, direction, index * 65);
+      });
+  });
+
+  // Feature band elements arrive from their own visual directions.
+  prepareGroup(".docking-symbol", "scale");
+  prepareGroup(".docking-content .eyebrow", "left");
+  prepareGroup(".docking-content h2", "left", 0, 85);
+  prepareGroup(".docking-content p", "left", 0, 170);
+  prepareGroup(".docking-meta > *", "right", 90);
+
+  // The approach statement and each principle's number/title/body are independent.
+  prepareGroup(".approach-heading .eyebrow", "left");
+  prepareGroup(".approach-heading h2", "left", 0, 90);
+  prepareGroup(".approach-heading p", "left", 0, 190);
+  document.querySelectorAll(".principle").forEach((principle, index) => {
+    prepareEnter(principle.querySelector(".principle-number"), "left", index * 80);
+    prepareEnter(principle.querySelector("h3"), "up", index * 80 + 65);
+    prepareEnter(principle.querySelector("p"), "right", index * 80 + 125);
+  });
+
+  // Closing CTA and footer receive a final, balanced stagger.
+  prepareGroup(".join-inner .eyebrow", "left");
+  prepareGroup(".join-inner h2", "left", 0, 85);
+  prepareGroup(".join-inner p", "left", 0, 170);
+  prepareGroup(".join-inner .button", "right", 0, 180);
+  prepareGroup(".footer-brand", "left");
+  prepareGroup(".footer-copy", "up", 0, 90);
+  prepareGroup(".footer-links a", "right", 75, 130);
+
+  if (reduceMotion) {
+    enterItems.forEach(element => element.classList.add("is-entered"));
+  } else if ("IntersectionObserver" in window) {
+    const enterObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
+        entry.target.classList.add("is-entered");
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.10, rootMargin: "0px 0px -35px 0px" });
-
-    revealElements.forEach(element => revealObserver.observe(element));
+    }, { threshold: 0.08, rootMargin: "0px 0px -28px 0px" });
+    enterItems.forEach(element => enterObserver.observe(element));
+  } else {
+    enterItems.forEach(element => element.classList.add("is-entered"));
   }
 
   // Pointer-following green light in the hero, similar to the reference site's glow.
