@@ -72,3 +72,109 @@ h1 {
   .footer-inner > p, .footer-links { font-size: 12px; }
   .footer-inner small { font-size: 11px; }
 }
+
+
+/* Final site-wide typography system: Montserrat everywhere */
+html {
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+}
+body,
+body * ,
+body *::before,
+body *::after {
+  font-family: "Montserrat", "Segoe UI", Arial, sans-serif !important;
+}
+body {
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+/* Header and navigation */
+.brand,
+.footer-brand { font-size: 27px; }
+.site-nav,
+.site-nav a { font-size: 17px; }
+.menu-toggle { font: inherit; }
+
+/* Hero */
+.eyebrow { font-size: 13px; letter-spacing: 2px; }
+h1 {
+  font-size: clamp(50px, 5.7vw, 74px);
+  line-height: 1.12;
+  letter-spacing: -2.8px;
+}
+.hero-lead { font-size: 20px; line-height: 1.8; }
+.button { font-size: 17px; min-height: 54px; }
+.hero-values { font-size: 15px; }
+.art-caption { font-size: 14px; }
+
+/* Section headings and tool cards */
+.section-heading h2,
+.approach-heading h2 { font-size: 44px; line-height: 1.2; }
+.section-heading > p,
+.approach-heading p { font-size: 17px; line-height: 1.8; }
+.tool-card h3 { font-size: 21px; line-height: 1.35; }
+.tool-card p { font-size: 16px; line-height: 1.8; }
+.status { font-size: 13px; }
+.card-index { font-size: 13px; }
+.card-link { font-size: 15px; }
+.card-note { font-size: 14px; }
+
+/* Featured project, principles and footer */
+.docking-content h2 { font-size: 35px; }
+.docking-content p { font-size: 16px; line-height: 1.8; }
+.status-light { font-size: 14px; }
+.docking-engine { font-size: 14px; }
+.principle-number { font-size: 15px; }
+.principle h3 { font-size: 20px; }
+.principle p { font-size: 16px; line-height: 1.75; }
+.join-inner h2 { font-size: 32px; }
+.join-inner p { font-size: 16px; line-height: 1.75; }
+.footer-brand { font-size: 21px; }
+.footer-inner > p,
+.footer-links { font-size: 14px; }
+.footer-inner small { font-size: 13px; }
+
+/* Form controls and interactive text inherit the same typography */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Comfortable mobile reading sizes */
+@media (max-width: 700px) {
+  html { font-size: 17px; }
+  body { font-size: 17px; }
+  .brand { font-size: 24px; }
+  .site-nav,
+  .site-nav a { font-size: 18px; }
+  .eyebrow { font-size: 12px; }
+  .hero h1 { font-size: clamp(44px, 10vw, 54px); line-height: 1.12; }
+  .hero-lead { font-size: 18px; }
+  .button { font-size: 16px; min-height: 52px; }
+  .hero-values { font-size: 13px; }
+  .art-caption { font-size: 13px; }
+  .section-heading h2 { font-size: 35px; }
+  .section-heading > p { font-size: 16px; }
+  .tool-card h3 { font-size: 21px; }
+  .tool-card p { font-size: 16px; }
+  .status,
+  .card-index { font-size: 13px; }
+  .card-link,
+  .card-note { font-size: 14px; }
+  .docking-content h2 { font-size: 29px; }
+  .docking-content p { font-size: 15px; }
+  .approach-heading h2 { font-size: 39px; }
+  .approach-heading p { font-size: 16px; }
+  .principle h3 { font-size: 19px; }
+  .principle p { font-size: 15px; }
+  .join-inner h2 { font-size: 28px; }
+  .join-inner p { font-size: 15px; }
+  .footer-brand { font-size: 20px; }
+  .footer-inner > p,
+  .footer-links { font-size: 13px; }
+  .footer-inner small { font-size: 12px; }
+}
