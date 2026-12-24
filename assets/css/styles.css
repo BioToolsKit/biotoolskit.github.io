@@ -1192,3 +1192,188 @@ h1 span::after { height: 3px; bottom: -6px; opacity: .72; }
     animation: none !important;
   }
 }
+
+
+/* =========================================================
+   COMPACT LAYOUT + PREMIUM MICRO-INTERACTIONS
+   Scope: spacing, box dimensions and hover states only.
+   ========================================================= */
+
+/* Reduce excess vertical space without changing the page structure. */
+.hero-grid {
+  padding-top: 16px;
+  padding-bottom: 28px;
+  gap: clamp(26px, 4vw, 58px);
+}
+.hero-art { min-height: 440px; }
+.hero-logo { width: min(390px, 78%); }
+.art-glow { width: 390px; height: 390px; }
+.art-orbit-one { width: 425px; height: 425px; }
+.art-orbit-two { width: 365px; height: 365px; }
+
+.section { padding: 72px 0; }
+.section-heading { margin-bottom: 27px; gap: 30px; }
+.tool-grid { gap: 15px; }
+.tool-card {
+  min-height: 244px;
+  padding: 18px 18px 17px;
+  border-radius: 16px;
+}
+.tool-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  margin-bottom: 12px;
+  font-size: 25px;
+}
+.tool-card-top { margin-bottom: 8px; gap: 7px; }
+.tool-card h3 { margin-bottom: 7px; line-height: 1.3; }
+.tool-card p { margin-bottom: 13px; line-height: 1.62; }
+.status-planned { padding: 5px 9px; }
+
+.docking-inner {
+  min-height: 178px;
+  padding-top: 25px;
+  padding-bottom: 25px;
+  gap: 25px;
+}
+.docking-symbol { width: 88px; height: 88px; border-radius: 22px; }
+.docking-symbol img { width: 68px; }
+.docking-content h2 { margin-top: 6px; margin-bottom: 7px; }
+
+.approach-grid { gap: 60px; }
+.principle { padding-top: 15px; padding-bottom: 15px; }
+.principle p { line-height: 1.62; }
+
+.join-section { padding-top: 35px; padding-bottom: 35px; }
+.join-inner { gap: 30px; }
+.site-footer { padding-top: 25px; padding-bottom: 25px; }
+
+/* Rich hover response: tighter lift, light-tracking and crisp edge glow. */
+@media (hover: hover) and (pointer: fine) {
+  .tool-card {
+    transition:
+      transform .42s cubic-bezier(.2,.8,.2,1),
+      box-shadow .42s ease,
+      border-color .35s ease,
+      background .35s ease;
+  }
+  .tool-card.reveal.is-visible:hover {
+    transform: translateY(-6px) perspective(1000px)
+      rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+    box-shadow:
+      0 20px 42px rgba(0,0,0,.28),
+      0 0 0 1px rgba(174,230,139,.13),
+      0 0 28px rgba(132,194,91,.10);
+    border-color: rgba(174,230,139,.48);
+  }
+  .tool-card:hover .tool-icon {
+    transform: translateY(-3px) rotate(-6deg) scale(1.07);
+    box-shadow: 0 9px 22px rgba(47,138,67,.22);
+  }
+  .tool-card:hover .card-link span {
+    transform: translateX(6px);
+  }
+  .tool-card:hover .card-index {
+    color: #b7e98f;
+    text-shadow: 0 0 14px rgba(174,230,139,.3);
+  }
+  .tool-card:hover .status-planned {
+    border-color: rgba(174,230,139,.18);
+    background: rgba(174,230,139,.12);
+    color: #d1e9c1;
+  }
+
+  .button {
+    transition:
+      transform .32s cubic-bezier(.2,.8,.2,1),
+      box-shadow .32s ease,
+      border-color .32s ease,
+      background .32s ease;
+  }
+  .button:hover {
+    transform: translateY(-3px);
+  }
+  .button-primary:hover {
+    box-shadow:
+      0 16px 34px rgba(22,102,58,.3),
+      0 0 0 5px rgba(174,234,131,.11),
+      0 0 28px rgba(150,218,105,.12);
+  }
+  .button-quiet:hover,
+  .button-white:hover {
+    box-shadow: 0 15px 32px rgba(0,0,0,.24), 0 0 22px rgba(150,218,105,.09);
+  }
+
+  .site-nav a {
+    transition: color .28s ease, transform .28s ease;
+  }
+  .site-nav a:hover {
+    transform: translateY(-2px);
+    text-shadow: 0 0 18px rgba(176,230,137,.16);
+  }
+
+  .art-chip:hover {
+    transform: translateY(-5px) scale(1.04);
+    border-color: rgba(188,232,166,.42);
+    box-shadow: 0 16px 36px rgba(0,0,0,.3), 0 0 20px rgba(151,211,112,.12);
+  }
+  .docking-band:hover .docking-symbol {
+    transform: translateY(-5px) rotate(-4deg) scale(1.035);
+    box-shadow: 0 18px 38px rgba(0,0,0,.25), 0 0 28px rgba(151,211,112,.14);
+  }
+  .principle:hover {
+    padding-left: 12px;
+    background: linear-gradient(90deg, rgba(153,207,113,.07), transparent 76%);
+  }
+  .footer-links a:hover {
+    transform: translateY(-2px);
+    text-shadow: 0 0 14px rgba(176,230,137,.2);
+  }
+  .brand:hover img,
+  .footer-brand:hover img {
+    transform: translateY(-2px) scale(1.045);
+    box-shadow: 0 9px 22px rgba(0,0,0,.24), 0 0 18px rgba(151,211,112,.12);
+  }
+}
+
+/* Keep the compact proportions on tablets and phones. */
+@media (max-width: 1100px) {
+  .section { padding-top: 62px; padding-bottom: 62px; }
+  .hero-art { min-height: 390px; }
+  .docking-inner { min-height: 165px; }
+  .approach-grid { gap: 42px; }
+}
+@media (max-width: 760px) {
+  .hero-grid { padding-top: 32px; padding-bottom: 34px; }
+  .hero-art { min-height: 285px; }
+  .hero-logo { width: min(260px, 68%); }
+  .art-glow { width: 275px; height: 275px; }
+  .art-orbit-one { width: 310px; height: 310px; }
+  .art-orbit-two { width: 270px; height: 270px; }
+  .section { padding-top: 54px; padding-bottom: 54px; }
+  .section-heading { margin-bottom: 21px; }
+  .tool-card { min-height: 0; padding: 17px 17px 16px; }
+  .tool-icon { width: 40px; height: 40px; margin-bottom: 10px; }
+  .tool-card p { margin-bottom: 11px; }
+  .docking-inner { min-height: 0; padding-top: 25px; padding-bottom: 25px; }
+  .approach-grid { gap: 25px; }
+  .principle { padding-top: 13px; padding-bottom: 13px; }
+  .join-section { padding-top: 30px; padding-bottom: 30px; }
+  .site-footer { padding-top: 22px; padding-bottom: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-card,
+  .tool-icon,
+  .button,
+  .site-nav a,
+  .art-chip,
+  .docking-symbol,
+  .principle,
+  .footer-links a,
+  .brand img,
+  .footer-brand img {
+    transition: none !important;
+    transform: none !important;
+  }
+}
