@@ -44,13 +44,13 @@
       if (header) header.classList.toggle("is-scrolled", scrollTop > 24);
       if (progress) progress.style.transform = `scaleX(${ratio})`;
 
-      const drift = scrollTop / 300;
+      const drift = scrollTop / 220;
       const root = document.documentElement;
       root.style.setProperty("--page-scroll", ratio.toFixed(4));
-      root.style.setProperty("--ambient-scroll-a", `${Math.sin(drift) * 34}px`);
-      root.style.setProperty("--ambient-scroll-b", `${Math.cos(drift * .82) * -42}px`);
-      root.style.setProperty("--ambient-scroll-c", `${Math.sin(drift * .68) * 28}px`);
-      root.style.setProperty("--ambient-scroll-d", `${Math.cos(drift * .55) * -24}px`);
+      root.style.setProperty("--ambient-scroll-a", `${Math.sin(drift) * 95}px`);
+      root.style.setProperty("--ambient-scroll-b", `${Math.cos(drift * .82) * -110}px`);
+      root.style.setProperty("--ambient-scroll-c", `${Math.sin(drift * .68) * 72}px`);
+      root.style.setProperty("--ambient-scroll-d", `${Math.cos(drift * .55) * -80}px`);
       scrollQueued = false;
     });
   };
