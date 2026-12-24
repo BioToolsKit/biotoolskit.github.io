@@ -102,8 +102,12 @@
   prepareGroup(".hero-copy > .hero-lead", "left", 0, 210);
   prepareGroup(".hero-copy > .hero-actions", "up", 0, 320);
   prepareGroup(".hero-copy > .hero-values", "up", 0, 430);
+  document.querySelectorAll(".hero-actions > .button").forEach((element, index) => prepareEnter(element, "up", 340 + index * 95));
+  document.querySelectorAll(".hero-values > span").forEach((element, index) => prepareEnter(element, "up", 470 + index * 85));
   prepareGroup(".hero-art > .hero-logo", "scale", 0, 220);
   prepareGroup(".hero-art > .art-caption", "right", 0, 360);
+  prepareGroup(".hero-art > .art-chip-top, .hero-art > .art-chip-side", "scale", 100, 290);
+  document.querySelectorAll(".art-caption > span").forEach((element, index) => prepareEnter(element, "right", 390 + index * 75));
 
   // Section titles: eyebrow and heading enter from the left; descriptions from the right.
   prepareGroup(".section-heading .eyebrow", "left");
@@ -119,6 +123,9 @@
           : element.matches(".tool-card-top") ? "left" : "up";
         prepareEnter(element, direction, index * 65);
       });
+    card.querySelectorAll(".status, .card-index").forEach((element, index) => {
+      prepareEnter(element, "up", 120 + index * 45);
+    });
   });
 
   // Feature band elements arrive from their own visual directions.
