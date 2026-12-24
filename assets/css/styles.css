@@ -1028,3 +1028,14 @@ h1 span::after { height: 3px; bottom: -6px; opacity: .72; }
   .join-inner p { font-size: 14px; }
   .footer-inner { width: calc(100% - 38px); }
 }
+
+
+/* Readability adjustment for CTA and footer copy. */
+.join-inner p { font-size: 17px; line-height: 1.65; }
+.join-inner .button { font-size: 15px; }
+.footer-brand { font-size: 21px; }
+.footer-copy, .footer-links { font-size: 14px; }
+@media (max-width: 760px) {
+  .join-inner p { font-size: 15px; }
+  .footer-copy, .footer-links { font-size: 13px; }
+}
