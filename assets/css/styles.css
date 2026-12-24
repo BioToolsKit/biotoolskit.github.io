@@ -1427,3 +1427,23 @@ h1 span::after { background: linear-gradient(90deg, #48c6b5, #70bde0, transparen
   .hero-logo, .ambient-blob, .art-glow, .art-orbit, h1 span { animation: none !important; }
   .hero-copy.reveal, .hero-art.reveal { transform: none !important; }
 }
+
+
+/* Final responsive polish for the peacock palette. */
+.hero-orb { filter: blur(2px); opacity: .32; }
+.hero-orb.orb-one { background: radial-gradient(circle, rgba(50, 194, 178, .42), transparent 70%); }
+.hero-orb.orb-two { background: radial-gradient(circle, rgba(76, 151, 211, .38), transparent 70%); }
+@media (max-width: 760px) {
+  .site-nav {
+    background: rgba(9, 42, 54, .98) !important;
+    border: 1px solid rgba(145, 218, 219, .22);
+    border-top: 1px solid rgba(145, 218, 219, .28);
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 22px 45px rgba(1, 17, 27, .42);
+    color: #e0f1ee !important;
+  }
+  .site-nav a { color: #d2e7e6; }
+  .site-nav a:hover, .site-nav a.is-active { color: #a9f0df; }
+  .site-nav a::after { background: linear-gradient(90deg, #56caba, #8ac9eb); }
+  .brand img { width: 42px; height: 42px; }
+}
