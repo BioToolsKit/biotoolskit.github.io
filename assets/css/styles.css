@@ -990,3 +990,41 @@ h1 span::after { height: 3px; bottom: -6px; opacity: .72; }
   .reveal, .reveal.is-visible { opacity: 1; transform: none; filter: none; }
   .tool-card, .tool-icon, .docking-symbol { transition: none !important; }
 }
+
+
+/* Final refinements: compact call-to-action and faithful original logo colours. */
+.hero-logo,
+.hero-art:hover .hero-logo,
+.brand img,
+.footer-brand img,
+.docking-symbol img {
+  filter: none !important;
+}
+.join-section { padding: 42px 0; }
+.join-inner {
+  width: min(1120px, calc(100% - 10vw));
+  max-width: 1120px;
+  margin-inline: auto;
+  gap: clamp(34px, 4vw, 64px);
+}
+.join-inner > div { max-width: 720px; }
+.join-inner h2 {
+  font-size: clamp(28px, 2.2vw, 32px);
+  line-height: 1.22;
+}
+.join-inner p { font-size: 15px; line-height: 1.7; }
+.join-inner .button { font-size: 14px; }
+.footer-inner {
+  width: min(1140px, calc(100% - 10vw));
+  max-width: 1140px;
+  margin-inline: auto;
+}
+.footer-brand { font-size: 20px; }
+.footer-copy, .footer-links { font-size: 12.5px; }
+@media (max-width: 760px) {
+  .join-section { padding: 36px 0; }
+  .join-inner { width: calc(100% - 38px); }
+  .join-inner h2 { font-size: 25px; }
+  .join-inner p { font-size: 14px; }
+  .footer-inner { width: calc(100% - 38px); }
+}
