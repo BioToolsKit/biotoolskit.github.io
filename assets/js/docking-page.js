@@ -1009,6 +1009,54 @@
     "prepared_ligand.prepare.log",
     "prepared_ligand.normalized.sdf"
   ]);
+  const PREPARATION_ROLE_FILES = {
+    receptor: new Set([
+      "prepared_receptor.pdbqt",
+      "prepared_receptor.prepare.json",
+      "prepared_receptor.prepare.log",
+      "prepared_receptor.meeko.json"
+    ]),
+    ligand: new Set([
+      "prepared_ligand.pdbqt",
+      "prepared_ligand.prepare.json",
+      "prepared_ligand.prepare.log",
+      "prepared_ligand.normalized.sdf"
+    ])
+  };
+  const PREPARATION_ROLE_OUTPUTS = {
+    receptor: "prepared_receptor.pdbqt",
+    ligand: "prepared_ligand.pdbqt"
+  };
+
+  const preparationJobMismatch = (job, role) => {
+    if (!job || job.structure_type !== role) {
+      return "Local Dock reported this as a " +
+        (job?.structure_type || "unknown") +
+        " job, but the " + role + " conversion was requested. Update and restart BioToolsKit Dock, then retry.";
+    }
+
+    const files = Array.isArray(job.files) ? job.files : [];
+    const otherRole = role === "receptor" ? "ligand" : "receptor";
+    const otherOutput = PREPARATION_ROLE_OUTPUTS[otherRole];
+    if (files.includes(otherOutput)) {
+      return "Local Dock returned " + otherOutput + " for a " + role +
+        " request. This mismatched output has been blocked; update and restart BioToolsKit Dock.";
+    }
+
+    if (job.status === "completed") {
+      const expectedOutput = PREPARATION_ROLE_OUTPUTS[role];
+      if (
+        !job.result ||
+        job.result.structure_type !== role ||
+        job.result.output_file !== expectedOutput ||
+        !files.includes(expectedOutput)
+      ) {
+        return "The local service did not return the expected " + expectedOutput +
+          " for this " + role + " request. No file was added to Step 03. Check the local Dock diagnostic log and update/restart Dock.";
+      }
+    }
+    return "";
+  };
 
   const savePreparationRecords = () => {
     if (!dockingSession) return;
@@ -1139,7 +1187,10 @@
   const showPreparationFiles = (files, role) => {
     clearPreparationDownloads(role);
     const targetList = preparationResultList(role);
-    const names = Array.isArray(files) ? files.filter(name => PREPARATION_FILE_SET.has(name)) : [];
+    const allowedFiles = PREPARATION_ROLE_FILES[role];
+    const names = Array.isArray(files) && allowedFiles
+      ? files.filter(name => allowedFiles.has(name))
+      : [];
     names.forEach(filename => {
       const row = document.createElement("div");
       row.className = "docking-download-row";
@@ -1231,9 +1282,22 @@
   const renderPreparationResult = (job, role) => {
     const record = preparationRecords[role] || { id: activePreparationId };
     record.status = job.status;
-    record.files = Array.isArray(job.files) ? job.files.slice() : [];
+    record.files = Array.isArray(job.files)
+      ? job.files.filter(name => PREPARATION_ROLE_FILES[role].has(name))
+      : [];
     preparationRecords[role] = record;
     savePreparationRecords();
+
+    const mismatch = preparationJobMismatch(job, role);
+    if (mismatch) {
+      preparationResultPanel(role).hidden = true;
+      preparationCleanupControl(role).hidden = !record.id;
+      preparationTransferControl(role).textContent = "";
+      preparationFeedback.textContent = mismatch;
+      preparationFeedback.dataset.state = "error";
+      showPreparationFiles([], role);
+      return;
+    }
 
     showPreparationFiles(record.files, role);
     preparationResultPanel(role).hidden = record.files.length === 0 && job.status !== "completed";
@@ -1247,6 +1311,18 @@
     preparationProgressPanel.hidden = false;
     preparationProgressTrack.classList.remove("is-queued", "is-complete", "is-stopped");
     preparationProgressFill.removeAttribute("aria-valuenow");
+
+    const mismatch = preparationJobMismatch(job, role);
+    if (mismatch) {
+      stopPreparationClock(job?.elapsed_seconds ?? null, "Unavailable");
+      preparationProgressTrack.classList.add("is-stopped");
+      preparationProgressFill.setAttribute("aria-valuetext", "Preparation result did not match the requested structure type");
+      preparationProgressTitle.textContent = "Structure-type mismatch";
+      preparationProgressDetail.textContent = mismatch;
+      renderPreparationResult(job || {}, role);
+      setPreparationBusy(false);
+      return;
+    }
 
     const roleLabel = role === "receptor" ? "protein receptor" : "ligand";
     if (job.status === "queued") {
