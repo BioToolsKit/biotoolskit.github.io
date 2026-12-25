@@ -3740,3 +3740,124 @@ main .join-inner .button { font-size: 16px; }
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Platform-specific installation and separate service-start command panels. */
+.docking-first-install-note {
+  margin: 0 0 14px;
+  padding: 15px 16px;
+  border: 1px solid rgba(172, 222, 142, .25);
+  border-radius: 12px;
+  background: linear-gradient(115deg, rgba(40, 94, 54, .62), rgba(17, 56, 35, .72));
+}
+.docking-first-install-note strong {
+  color: #e9f8df;
+  font-size: 14px;
+}
+.docking-first-install-note p {
+  margin-top: 6px;
+  color: #c7ddc4;
+  font-size: 12px;
+}
+.docking-platform-details {
+  margin-top: 11px;
+  border: 1px solid rgba(157, 204, 129, .26);
+  border-radius: 12px;
+  background: linear-gradient(130deg, rgba(18, 61, 38, .68), rgba(10, 42, 27, .74));
+  overflow: hidden;
+}
+.docking-platform-details > summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 11px 15px;
+  color: #e8f5df;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.docking-platform-details > summary::-webkit-details-marker { display: none; }
+.docking-platform-details > summary::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  margin-right: 11px;
+  border-right: 2px solid #b9e98f;
+  border-bottom: 2px solid #b9e98f;
+  transform: rotate(-45deg);
+  transition: transform .18s ease;
+}
+.docking-platform-details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.docking-platform-details > summary:hover {
+  background: rgba(170, 226, 133, .08);
+  color: #fff;
+}
+.docking-platform-content {
+  padding: 0 14px 16px;
+  border-top: 1px solid rgba(177, 222, 154, .14);
+}
+.docking-platform-content > .docking-setup-intro {
+  padding: 13px 1px 10px;
+}
+.docking-platform-content > .docking-setup-intro p {
+  color: #c1d8c0;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.docking-serve-block {
+  margin-top: 17px;
+  padding: 13px;
+  border: 1px solid rgba(158, 204, 130, .22);
+  border-radius: 11px;
+  background: linear-gradient(130deg, rgba(6, 29, 18, .60), rgba(17, 55, 34, .68));
+}
+.docking-serve-block .docking-setup-intro {
+  padding: 0 0 11px;
+}
+.docking-serve-block .docking-setup-intro strong {
+  color: #dff3d0;
+  font-size: 13px;
+}
+.docking-serve-block .docking-setup-intro p {
+  color: #bed5bd;
+  font-size: 11.5px;
+}
+.docking-serve-block .docking-command-block {
+  background: #06170f;
+  border-color: rgba(166, 214, 139, .25);
+}
+.docking-serve-block .docking-setup-actions { margin-top: 11px; }
+.docking-setup-reconnect-note {
+  margin-top: 17px;
+  padding: 14px 16px;
+  border: 1px solid rgba(158, 204, 130, .24);
+  border-left: 3px solid #91cf6a;
+  border-radius: 11px;
+  background: rgba(7, 31, 19, .50);
+}
+.docking-setup-reconnect-note strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #e1f3d4;
+  font-size: 13px;
+}
+.docking-setup-reconnect-note p {
+  margin: 0;
+  color: #bfd6bd;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+.docking-setup-reconnect-note p strong { display: inline; font-size: inherit; }
+@media (max-width: 760px) {
+  .docking-first-install-note { padding: 12px; }
+  .docking-first-install-note strong { font-size: 13px; }
+  .docking-platform-details > summary { font-size: 12px; }
+  .docking-platform-content { padding-inline: 10px; }
+  .docking-platform-content > .docking-setup-intro p { font-size: 11.5px; }
+  .docking-serve-block { padding: 10px; }
+  .docking-setup-reconnect-note { padding: 12px; }
+}
