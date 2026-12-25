@@ -15,7 +15,7 @@ paired BioToolsKit Dock on the same computer.
 
 ### Windows setup commands
 
-The Windows setup panel near the top of the page provides a copyable fresh-install command block. It clones the existing GitHub repository into a local folder named `biotoolskit-dock`, runs `setup_windows.bat` to create the Python environment and install Vina, then starts `biotoolskit-dock serve` to print the pairing URL and code.
+The Windows setup panel near the top of the page provides copyable commands for both a fresh installation and an existing checkout. The fresh-install option clones the GitHub repository into a local folder named `biotoolskit-dock`, runs `setup_windows.bat` to create the Python environment and install Vina, then starts `biotoolskit-dock serve` to print the pairing URL and code. The existing-checkout option pulls the latest `main` branch, updates the chemistry dependencies, and starts Dock in the existing `local-runner` folder.
 
 The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` remains available as a compatibility alias for existing scripts. The GitHub repository URL remains `BioToolsKit/local-runner` so existing clones and links continue to work.
 
