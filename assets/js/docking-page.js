@@ -1326,7 +1326,11 @@
 
   const restoreSavedPreparation = async origin => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(PREPARATION_KEY) || "null");
+      const saved = JSON.parse(
+        sessionStorage.getItem(PREPARATION_KEY) ||
+        sessionStorage.getItem(SESSION_KEY + ".active-preparation.v1") ||
+        "null"
+      );
       if (!saved || saved.origin !== origin) return;
 
       const ids = {
