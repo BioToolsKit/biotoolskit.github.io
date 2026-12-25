@@ -1508,3 +1508,238 @@ main .join-inner .button { font-size: 16px; }
     box-shadow: 0 0 0 4px rgba(171, 222, 132, .10), 0 8px 22px rgba(0,0,0,.24);
   }
 }
+
+/* =========================================================
+   BioToolsKit Local Runner connection dialog
+   ========================================================= */
+.runner-connect-trigger {
+  min-height: 44px;
+  padding-inline: 17px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.runner-dialog {
+  width: min(660px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(88vh, 820px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(22, 77, 59, .16);
+  border-radius: 24px;
+  overflow: hidden;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: 0 32px 100px rgba(6, 27, 17, .30);
+}
+.runner-dialog::backdrop {
+  background: rgba(7, 25, 16, .68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.runner-dialog-panel {
+  max-height: min(88vh, 820px);
+  overflow-y: auto;
+  background: linear-gradient(155deg, #fff 0%, #f8fcf8 64%, #eef7ee 100%);
+}
+.runner-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 29px 32px 22px;
+  border-bottom: 1px solid rgba(22, 77, 59, .09);
+  background: radial-gradient(circle at 95% 0%, rgba(165, 213, 109, .20), transparent 42%);
+}
+.runner-dialog-header .eyebrow { margin-bottom: 8px; }
+.runner-dialog-header h2 {
+  margin: 0 0 7px;
+  color: var(--forest);
+  font-size: clamp(25px, 4vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+.runner-dialog-header p {
+  margin: 0;
+  color: #64796d;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.runner-dialog-close {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(22, 77, 59, .14);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--forest);
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.runner-dialog-close:hover { background: var(--mint); transform: rotate(90deg); }
+.runner-dialog-body { padding: 24px 32px 29px; }
+.runner-steps {
+  display: grid;
+  gap: 15px;
+  margin: 0 0 23px;
+  padding: 0;
+  list-style: none;
+}
+.runner-steps li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: start;
+  gap: 12px;
+}
+.runner-steps li > span {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 10px;
+  background: #e7f2e5;
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 800;
+}
+.runner-steps strong {
+  display: block;
+  color: #254d3b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.runner-steps code {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 5px 9px;
+  border: 1px solid #dce9dd;
+  border-radius: 7px;
+  background: #f0f7f1;
+  color: #20523a;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+}
+.runner-steps small {
+  display: block;
+  margin-top: 3px;
+  color: #718279;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.runner-fields { display: grid; gap: 15px; }
+.runner-fields label {
+  display: block;
+  color: #355b48;
+  font-size: 13px;
+  font-weight: 750;
+}
+.runner-fields input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 7px;
+  padding: 11px 13px;
+  border: 1px solid #d5e3d7;
+  border-radius: 11px;
+  outline: none;
+  background: #fff;
+  color: #183b31;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: inset 0 1px 2px rgba(19, 67, 43, .025);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.runner-fields input:focus {
+  border-color: #6ca65b;
+  box-shadow: 0 0 0 4px rgba(105, 171, 70, .13);
+}
+.runner-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 19px;
+}
+.runner-dialog-actions .button { min-height: 47px; font-size: 13px; }
+.runner-feedback {
+  min-height: 42px;
+  margin: 15px 0 0;
+  padding: 11px 13px;
+  border: 1px solid #dce9dd;
+  border-radius: 11px;
+  background: rgba(240, 247, 241, .8);
+  color: #496956;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.runner-feedback.is-error {
+  border-color: #efd2c8;
+  background: #fff6f3;
+  color: #91442f;
+}
+.runner-feedback.is-success {
+  border-color: #cce2c8;
+  background: #f1f8ee;
+  color: #28613b;
+}
+.runner-connected-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 15px;
+  border: 1px solid #c9e0c6;
+  border-radius: 13px;
+  background: linear-gradient(120deg, #f4faf1, #fff);
+}
+.runner-connected-panel[hidden],
+.runner-dialog [hidden] { display: none !important; }
+.runner-connected-icon {
+  display: grid;
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 50%;
+  background: #dcefd5;
+  color: #28613b;
+  font-weight: 900;
+}
+.runner-connected-panel strong {
+  display: block;
+  color: #245438;
+  font-size: 14px;
+}
+.runner-connected-panel p {
+  margin: 3px 0 0;
+  color: #5e7665;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.runner-dialog-footnote {
+  margin: 16px 0 0;
+  color: #73847a;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.runner-dialog button:focus-visible,
+.runner-connect-trigger:focus-visible {
+  outline: 3px solid rgba(105, 171, 70, .65);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .docking-meta { align-items: flex-start; }
+  .runner-connect-trigger { width: 100%; justify-content: center; }
+  .runner-dialog { width: calc(100vw - 20px); border-radius: 18px; max-height: 92vh; }
+  .runner-dialog-panel { max-height: 92vh; }
+  .runner-dialog-header { padding: 22px 20px 17px; }
+  .runner-dialog-body { padding: 19px 20px 23px; }
+  .runner-dialog-actions { display: grid; }
+  .runner-dialog-actions .button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .runner-dialog-close,
+  .runner-fields input { transition: none !important; }
+}
