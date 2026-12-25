@@ -236,11 +236,8 @@
     const setRunnerConnected = capabilities => {
       const version = typeof capabilities.runner_version === "string"
         ? capabilities.runner_version : "version unavailable";
-      const jobEnabled = capabilities.job_submission_enabled === true;
       runnerConnectedTitle.textContent = `Connected to BioToolsKit Local Runner ${version}`;
-      runnerConnectedDetail.textContent = jobEnabled
-        ? "The runner reports that scientific job submission is enabled."
-        : "Pairing is successful. This API milestone reports connectivity only; scientific job submission is not enabled yet.";
+      runnerConnectedDetail.textContent = "Pairing is successful. This API milestone reports connectivity only; scientific job submission is not enabled yet.";
       runnerConnectedPanel.hidden = false;
       runnerConnectButton.hidden = true;
       runnerVerifyButton.hidden = false;
@@ -319,7 +316,7 @@
         const raw = sessionStorage.getItem(runnerSessionKey);
         if (!raw) return null;
         const saved = JSON.parse(raw);
-        if (saved && typeof saved.origin === "string" && typeof saved.token === "string") return saved;
+        if (saved && typeof saved.origin === "string" && typeof saved.token === "string" && /^[A-Za-z0-9_-]{40,}$/.test(saved.token)) return saved;
       } catch {
         // Storage may be unavailable in private or restricted browsing modes.
       }
@@ -418,7 +415,7 @@
           method: "GET",
           headers: { "Authorization": `Bearer ${paired.token}` }
         });
-        if (capabilities.stage !== "connectivity_only") {
+        if (capabilities.api_version !== 1 || capabilities.stage !== "connectivity_only" || capabilities.job_submission_enabled !== false) {
           throw new Error("The runner returned an unknown capability stage. The session was saved, but could not be verified.");
         }
         setRunnerConnected(capabilities);
@@ -463,7 +460,7 @@
           method: "GET",
           headers: { "Authorization": `Bearer ${saved.token}` }
         });
-        if (capabilities.stage !== "connectivity_only") {
+        if (capabilities.api_version !== 1 || capabilities.stage !== "connectivity_only" || capabilities.job_submission_enabled !== false) {
           throw new Error("The runner returned an unknown capability stage.");
         }
         runnerSession = { origin, token: saved.token };
