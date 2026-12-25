@@ -32,8 +32,8 @@ The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` re
 - A scientifically reviewed binding-site box. P2Rank ranks likely pockets;
   inspect the residues and proposed box before docking.
 
-Pairing codes expire after ten minutes in Local Runner 0.4.1 and later. They
-remain one-time codes, with the existing five-attempt limit.
+Pairing codes expire after ten minutes. They are one-time codes, with a
+five-attempt limit.
 
 ### Use the local docking page
 
