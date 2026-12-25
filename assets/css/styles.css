@@ -2448,3 +2448,53 @@ main .join-inner .button { font-size: 16px; }
   .docking-form-actions { display: grid; grid-template-columns: 1fr; }
   .docking-form-actions .button { width: 100%; }
 }
+
+
+/* Keep the hero tagline in its own layout row, below the animated logo. */
+.hero-art {
+  min-height: 480px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 12px 0 8px;
+}
+.hero-logo {
+  display: block;
+  flex: 0 0 auto;
+  width: min(370px, 76%);
+}
+.art-caption {
+  position: relative;
+  inset: auto;
+  z-index: 4;
+  align-self: center;
+  justify-content: center;
+  max-width: 100%;
+  margin: 0;
+  text-align: center;
+  line-height: 1.5;
+}
+@media (max-width: 1100px) {
+  .hero-art {
+    min-height: 450px;
+    gap: 18px;
+  }
+  .hero-logo { width: min(345px, 76%); }
+}
+@media (max-width: 760px) {
+  .hero-art {
+    min-height: 350px;
+    gap: 14px;
+    padding: 8px 0 4px;
+  }
+  .hero-logo { width: min(260px, 68%); }
+  .art-caption {
+    width: calc(100% - 18px);
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+  }
+}
