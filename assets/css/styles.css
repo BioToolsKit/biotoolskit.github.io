@@ -3013,3 +3013,285 @@ main .join-inner .button { font-size: 16px; }
   .docking-number-steppers { width: 30px; }
   .docking-number-control > input[type="number"] { padding-right: 48px; }
 }
+
+
+/* =========================================================
+   Docking Studio dark forest theme
+   ========================================================= */
+.docking-page-body,
+.docking-page-body .docking-page-main {
+  color: #e7f2e5;
+  background: #091c13;
+}
+.docking-page-body .docking-workspace-section {
+  color: #e7f2e5;
+  background:
+    radial-gradient(ellipse at 5% 8%, rgba(74, 139, 74, .20), transparent 34%),
+    radial-gradient(ellipse at 94% 88%, rgba(38, 112, 66, .17), transparent 38%),
+    linear-gradient(120deg, #0b2418 0%, #103523 48%, #0d2a1c 100%);
+}
+.docking-page-body .docking-workflow-section {
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(101, 162, 78, .18), transparent 35%),
+    linear-gradient(120deg, #0d2b1d 0%, #123b28 52%, #0c281b 100%);
+}
+.docking-page-body .docking-results-section {
+  background:
+    radial-gradient(ellipse at 7% 12%, rgba(70, 141, 73, .20), transparent 36%),
+    linear-gradient(120deg, #0a2519 0%, #123a27 55%, #0b291c 100%);
+}
+.docking-page-body .docking-workspace-section::before {
+  opacity: .19;
+  background-image:
+    linear-gradient(rgba(186, 224, 163, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(186, 224, 163, .08) 1px, transparent 1px);
+}
+.docking-page-body .docking-section-heading .eyebrow {
+  color: #a8dc83;
+}
+.docking-page-body .docking-section-heading h2 {
+  color: #eef7e9;
+}
+.docking-page-body .docking-section-heading p {
+  color: #bbd0bf;
+}
+.docking-page-body .docking-step-number {
+  border-color: #477d4e;
+  background: linear-gradient(145deg, #244f34, #173d29);
+  color: #c6efa8;
+  box-shadow: 0 7px 20px rgba(0, 0, 0, .18);
+}
+
+/* Deep-green work surfaces replace the pale mint slabs. */
+.docking-page-body .docking-connection-card,
+.docking-page-body .docking-form,
+.docking-page-body .docking-results-section .docking-job-panel {
+  border-color: rgba(126, 183, 105, .32);
+  background:
+    radial-gradient(ellipse at 4% 0%, rgba(99, 161, 84, .18), transparent 38%),
+    linear-gradient(135deg, #153d29 0%, #17452f 52%, #123724 100%);
+  color: #e8f3e4;
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, .22),
+    inset 0 1px 0 rgba(215, 244, 197, .07);
+}
+.docking-page-body .docking-runner-status {
+  border-color: rgba(137, 190, 114, .34);
+  background: linear-gradient(115deg, rgba(9, 35, 23, .74), rgba(24, 72, 46, .82));
+}
+.docking-page-body .docking-runner-status strong {
+  color: #eff8e9;
+}
+.docking-page-body .docking-runner-status p {
+  color: #c2d8c2;
+}
+.docking-page-body .docking-runner-version {
+  border-color: rgba(146, 198, 121, .30);
+  background: #1b4a31;
+  color: #d4edc5;
+}
+.docking-page-body .docking-runner-status-icon {
+  background: #4a5036;
+  color: #e3d49a;
+}
+.docking-page-body .docking-runner-status[data-state="connected"] {
+  border-color: rgba(143, 211, 111, .52);
+  background: linear-gradient(110deg, rgba(20, 77, 43, .92), rgba(25, 83, 48, .82));
+}
+.docking-page-body .docking-runner-status[data-state="connected"] .docking-runner-status-icon {
+  background: linear-gradient(145deg, #b7ec8f, #74c65d);
+  color: #153d25;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 0 0 4px rgba(163, 222, 127, .12);
+}
+.docking-page-body .docking-runner-status[data-state="connected"] .docking-runner-version {
+  border-color: rgba(163, 222, 127, .42);
+  background: rgba(169, 222, 131, .12);
+  color: #d6f2c5;
+}
+
+/* Readable light text on the dark form; controls remain subtly tinted. */
+.docking-page-body .docking-form-section h3,
+.docking-page-body .docking-file-grid label,
+.docking-page-body .docking-number-grid label,
+.docking-page-body .docking-form .docking-file-field,
+.docking-page-body .docking-advanced summary {
+  color: #e7f3df;
+}
+.docking-page-body .docking-form-hint,
+.docking-page-body .docking-file-grid small,
+.docking-page-body .docking-number-grid label small {
+  color: #bad0bb;
+}
+.docking-page-body .docking-placeholder-warning {
+  color: #e4c58c;
+}
+.docking-page-body .docking-notice {
+  border-color: rgba(156, 206, 124, .36);
+  border-left-color: #8ccc66;
+  background: linear-gradient(112deg, #214f34 0%, #1c472f 56%, #183f2b 100%);
+  box-shadow: inset 0 1px 0 rgba(231, 250, 214, .06);
+}
+.docking-page-body .docking-notice strong {
+  color: #e6f5d8;
+}
+.docking-page-body .docking-notice p {
+  color: #c7ddc5;
+}
+.docking-page-body .docking-file-control {
+  border-color: #527c56;
+  background: linear-gradient(115deg, #123523, #19462e);
+}
+.docking-page-body .docking-file-button {
+  border-color: #8abd70;
+  background: linear-gradient(135deg, #b8e98f, #83cf68);
+  color: #143a25;
+}
+.docking-page-body .docking-file-name {
+  color: #ccdfca;
+}
+.docking-page-body .docking-file-name.has-file {
+  color: #eff8e9;
+}
+.docking-page-body .docking-number-grid input,
+.docking-page-body .docking-connection-fields input {
+  border-color: #527e59;
+  background: linear-gradient(115deg, #102f20, #17432d);
+  color: #eff8e9;
+  caret-color: #b6e98e;
+}
+.docking-page-body .docking-number-grid input::placeholder,
+.docking-page-body .docking-connection-fields input::placeholder {
+  color: #9cb99f;
+}
+.docking-page-body .docking-number-grid input:focus,
+.docking-page-body .docking-connection-fields input:focus {
+  border-color: #9bd477;
+  box-shadow: 0 0 0 4px rgba(148, 208, 112, .15);
+}
+.docking-page-body .docking-advanced {
+  border-color: rgba(143, 192, 117, .36);
+  background: linear-gradient(135deg, rgba(10, 42, 27, .72), rgba(27, 73, 47, .82));
+}
+.docking-page-body .docking-advanced summary {
+  color: #e7f5df;
+}
+.docking-page-body .docking-advanced summary::marker {
+  color: #aee785;
+}
+
+/* Remove the second section's bottom border directly above Advanced settings. */
+#docking-form-fields > .docking-form-section:last-of-type {
+  border-bottom: 0;
+  padding-bottom: 10px;
+  margin-bottom: 0;
+}
+
+/* Use clean CSS chevrons instead of small text arrow glyphs. */
+.docking-page-body .docking-number-steppers {
+  border-color: #497953;
+  background: linear-gradient(150deg, #1b5637, #123d29);
+}
+.docking-page-body .docking-number-step {
+  position: relative;
+  color: #d6f2c1;
+  background: transparent;
+}
+.docking-page-body .docking-number-step::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
+.docking-page-body .docking-number-step[data-direction="up"]::before {
+  transform: translateY(2px) rotate(-45deg);
+}
+.docking-page-body .docking-number-step[data-direction="down"]::before {
+  transform: translateY(-2px) rotate(135deg);
+}
+.docking-page-body .docking-number-step + .docking-number-step {
+  border-top-color: rgba(177, 226, 151, .22);
+}
+.docking-page-body .docking-number-step:hover {
+  background: #2a6943;
+  color: #f0ffe7;
+}
+.docking-page-body .docking-number-step:active {
+  background: #34794b;
+}
+.docking-page-body .docking-number-step:disabled {
+  color: #789a7a;
+  background: #1a402b;
+}
+.docking-page-body .docking-number-control:focus-within > input[type="number"] {
+  border-color: #9bd477;
+  box-shadow: 0 0 0 4px rgba(148, 208, 112, .15);
+}
+
+/* Results, download controls and feedback continue the dark theme. */
+.docking-page-body .docking-job-header h3,
+.docking-page-body .docking-affinity-results h4,
+.docking-page-body .docking-downloads h4 {
+  color: #e8f4e2;
+}
+.docking-page-body .docking-job-header p,
+.docking-page-body .docking-results-table {
+  color: #c1d5c2;
+}
+.docking-page-body .docking-job-state {
+  border: 1px solid rgba(167, 220, 132, .30);
+  background: rgba(161, 220, 123, .14);
+  color: #d8f5c4;
+}
+.docking-page-body .docking-results-table th,
+.docking-page-body .docking-results-table td {
+  border-bottom-color: rgba(181, 218, 164, .16);
+}
+.docking-page-body .docking-results-table th {
+  background: rgba(7, 31, 19, .45);
+  color: #e5f3dd;
+}
+.docking-page-body .docking-results-table td:nth-child(2) {
+  color: #c2ed9e;
+}
+.docking-page-body .docking-download-link {
+  border-color: #517d55;
+  background: linear-gradient(135deg, #1e5335, #153e29);
+  color: #dff2d4;
+}
+.docking-page-body .docking-download-link:hover {
+  border-color: #8dc86b;
+  background: #286341;
+  color: #fff;
+}
+.docking-page-body .runner-feedback {
+  border-color: rgba(147, 192, 126, .28);
+  background: rgba(8, 35, 22, .48);
+  color: #d2e6d0;
+}
+.docking-page-body .runner-feedback.is-error {
+  border-color: rgba(220, 144, 113, .42);
+  background: rgba(93, 42, 31, .45);
+  color: #ffd9cb;
+}
+.docking-page-body .runner-feedback.is-success {
+  border-color: rgba(150, 211, 120, .38);
+  background: rgba(31, 83, 48, .52);
+  color: #e0f3d4;
+}
+.docking-page-body .docking-science-note {
+  border-top-color: rgba(155, 207, 130, .19);
+  background: linear-gradient(112deg, #102e20 0%, #153c29 52%, #0e2b1d 100%);
+}
+.docking-page-body .docking-science-note strong {
+  color: #d9efca;
+}
+.docking-page-body .docking-science-note p {
+  color: #b8ceb9;
+}
+.docking-page-body .site-footer {
+  background: linear-gradient(112deg, #071a11, #0b2c1d 55%, #081f15);
+}
