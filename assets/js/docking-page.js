@@ -1136,8 +1136,9 @@
     );
   };
 
-  const showPreparationFiles = files => {
-    clearPreparationDownloads();
+  const showPreparationFiles = (files, role) => {
+    clearPreparationDownloads(role);
+    const targetList = preparationResultList(role);
     const names = Array.isArray(files) ? files.filter(name => PREPARATION_FILE_SET.has(name)) : [];
     names.forEach(filename => {
       const row = document.createElement("div");
@@ -1151,11 +1152,11 @@
       const description = document.createElement("small");
       description.className = "docking-download-filetype";
       description.textContent = filename.endsWith(".pdbqt")
-        ? "Prepared AutoDock structure"
+        ? "Initial PDBQT conversion — review before docking"
         : filename.endsWith(".json")
-          ? "Preparation metadata and report"
+          ? "Meeko metadata or preparation report"
           : filename.endsWith(".sdf")
-            ? "Hydrogenated and optimized ligand"
+            ? "Hydrogenated and optionally optimized ligand"
             : "Preparation diagnostic log";
       info.appendChild(name);
       info.appendChild(description);
@@ -1170,9 +1171,9 @@
         download.disabled = true;
         download.textContent = "Preparing…";
         try {
-          const blob = await fetchPreparationFile(filename);
+          const blob = await fetchPreparationFile(filename, role);
           const url = URL.createObjectURL(blob);
-          preparationDownloadUrls.push(url);
+          preparationDownloadUrls[role].push(url);
           const link = document.createElement("a");
           link.href = url;
           link.download = filename;
@@ -1182,7 +1183,7 @@
           link.remove();
           window.setTimeout(() => {
             URL.revokeObjectURL(url);
-            preparationDownloadUrls = preparationDownloadUrls.filter(item => item !== url);
+            preparationDownloadUrls[role] = preparationDownloadUrls[role].filter(item => item !== url);
           }, 60000);
           download.textContent = "Download again";
         } catch (error) {
@@ -1195,18 +1196,26 @@
       });
       actions.appendChild(download);
 
-      if (filename === "prepared_receptor.pdbqt" || filename === "prepared_ligand.pdbqt") {
+      const isPreparedFile = (
+        (role === "receptor" && filename === "prepared_receptor.pdbqt") ||
+        (role === "ligand" && filename === "prepared_ligand.pdbqt")
+      );
+      if (isPreparedFile) {
         const use = document.createElement("button");
         use.type = "button";
         use.className = "docking-preparation-use-button";
-        use.textContent = "Use for Docking";
+        use.textContent = "Add to Step 03";
         use.addEventListener("click", async () => {
           use.disabled = true;
+          use.textContent = "Adding…";
           try {
-            await assignPreparedPdbqt(filename, filename.includes("receptor") ? "receptor" : "ligand");
+            await assignPreparedPdbqt(filename, role);
+            use.textContent = "Added to Step 03 ✓";
+            use.dataset.state = "success";
           } catch (error) {
             preparationFeedback.textContent = error.message;
             preparationFeedback.dataset.state = "error";
+            use.textContent = "Retry adding";
           } finally {
             use.disabled = false;
           }
@@ -1215,7 +1224,7 @@
       }
       row.appendChild(info);
       row.appendChild(actions);
-      preparationDownloadList.appendChild(row);
+      targetList.appendChild(row);
     });
   };
 
