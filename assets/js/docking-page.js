@@ -29,6 +29,12 @@
   const dockingJobTitle = $("docking-job-title");
   const dockingJobDetail = $("docking-job-detail");
   const dockingJobState = $("docking-job-state");
+  const dockingProgressPanel = $("docking-progress-panel");
+  const dockingProgressLabel = $("docking-progress-label");
+  const dockingProgressNote = $("docking-progress-note");
+  const dockingProgressElapsed = $("docking-progress-elapsed");
+  const dockingProgressTrack = $("docking-progress-track");
+  const dockingProgressFill = $("docking-progress-fill");
   const dockingCancelButton = $("docking-cancel-button");
   const dockingCleanupButton = $("docking-cleanup-button");
   const dockingAffinityResults = $("docking-affinity-results");
@@ -42,6 +48,9 @@
   let activeJobId = null;
   let pollTimer = null;
   let pollBusy = false;
+  let progressClockTimer = null;
+  let progressStartedAtMs = null;
+  let progressStartedAtKey = null;
   let downloadUrls = [];
 
   const setRunnerFeedback = (message, type = "") => {
@@ -438,8 +447,100 @@
     dockingSubmitButton.textContent = disabled ? "Docking job active…" : "Run docking locally →";
   };
 
+  const formatElapsed = totalSeconds => {
+    const seconds = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainder = seconds % 60;
+    const pad = value => String(value).padStart(2, "0");
+    return hours > 0
+      ? pad(hours) + ":" + pad(minutes) + ":" + pad(remainder)
+      : pad(minutes) + ":" + pad(remainder);
+  };
+
+  const stopProgressClock = (finalSeconds = null, fallbackText = "00:00") => {
+    if (progressClockTimer !== null) {
+      window.clearInterval(progressClockTimer);
+      progressClockTimer = null;
+    }
+    progressStartedAtMs = null;
+    progressStartedAtKey = null;
+    dockingProgressElapsed.textContent = Number.isFinite(Number(finalSeconds)) && finalSeconds !== null
+      ? formatElapsed(finalSeconds)
+      : fallbackText;
+  };
+
+  const updateProgressClock = () => {
+    if (!Number.isFinite(progressStartedAtMs)) return;
+    const elapsed = Math.max(0, Math.floor((Date.now() - progressStartedAtMs) / 1000));
+    dockingProgressElapsed.textContent = formatElapsed(elapsed);
+  };
+
+  const startProgressClock = startedAt => {
+    const parsedStart = Date.parse(startedAt || "");
+    const startKey = Number.isFinite(parsedStart) ? String(parsedStart) : "local-start";
+    if (progressStartedAtKey !== startKey) {
+      if (progressClockTimer !== null) window.clearInterval(progressClockTimer);
+      progressStartedAtKey = startKey;
+      progressStartedAtMs = Number.isFinite(parsedStart) ? parsedStart : Date.now();
+      updateProgressClock();
+      progressClockTimer = window.setInterval(updateProgressClock, 1000);
+    } else {
+      updateProgressClock();
+    }
+  };
+
+  const setDockingProgress = job => {
+    dockingProgressPanel.hidden = false;
+    dockingProgressTrack.classList.remove("is-queued", "is-complete", "is-stopped");
+    dockingProgressFill.removeAttribute("aria-valuenow");
+
+    if (job.status === "queued") {
+      stopProgressClock(null, "Queued");
+      dockingProgressTrack.classList.add("is-queued");
+      dockingProgressLabel.textContent = "Queued for local execution";
+      dockingProgressNote.textContent = "Waiting for the local runner to start AutoDock Vina. One active docking job is allowed at a time.";
+      dockingProgressFill.setAttribute("aria-valuetext", "Docking job queued and waiting for the local runner");
+      return;
+    }
+
+    if (job.status === "running") {
+      dockingProgressLabel.textContent = "AutoDock Vina is searching the binding space";
+      dockingProgressNote.textContent = "Live activity indicator · elapsed time below. Vina does not provide a reliable percentage-complete value.";
+      startProgressClock(job.started_at);
+      dockingProgressFill.setAttribute(
+        "aria-valuetext",
+        "AutoDock Vina is running. Elapsed time " + dockingProgressElapsed.textContent +
+        ". Completion percentage is not available."
+      );
+      return;
+    }
+
+    if (job.status === "completed") {
+      stopProgressClock(job.elapsed_seconds);
+      dockingProgressTrack.classList.add("is-complete");
+      dockingProgressFill.setAttribute("aria-valuenow", "100");
+      dockingProgressFill.setAttribute("aria-valuetext", "Docking completed");
+      dockingProgressLabel.textContent = "Docking completed";
+      dockingProgressNote.textContent = "AutoDock Vina finished successfully. Review the affinity results and download the output files.";
+      return;
+    }
+
+    stopProgressClock(job.elapsed_seconds);
+    dockingProgressTrack.classList.add("is-stopped");
+    dockingProgressFill.setAttribute(
+      "aria-valuetext",
+      job.status === "cancelled" ? "Docking cancelled" : "Docking stopped before completion"
+    );
+    dockingProgressLabel.textContent = job.status === "cancelled" ? "Docking cancelled" : "Docking stopped";
+    dockingProgressNote.textContent = job.status === "cancelled"
+      ? "The local runner has stopped the Vina process."
+      : "The local runner could not complete this docking job. Check the diagnostic logs below.";
+  };
+
   const setDockingJobUi = (job, restored = false) => {
     dockingResults.hidden = false;
+    setDockingProgress(job);
     dockingJobState.textContent = String(job.status || "unknown").toUpperCase();
 
     if (job.status === "queued") {
@@ -635,6 +736,12 @@
     } catch (error) {
       if (/not found in this runner session|job was not found/i.test(error.message)) {
         stopPolling();
+        stopProgressClock(null, "Unavailable");
+        dockingProgressPanel.hidden = false;
+        dockingProgressTrack.classList.add("is-stopped");
+        dockingProgressLabel.textContent = "Job status unavailable";
+        dockingProgressNote.textContent = "The runner was restarted or its in-memory job record is no longer available.";
+        dockingProgressFill.setAttribute("aria-valuetext", "Job status unavailable");
         forgetJobId();
         dockingJobState.textContent = "UNAVAILABLE";
         dockingJobTitle.textContent = "Job record unavailable";
@@ -815,6 +922,11 @@
       stopPolling();
       forgetJobId();
       clearDownloadLinks();
+      stopProgressClock(null, "00:00");
+      dockingProgressPanel.hidden = true;
+      dockingProgressTrack.classList.remove("is-queued", "is-complete", "is-stopped");
+      dockingProgressFill.removeAttribute("aria-valuenow");
+      dockingProgressFill.setAttribute("aria-valuetext", "Waiting for a docking job");
       dockingAffinityBody.replaceChildren();
       dockingAffinityResults.hidden = true;
       dockingResults.hidden = true;
