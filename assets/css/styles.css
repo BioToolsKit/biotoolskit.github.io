@@ -3659,3 +3659,84 @@ main .join-inner .button { font-size: 16px; }
   font-size: .95em;
 }
 .docking-setup-existing .docking-setup-actions { margin-top: 11px; }
+
+
+/* Keep disabled docking controls visually consistent with the dark theme.
+   The fieldset remains natively disabled while a job is queued or running. */
+.docking-page-body .docking-form fieldset:disabled {
+  opacity: 1;
+}
+.docking-page-body .docking-form fieldset:disabled .docking-form-section h3,
+.docking-page-body .docking-form fieldset:disabled .docking-file-field,
+.docking-page-body .docking-form fieldset:disabled .docking-number-grid label,
+.docking-page-body .docking-form fieldset:disabled .docking-advanced summary {
+  color: #e7f3df;
+  opacity: 1;
+}
+.docking-page-body .docking-form fieldset:disabled .docking-file-control {
+  border-color: #527c56;
+  background: linear-gradient(115deg, #123523, #19462e);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.docking-page-body .docking-form fieldset:disabled .docking-file-button {
+  border-color: #8abd70;
+  background: linear-gradient(135deg, #b8e98f, #83cf68);
+  color: #143a25;
+  opacity: 1;
+}
+.docking-page-body .docking-form fieldset:disabled .docking-file-name {
+  color: #eff8e9;
+  opacity: 1;
+}
+.docking-page-body .docking-form fieldset:disabled .docking-number-grid input {
+  border-color: #527e59;
+  background: linear-gradient(115deg, #102f20, #17432d);
+  color: #eff8e9;
+  -webkit-text-fill-color: #eff8e9;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.docking-page-body .docking-form fieldset:disabled .docking-number-step {
+  border-color: #497953;
+  background: linear-gradient(150deg, #1b5637, #123d29);
+  color: #91b78f;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.docking-page-body .docking-form fieldset:disabled .docking-number-control {
+  opacity: 1;
+}
+.docking-page-body .docking-form fieldset:disabled .docking-advanced {
+  border-color: rgba(143, 192, 117, .36);
+  background: linear-gradient(135deg, rgba(10, 42, 27, .72), rgba(27, 73, 47, .82));
+  opacity: 1;
+}
+.docking-page-body .docking-form fieldset:disabled .docking-number-grid label small,
+.docking-page-body .docking-form fieldset:disabled .docking-file-grid small {
+  color: #bad0bb;
+  opacity: 1;
+}
+.docking-page-body .docking-form fieldset:disabled .docking-form-actions .button {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Two download cards per row on desktop/tablet; stack on narrow phones. */
+.docking-page-body .docking-download-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
+}
+.docking-page-body .docking-download-row {
+  min-width: 0;
+  min-height: 74px;
+  padding: 11px 12px 11px 14px;
+}
+@media (max-width: 620px) {
+  .docking-page-body .docking-download-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
