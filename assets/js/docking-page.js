@@ -322,7 +322,7 @@
       capabilities.stage !== "job_execution_v1" ||
       capabilities.job_submission_enabled !== true
     ) {
-      throw new Error("This Dock service does not support docking jobs. Install BioToolsKit Dock 0.4.3 or newer.");
+      throw new Error("Docking jobs require the Dock job-execution API available from version 0.4.3 onward. For the current preparation and pocket-discovery workflow, use BioToolsKit Dock 0.5.2 or newer.");
     }
 
     const resources = capabilities.resources || {};
@@ -333,7 +333,7 @@
       !Number.isInteger(maxJobCpu) || maxJobCpu < 1 ||
       maxJobCpu > Math.min(8, logicalCpus)
     ) {
-      throw new Error("BioToolsKit Dock did not provide a valid CPU capability. Install version 0.4.3 or newer.");
+      throw new Error("CPU-limit reporting requires Dock 0.4.3 or newer. Use BioToolsKit Dock 0.5.2 or newer for the current preparation and pocket-discovery workflow.");
     }
     return { capabilities, logicalCpus, maxJobCpu };
   };

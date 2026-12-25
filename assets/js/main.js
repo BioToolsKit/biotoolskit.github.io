@@ -588,7 +588,7 @@
           !Number.isInteger(maxJobCpu) || maxJobCpu < 1 ||
           maxJobCpu > Math.min(8, logicalCpus)
         ) {
-          throw new Error("This Local Runner did not report a valid local CPU limit. Update the runner to version 0.4.2 or newer, then restart it.");
+          throw new Error("The local Dock service did not report a valid CPU limit. CPU-limit reporting requires Dock 0.4.2 or newer. Use BioToolsKit Dock 0.5.2 or newer for the current preparation and pocket-discovery workflow, then restart the service.");
         }
         const cpuInput = document.getElementById("docking-cpu");
         const cpuNote = document.getElementById("docking-cpu-limit-note");
