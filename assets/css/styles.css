@@ -3303,3 +3303,147 @@ main .join-inner .button { font-size: 16px; }
   padding-bottom: 10px;
   margin-bottom: 0;
 }
+
+
+/* Keep the file picker green on hover; never flash to browser-white. */
+.docking-page-body .docking-file-field:hover .docking-file-control {
+  border-color: #8fc96b;
+  background: linear-gradient(115deg, #17442d 0%, #205638 100%);
+  box-shadow: 0 0 0 3px rgba(143, 201, 107, .10);
+}
+.docking-page-body .docking-file-field:hover .docking-file-button {
+  border-color: #a8df84;
+  background: linear-gradient(135deg, #b0e889 0%, #7aca60 100%);
+  color: #123622;
+}
+.docking-page-body .docking-file-field:hover .docking-file-name {
+  color: #f0f8eb;
+}
+.docking-page-body .docking-file-input:focus-visible + .docking-file-control {
+  border-color: #a1dc7b;
+  background: linear-gradient(115deg, #17442d 0%, #205638 100%);
+  outline: 3px solid rgba(161, 220, 123, .36);
+  outline-offset: 3px;
+}
+
+/* Indeterminate activity indicator for AutoDock Vina jobs.
+   Vina does not provide a reliable percentage-complete value. */
+.docking-progress-panel {
+  margin: 20px 0 2px;
+  padding: 18px 19px;
+  border: 1px solid rgba(145, 200, 112, .28);
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(108, 178, 86, .12), transparent 48%),
+    linear-gradient(130deg, rgba(7, 32, 20, .72), rgba(19, 62, 39, .78));
+}
+.docking-progress-panel[hidden] { display: none !important; }
+.docking-progress-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 13px;
+}
+.docking-progress-heading strong {
+  display: block;
+  color: #eaf6e2;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+.docking-progress-heading p {
+  margin: 4px 0 0;
+  color: #bfd6be;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.docking-progress-elapsed {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid rgba(164, 218, 131, .26);
+  border-radius: 9px;
+  background: rgba(8, 31, 20, .55);
+  color: #d5efc4;
+  font-family: var(--font);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.docking-progress-track {
+  position: relative;
+  width: 100%;
+  height: 11px;
+  overflow: hidden;
+  border: 1px solid rgba(133, 184, 112, .28);
+  border-radius: 20px;
+  background: #09271a;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .28);
+}
+.docking-progress-fill {
+  position: relative;
+  width: 36%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #59a94e 0%, #a9e57f 48%, #d0f4a8 100%);
+  box-shadow: 0 0 14px rgba(145, 220, 103, .28);
+  animation: docking-progress-sweep 1.85s cubic-bezier(.45, 0, .55, 1) infinite;
+  will-change: transform;
+}
+.docking-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 18%, rgba(255,255,255,.48) 50%, transparent 82%);
+  transform: translateX(-100%);
+  animation: docking-progress-shimmer 1.35s ease-in-out infinite;
+}
+.docking-progress-track.is-queued .docking-progress-fill {
+  width: 25%;
+  opacity: .76;
+  animation-duration: 2.6s;
+}
+.docking-progress-track.is-complete .docking-progress-fill {
+  width: 100%;
+  transform: none;
+  animation: none;
+  background: linear-gradient(90deg, #5da94f, #a9e57f);
+}
+.docking-progress-track.is-complete .docking-progress-fill::after { display: none; }
+.docking-progress-track.is-stopped .docking-progress-fill {
+  width: 36%;
+  transform: translateX(70%);
+  animation: none;
+  opacity: .55;
+}
+.docking-progress-track.is-stopped .docking-progress-fill::after { display: none; }
+@keyframes docking-progress-sweep {
+  0% { transform: translateX(-115%); }
+  100% { transform: translateX(305%); }
+}
+@keyframes docking-progress-shimmer {
+  0%, 30% { transform: translateX(-115%); }
+  75%, 100% { transform: translateX(115%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docking-progress-fill,
+  .docking-progress-fill::after {
+    animation: none !important;
+  }
+  .docking-progress-track:not(.is-complete):not(.is-stopped) .docking-progress-fill {
+    transform: translateX(85%);
+    opacity: .9;
+  }
+}
+@media (max-width: 760px) {
+  .docking-progress-panel { padding: 15px; }
+  .docking-progress-heading strong { font-size: 13px; }
+  .docking-progress-heading p { font-size: 11.5px; }
+  .docking-progress-elapsed { min-width: 70px; font-size: 12px; }
+}
