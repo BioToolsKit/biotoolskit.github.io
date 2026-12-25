@@ -4913,3 +4913,29 @@ main .join-inner .button { font-size: 16px; }
   .docking-pocket-install-note { padding: 12px; }
   .docking-prep-install-grid { grid-template-columns: minmax(0,1fr); }
 }
+
+
+/* Separate local preparation outputs by structure role. */
+.docking-live-preparation-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+.docking-preparation-role-results {
+  margin-top: 12px;
+}
+.docking-preparation-transfer-status {
+  margin: 10px 0 0;
+  color: #d6efc4;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.docking-preparation-transfer-status:empty {
+  display: none;
+}
+.docking-preparation-use-button[data-state="success"] {
+  background: rgba(147, 211, 106, .22);
+  border-color: #a7df82;
+  color: #e4f7d5;
+}

@@ -10,10 +10,10 @@ on this one page: BioToolsKit Dock connection, receptor/ligand selection, Vina
 settings, job progress, results, downloads and cleanup. It uses inline
 sections rather than nested modal pop-ups.
 
-The page prepares supported PDB/SDF/SMILES inputs locally through the user's
-paired BioToolsKit Dock, predicts binding pockets locally with optional P2Rank,
-and submits prepared receptor and ligand PDBQT files to AutoDock Vina on the
-same computer.
+The page provides **initial local structure conversion** for PDB/SDF/SMILES
+inputs, optional local P2Rank pocket discovery, and AutoDock Vina execution.
+The current receptor and ligand conversion steps are preliminary: they do not
+constitute complete, fully validated scientific preparation.
 
 ### Windows setup commands
 
@@ -23,8 +23,8 @@ The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` re
 
 ### Requirements
 
-- BioToolsKit Dock 0.4.4 or newer for local receptor PDB and ligand SDF/SMILES preparation.
-- BioToolsKit Dock 0.5.0 or newer plus the optional P2Rank 2.5.1 installation
+- BioToolsKit Dock 0.5.2 or newer for initial local receptor PDB and ligand SDF/SMILES conversion.
+- BioToolsKit Dock 0.5.2 or newer plus the optional P2Rank 2.5.1 installation
   for local PDB/mmCIF pocket prediction.
 - Java 17+ and, on Windows, Git for Windows / Git Bash for P2Rank.
 - The Dock service started with `biotoolskit-dock serve` and paired with this
@@ -39,41 +39,47 @@ remain one-time codes, with the existing five-attempt limit.
 
 1. Open **Molecular Docking Studio** from the Molecular Docking card or
    feature banner on the homepage.
-2. Start the Local Runner. On the same page, enter the exact local URL and
-   one-time pairing code printed in CMD. The inline **Connect / Verify runner**
-   control reuses a valid saved browser session when possible.
-3. Use **Prepare structures** to convert one original receptor PDB to rigid
-   PDBQT and one ligand SDF molecule or SMILES string to ligand PDBQT. Review
-   the generated reports and logs.
-4. Optionally install P2Rank 2.5.1 and run local pocket prediction from the
-   original PDB/mmCIF. Choose the correct structure profile, review the ranked
-   pockets and nearby residues, and use a suitable suggested box. A prepared
-   ligand selected in the docking form can provide a ligand-aware box margin.
-5. Select the prepared receptor and ligand PDBQT files and inspect the
-   resulting center and box dimensions before running Vina.
-5. The page reads the Dock service's CPU capability response. It displays
-   the detected logical CPU count and sets the CPU-thread maximum to the
-   runner's effective limit (up to eight threads, and never above the detected
-   CPU count). The runner revalidates this limit on job submission.
-6. Configure exhaustiveness, output modes and optional Vina settings.
-7. Submit the job. The page polls the BioToolsKit Dock for queued/running/
-   completed/failed/cancelled state. During execution, an animated activity
-   bar and elapsed-time counter are shown; the elapsed clock uses the runner's
-   reported start time and resumes if the page is refreshed in the same tab.
+2. Start BioToolsKit Dock. Enter the local URL and one-time pairing code
+   printed in CMD, or verify the saved browser session.
+3. In Step 02, run the initial protein and ligand conversions independently.
+   The receptor outputs and ligand outputs appear in separate panels and have
+   separate cleanup controls. **Add to Step 03** transfers the corresponding
+   PDBQT into the docking form without moving the page.
+4. Optionally run local P2Rank on the original PDB/mmCIF. Review its ranked
+   pockets, nearby residues and suggested Vina box before applying a box.
+5. In Step 03, confirm the receptor and ligand inputs and the binding-site
+   coordinates. The file inputs can be populated from Step 02 or selected
+   manually using compatible PDBQT files.
+6. The page reads the Dock service's CPU capability response, configures the
+   available CPU-thread limit, and lets you choose exhaustiveness, output modes
+   and other Vina settings.
+7. Submit the job and review the affinity results, poses, reports and logs.
    AutoDock Vina does not expose a reliable completion percentage through this
-   Dock API, so the animated bar indicates activity rather than a fabricated
-   percentage. A running job can be cancelled.
-8. When the job reaches a terminal state, download docked poses, Vina logs,
-   runner logs and the JSON report. Use **Delete local job files** after
-   saving the files you need.
+   API, so the progress bar indicates activity rather than a fabricated
+   percentage.
 
 
-### Local P2Rank pocket discovery (Dock 0.5.0+)
+### Scope of the current preparation tools
+
+Receptor conversion currently runs Meeko on an input PDB to create a rigid
+receptor PDBQT and exposes Meeko metadata, report and logs. Ligand conversion
+uses RDKit to add hydrogens, generate 3D coordinates when needed and optionally
+minimize with MMFF94s/UFF, then runs Meeko to create a ligand PDBQT.
+
+BioToolsKit does not yet provide dedicated validation or editing for the
+completeness/correctness of atom typing, partial charges or ligand torsion
+assignments. It also does not automate pH-based protonation or tautomer
+selection, missing-residue repair, or chain/water/ion/cofactor management.
+Treat the generated structures as initial conversion outputs, inspect the
+associated metadata and logs, and do not assume a completed PDBQT file alone
+means the structure is fully prepared for a scientific docking study.
+
+### Local P2Rank pocket discovery (Dock 0.5.2+)
 
 P2Rank 2.5.1 is an optional local download (about 276 MB). It is not installed
 by the normal Dock setup. Requirements are Java 17 or later and, on Windows,
 Git for Windows / Git Bash. Install and verify it from CMD after updating Dock
-to 0.5.0:
+to 0.5.2:
 
 ```cmd
 biotoolskit-dock install-p2rank
@@ -127,58 +133,32 @@ does not accept filesystem paths, shell commands or executable paths.
 
 #
 
-### Additional protein-repair tools still planned
+## Initial local structure conversion (Dock 0.5.2+)
 
-- **PDBFixer** is planned for guided repairs of missing atoms/residues and
-  selected alternate conformations.
-- **Reduce** is planned as an optional protein-hydrogen placement and
-  optimization step. Windows native support will be evaluated separately.
+The preparation workspace keeps receptor and ligand conversion jobs independent.
+Each has its own output panel, downloads and cleanup control. Adding a generated
+PDBQT to Step 03 fills the corresponding docking input without navigating away
+from the preparation panel.
 
-Do not install PDBFixer or Reduce manually into the current Dock environment.
-A future Dock installer release will bundle and validate these tools. P2Rank is
-already available separately through the optional installer described below.
+**Protein receptor (PDB only):** Meeko converts the input PDB into a rigid
+receptor PDBQT and produces parameterization metadata, a preparation report
+and a diagnostic log. The current workflow does not provide guided chain,
+alternate-location, water, ion or cofactor editing, missing-residue repair,
+mmCIF receptor conversion or a curated review of receptor atom parameters.
 
+**Ligand (one SDF molecule or SMILES):** RDKit adds explicit hydrogens,
+generates 3D coordinates when needed and can optionally minimize geometry with
+MMFF94s or UFF. Meeko then writes the ligand PDBQT, including its baseline
+AutoDock atom typing, charge and torsion-tree fields, plus metadata, report and
+log files.
 
-## Local structure preparation in Molecular Docking Studio
-
-The website preparation panel is available when paired with **BioToolsKit Dock
-0.4.4 or newer**. Processing runs locally through the paired loopback API;
-the website does not send structures to a remote preparation service.
-
-Supported operations in 0.4.4:
-
-- Receptor: upload one PDB file (maximum 8 MiB) and prepare a rigid-receptor
-  PDBQT with Meeko. Parser mode can be automatic (RDKit, then Meeko's bundled
-  ProDy parser), RDKit only, or bundled ProDy only.
-- Ligand: upload one SDF molecule (maximum 8 MiB) or enter a SMILES string.
-  RDKit adds explicit hydrogens, generates 3D coordinates when absent, and
-  optionally optimizes the geometry with MMFF94s or UFF. Meeko then generates
-  ligand PDBQT and torsional-tree parameters. The conformer seed is exposed
-  for reproducibility.
-
-Each preparation creates a separate local folder beneath the BioToolsKit
-preparations data directory. The API returns queued/running/completed/failed
-status, report/log files and generated structures. Prepared PDBQT files can
-be loaded directly into the existing docking form. Completed preparation
-folders can be deleted from the page.
-
-Limitations: PDBFixer repair, mmCIF receptor preparation, explicit
-chain/water/ion/cofactor editing and automatic pH-based protonation/tautomer
-enumeration are not included in this release. PDB receptor preparation is
-currently rigid; users should inspect Meeko's report and log before docking.
-Ligand input is limited to one molecule per SDF. Local P2Rank pocket prediction
-is a separate optional feature in Dock 0.5.0 and requires the P2Rank runtime.
-
-## Structure preparation and binding-site workflow
-
-The current live workflow supports local receptor PDB preparation, ligand
-SDF/SMILES preparation, optional local P2Rank 2.5.1 pocket prediction, and
-AutoDock Vina execution. Protein preparation remains rigid and does not yet
-edit chains, waters, cofactors or missing loops. P2Rank ranks candidate pockets
-and derives a Vina box from SAS-point bounds, with a ligand-aware margin when a
-prepared ligand is selected. Users must inspect predicted residues and boxes
-before docking. Co-crystal-ligand box mapping, PDBFixer/Reduce integration and
-blind docking with overlapping search regions remain future milestones.
+These are initial conversion outputs, not a claim of complete scientific
+preparation. BioToolsKit does not yet provide a guided quality-control stage
+to inspect and curate atom types, partial charges and torsional assignments,
+or automatic pH-based protonation/tautomer selection. Review the outputs and
+diagnostics before using them in a scientific docking study. The receptor and
+ligand results remain separately available until their respective cleanup
+controls are used.
 
 ## Scientific limitations
 

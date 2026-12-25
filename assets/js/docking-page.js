@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const SESSION_KEY = "biotoolskit.local-runner.session.v1";
   const JOB_KEY = SESSION_KEY + ".active-job.v1";
-  const PREPARATION_KEY = SESSION_KEY + ".active-preparation.v1";
+  const PREPARATION_KEY = SESSION_KEY + ".preparations.v2";
   const POCKET_KEY = SESSION_KEY + ".active-pocket-prediction.v1";
   const FILE_LIMIT = 8 * 1024 * 1024;
   const TOTAL_FILE_LIMIT = 12 * 1024 * 1024;
@@ -69,11 +69,14 @@
   const preparationProgressElapsed = $("preparation-progress-elapsed");
   const preparationProgressTrack = $("preparation-progress-track");
   const preparationProgressFill = $("preparation-progress-fill");
-  const preparationResultsPanel = $("preparation-results-panel");
-  const preparationResultsTitle = $("preparation-results-title");
-  const preparationResultsNote = $("preparation-results-note");
-  const preparationDownloadList = $("preparation-download-list");
-  const preparationCleanupButton = $("preparation-cleanup-button");
+  const preparationReceptorResultsPanel = $("preparation-receptor-results");
+  const preparationReceptorDownloadList = $("preparation-receptor-download-list");
+  const preparationReceptorCleanupButton = $("preparation-receptor-cleanup-button");
+  const preparationReceptorTransferStatus = $("preparation-receptor-transfer-status");
+  const preparationLigandResultsPanel = $("preparation-ligand-results");
+  const preparationLigandDownloadList = $("preparation-ligand-download-list");
+  const preparationLigandCleanupButton = $("preparation-ligand-cleanup-button");
+  const preparationLigandTransferStatus = $("preparation-ligand-transfer-status");
   const preparationFeedback = $("preparation-feedback");
 
   const pocketApiStatus = $("pocket-api-status");
@@ -117,11 +120,13 @@
   let preparationBusy = false;
   let dockingJobInProgress = false;
   let activePreparationId = null;
+  let activePreparationRole = null;
+  let preparationRecords = { receptor: null, ligand: null };
   let preparationPollTimer = null;
   let preparationPollBusy = false;
   let preparationClockTimer = null;
   let preparationStartedAtMs = null;
-  let preparationDownloadUrls = [];
+  let preparationDownloadUrls = { receptor: [], ligand: [] };
   let pocketSupported = false;
   let pocketBusy = false;
   let pocketJobInProgress = false;
@@ -293,12 +298,12 @@
       pocketInstallInstructions.hidden = false;
     } else if (capabilities) {
       pocketApiStatus.textContent =
-        "Local pocket discovery requires BioToolsKit Dock 0.5.0 or newer. Update Dock, restart the service and reconnect.";
+        "Local pocket discovery requires BioToolsKit Dock 0.5.2 or newer. Update Dock, restart the service and reconnect.";
       pocketApiStatus.dataset.state = "warning";
       pocketInstallInstructions.hidden = false;
     } else {
       pocketApiStatus.textContent =
-        "Connect BioToolsKit Dock 0.5.0 or newer. P2Rank must be installed separately with the optional local installer.";
+        "Connect BioToolsKit Dock 0.5.2 or newer. P2Rank must be installed separately with the optional local installer.";
       pocketApiStatus.dataset.state = "warning";
       pocketInstallInstructions.hidden = false;
     }
@@ -326,10 +331,10 @@
       operations.has("preparation_status")
     );
     if (preparationSupported) {
-      preparationApiStatus.textContent = "Local structure preparation is available. PDB receptors and SDF/SMILES ligands are processed on this computer.";
+      preparationApiStatus.textContent = "Initial local conversion is available. Protein and ligand outputs are kept separately; this is not a complete structure-validation workflow.";
       preparationApiStatus.dataset.state = "success";
     } else {
-      preparationApiStatus.textContent = "Structure preparation requires BioToolsKit Dock 0.4.4 or newer. Update Dock, restart the service and reconnect.";
+      preparationApiStatus.textContent = "Initial structure conversion requires BioToolsKit Dock 0.5.2 or newer. Update Dock, restart the service and reconnect.";
       preparationApiStatus.dataset.state = "warning";
     }
     updatePreparationControls();
@@ -408,7 +413,7 @@
       "success"
     );
     setDockingFeedback(
-      "Local runner ready. Select prepared PDBQT files and configure the scientifically justified binding-site box.",
+      "Local runner ready. Add the Step 02 outputs or choose compatible PDBQT inputs, then configure the scientifically justified binding-site box.",
       "success"
     );
     restoreSavedJob(origin);
@@ -1005,20 +1010,38 @@
     "prepared_ligand.normalized.sdf"
   ]);
 
-  const savePreparationId = preparationId => {
-    activePreparationId = preparationId;
+  const savePreparationRecords = () => {
+    if (!dockingSession) return;
     try {
-      sessionStorage.setItem(
-        PREPARATION_KEY,
-        JSON.stringify({ origin: dockingSession.origin, preparation_id: preparationId })
-      );
-    } catch { /* The current page can still monitor the local task. */ }
+      sessionStorage.setItem(PREPARATION_KEY, JSON.stringify({
+        origin: dockingSession.origin,
+        receptor: preparationRecords.receptor?.id || null,
+        ligand: preparationRecords.ligand?.id || null
+      }));
+    } catch { /* The current page can still monitor local tasks. */ }
   };
 
-  const forgetPreparationId = () => {
-    activePreparationId = null;
-    try { sessionStorage.removeItem(PREPARATION_KEY); } catch { /* Storage is optional. */ }
+  const forgetPreparationRecord = role => {
+    if (role !== "receptor" && role !== "ligand") return;
+    preparationRecords[role] = null;
+    savePreparationRecords();
   };
+
+  const preparationResultPanel = role => (
+    role === "receptor" ? preparationReceptorResultsPanel : preparationLigandResultsPanel
+  );
+
+  const preparationResultList = role => (
+    role === "receptor" ? preparationReceptorDownloadList : preparationLigandDownloadList
+  );
+
+  const preparationCleanupControl = role => (
+    role === "receptor" ? preparationReceptorCleanupButton : preparationLigandCleanupButton
+  );
+
+  const preparationTransferControl = role => (
+    role === "receptor" ? preparationReceptorTransferStatus : preparationLigandTransferStatus
+  );
 
   const stopPreparationPolling = () => {
     if (preparationPollTimer !== null) {
@@ -1053,24 +1076,26 @@
 
   const setPreparationBusy = busy => {
     preparationBusy = busy;
-    preparationReceptorSubmit.textContent = busy ? "Preparation active…" : "Prepare receptor locally";
-    preparationLigandSubmit.textContent = busy ? "Preparation active…" : "Prepare ligand locally";
+    preparationReceptorSubmit.textContent = busy ? "Conversion active…" : "Convert receptor locally";
+    preparationLigandSubmit.textContent = busy ? "Conversion active…" : "Convert ligand locally";
     setFormDisabled(busy || dockingJobInProgress || pocketBusy || pocketJobInProgress);
     updatePreparationControls();
   };
 
-  const clearPreparationDownloads = () => {
-    preparationDownloadUrls.forEach(url => URL.revokeObjectURL(url));
-    preparationDownloadUrls = [];
-    preparationDownloadList.replaceChildren();
+  const clearPreparationDownloads = role => {
+    if (role !== "receptor" && role !== "ligand") return;
+    preparationDownloadUrls[role].forEach(url => URL.revokeObjectURL(url));
+    preparationDownloadUrls[role] = [];
+    preparationResultList(role).replaceChildren();
   };
 
-  const fetchPreparationFile = async filename => {
-    if (!PREPARATION_FILE_SET.has(filename) || !activePreparationId || !dockingSession) {
+  const fetchPreparationFile = async (filename, role) => {
+    const record = preparationRecords[role];
+    if (!PREPARATION_FILE_SET.has(filename) || !record?.id || !dockingSession) {
       throw new Error("That preparation file is not available.");
     }
     const response = await fetch(
-      dockingSession.origin + "/v1/preparations/" + activePreparationId +
+      dockingSession.origin + "/v1/preparations/" + record.id +
         "/files/" + encodeURIComponent(filename),
       {
         mode: "cors",
@@ -1092,23 +1117,28 @@
   };
 
   const assignPreparedPdbqt = async (filename, role) => {
-    const blob = await fetchPreparationFile(filename);
+    const blob = await fetchPreparationFile(filename, role);
     const file = new File([blob], filename, { type: "application/octet-stream" });
     const input = role === "receptor" ? $("docking-receptor-file") : $("docking-ligand-file");
     const transfer = new DataTransfer();
     transfer.items.add(file);
     input.files = transfer.files;
     input.dispatchEvent(new Event("change", { bubbles: true }));
-    $("docking-workflow").scrollIntoView({ behavior: "smooth", block: "start" });
+    const message = (role === "receptor" ? "Protein" : "Ligand") +
+      " output added to Step 03. The page will stay here; continue to docking when ready.";
+    preparationTransferControl(role).textContent = "✓ " + message;
+    preparationFeedback.textContent = message;
+    preparationFeedback.dataset.state = "success";
     setDockingFeedback(
-      (role === "receptor" ? "Prepared receptor" : "Prepared ligand") +
-      " loaded into the docking form. Review the binding-site box and settings before running Vina.",
+      (role === "receptor" ? "Receptor" : "Ligand") +
+      " input added from Step 02. Review the binding-site box and Vina settings before running.",
       "success"
     );
   };
 
-  const showPreparationFiles = files => {
-    clearPreparationDownloads();
+  const showPreparationFiles = (files, role) => {
+    clearPreparationDownloads(role);
+    const targetList = preparationResultList(role);
     const names = Array.isArray(files) ? files.filter(name => PREPARATION_FILE_SET.has(name)) : [];
     names.forEach(filename => {
       const row = document.createElement("div");
@@ -1122,11 +1152,11 @@
       const description = document.createElement("small");
       description.className = "docking-download-filetype";
       description.textContent = filename.endsWith(".pdbqt")
-        ? "Prepared AutoDock structure"
+        ? "Initial PDBQT conversion — review before docking"
         : filename.endsWith(".json")
-          ? "Preparation metadata and report"
+          ? "Meeko metadata or preparation report"
           : filename.endsWith(".sdf")
-            ? "Hydrogenated and optimized ligand"
+            ? "Hydrogenated and optionally optimized ligand"
             : "Preparation diagnostic log";
       info.appendChild(name);
       info.appendChild(description);
@@ -1141,9 +1171,9 @@
         download.disabled = true;
         download.textContent = "Preparing…";
         try {
-          const blob = await fetchPreparationFile(filename);
+          const blob = await fetchPreparationFile(filename, role);
           const url = URL.createObjectURL(blob);
-          preparationDownloadUrls.push(url);
+          preparationDownloadUrls[role].push(url);
           const link = document.createElement("a");
           link.href = url;
           link.download = filename;
@@ -1153,7 +1183,7 @@
           link.remove();
           window.setTimeout(() => {
             URL.revokeObjectURL(url);
-            preparationDownloadUrls = preparationDownloadUrls.filter(item => item !== url);
+            preparationDownloadUrls[role] = preparationDownloadUrls[role].filter(item => item !== url);
           }, 60000);
           download.textContent = "Download again";
         } catch (error) {
@@ -1166,18 +1196,26 @@
       });
       actions.appendChild(download);
 
-      if (filename === "prepared_receptor.pdbqt" || filename === "prepared_ligand.pdbqt") {
+      const isPreparedFile = (
+        (role === "receptor" && filename === "prepared_receptor.pdbqt") ||
+        (role === "ligand" && filename === "prepared_ligand.pdbqt")
+      );
+      if (isPreparedFile) {
         const use = document.createElement("button");
         use.type = "button";
         use.className = "docking-preparation-use-button";
-        use.textContent = "Use for Docking";
+        use.textContent = "Add to Step 03";
         use.addEventListener("click", async () => {
           use.disabled = true;
+          use.textContent = "Adding…";
           try {
-            await assignPreparedPdbqt(filename, filename.includes("receptor") ? "receptor" : "ligand");
+            await assignPreparedPdbqt(filename, role);
+            use.textContent = "Added to Step 03 ✓";
+            use.dataset.state = "success";
           } catch (error) {
             preparationFeedback.textContent = error.message;
             preparationFeedback.dataset.state = "error";
+            use.textContent = "Retry adding";
           } finally {
             use.disabled = false;
           }
@@ -1186,81 +1224,96 @@
       }
       row.appendChild(info);
       row.appendChild(actions);
-      preparationDownloadList.appendChild(row);
+      targetList.appendChild(row);
     });
   };
 
-  const setPreparationJobUi = job => {
+  const renderPreparationResult = (job, role) => {
+    const record = preparationRecords[role] || { id: activePreparationId };
+    record.status = job.status;
+    record.files = Array.isArray(job.files) ? job.files.slice() : [];
+    preparationRecords[role] = record;
+    savePreparationRecords();
+
+    showPreparationFiles(record.files, role);
+    preparationResultPanel(role).hidden = record.files.length === 0 && job.status !== "completed";
+    preparationCleanupControl(role).hidden = !record.id;
+    if (job.status === "failed" && !record.files.length) {
+      preparationTransferControl(role).textContent = "";
+    }
+  };
+
+  const setPreparationJobUi = (job, role) => {
     preparationProgressPanel.hidden = false;
     preparationProgressTrack.classList.remove("is-queued", "is-complete", "is-stopped");
     preparationProgressFill.removeAttribute("aria-valuenow");
 
+    const roleLabel = role === "receptor" ? "protein receptor" : "ligand";
     if (job.status === "queued") {
       stopPreparationClock(null, "Queued");
       preparationProgressTrack.classList.add("is-queued");
-      preparationProgressTitle.textContent = "Structure preparation queued";
+      preparationProgressTitle.textContent = "Initial " + roleLabel + " conversion queued";
       preparationProgressDetail.textContent = "Waiting for the local Dock preparation worker.";
       return;
     }
     if (job.status === "running") {
-      preparationProgressTitle.textContent = job.structure_type === "receptor"
-        ? "Preparing the protein receptor with Meeko"
-        : "Preparing the ligand with RDKit and Meeko";
-      preparationProgressDetail.textContent = "Local preparation is running. The elapsed timer reports real time; no estimated percentage is shown.";
+      preparationProgressTitle.textContent = role === "receptor"
+        ? "Running initial receptor conversion with Meeko"
+        : "Running initial ligand conversion with RDKit and Meeko";
+      preparationProgressDetail.textContent = "The local conversion is running. The elapsed timer reports real time; no estimated percentage is shown.";
       startPreparationClock(job.started_at);
-      preparationProgressFill.setAttribute("aria-valuetext", "Local structure preparation is running.");
+      preparationProgressFill.setAttribute("aria-valuetext", "Local structure conversion is running.");
       return;
     }
+
     stopPreparationClock(job.elapsed_seconds);
+    renderPreparationResult(job, role);
     if (job.status === "completed") {
       preparationProgressTrack.classList.add("is-complete");
       preparationProgressFill.setAttribute("aria-valuenow", "100");
-      preparationProgressFill.setAttribute("aria-valuetext", "Structure preparation completed");
-      preparationProgressTitle.textContent = "Structure preparation completed";
-      preparationProgressDetail.textContent = "PDBQT, report and diagnostic files were saved in the local BioToolsKit jobs folder.";
-      preparationResultsPanel.hidden = false;
-      preparationResultsTitle.textContent = job.structure_type === "receptor" ? "Prepared receptor files" : "Prepared ligand files";
-      preparationResultsNote.textContent = "Download the files or use the prepared PDBQT directly in the docking form.";
-      showPreparationFiles(job.files);
-      preparationCleanupButton.hidden = false;
-      preparationFeedback.textContent = "Preparation completed locally. Inspect the report before docking.";
+      preparationProgressFill.setAttribute("aria-valuetext", "Initial structure conversion completed");
+      preparationProgressTitle.textContent = "Initial " + roleLabel + " conversion completed";
+      preparationProgressDetail.textContent = "Output files are saved locally in this structure's separate preparation folder. Review the report and metadata.";
+      preparationFeedback.textContent = "Initial " + roleLabel + " conversion completed. This is not full structure validation; inspect the outputs before docking.";
       preparationFeedback.dataset.state = "success";
+      preparationTransferControl(role).textContent = "";
     } else {
       preparationProgressTrack.classList.add("is-stopped");
-      preparationProgressFill.setAttribute("aria-valuetext", "Structure preparation failed");
-      preparationProgressTitle.textContent = "Structure preparation failed";
-      preparationProgressDetail.textContent = job.error || "The local preparation task failed. Inspect any diagnostic log below.";
-      preparationResultsPanel.hidden = job.files.length === 0;
-      preparationResultsTitle.textContent = "Preparation diagnostics";
-      preparationResultsNote.textContent = "Review the available preparation log and report before trying again.";
-      showPreparationFiles(job.files);
-      preparationCleanupButton.hidden = false;
-      preparationFeedback.textContent = job.error || "Preparation failed. Check the diagnostic files.";
+      preparationProgressFill.setAttribute("aria-valuetext", "Structure conversion failed");
+      preparationProgressTitle.textContent = "Initial " + roleLabel + " conversion failed";
+      preparationProgressDetail.textContent = job.error || "The local conversion failed. Inspect the diagnostic files if available.";
+      preparationFeedback.textContent = job.error || "Conversion failed. Check the diagnostic files.";
       preparationFeedback.dataset.state = "error";
     }
     setPreparationBusy(false);
   };
 
   const pollPreparation = async () => {
-    if (!activePreparationId || preparationPollBusy || !dockingSession) return;
+    if (!activePreparationId || !activePreparationRole || preparationPollBusy || !dockingSession) return;
     preparationPollBusy = true;
+    const role = activePreparationRole;
+    const preparationId = activePreparationId;
     try {
-      const job = await fetchJobJson("/v1/preparations/" + activePreparationId);
-      setPreparationJobUi(job);
+      const job = await fetchJobJson("/v1/preparations/" + preparationId);
+      setPreparationJobUi(job, role);
       if (["completed", "failed"].includes(job.status)) {
         stopPreparationPolling();
+        activePreparationId = null;
+        activePreparationRole = null;
       } else {
         preparationPollTimer = window.setTimeout(pollPreparation, 1400);
       }
     } catch (error) {
       if (/preparation task was not found/i.test(error.message)) {
         stopPreparationPolling();
-        forgetPreparationId();
+        forgetPreparationRecord(role);
+        activePreparationId = null;
+        activePreparationRole = null;
         stopPreparationClock(null, "Unavailable");
         preparationProgressPanel.hidden = false;
         preparationProgressTrack.classList.add("is-stopped");
-        preparationProgressTitle.textContent = "Preparation record unavailable";
-        preparationProgressDetail.textContent = "Dock was restarted and no longer has this in-memory task record. Check the local preparations folder for files from the earlier run.";
+        preparationProgressTitle.textContent = "Preparation session unavailable";
+        preparationProgressDetail.textContent = "Dock was restarted and no longer has this task record. Files from completed runs remain in their separate local preparation folders, but this browser session can no longer download them.";
         setPreparationBusy(false);
       } else {
         preparationProgressDetail.textContent = error.message + " Retrying status check…";
@@ -1271,36 +1324,88 @@
     }
   };
 
-  const restoreSavedPreparation = origin => {
+  const restoreSavedPreparation = async origin => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(PREPARATION_KEY) || "null");
-      if (!saved || saved.origin !== origin || !/^[0-9a-f]{32}$/.test(saved.preparation_id || "")) return;
-      activePreparationId = saved.preparation_id;
-      setPreparationBusy(true);
-      preparationProgressPanel.hidden = false;
-      preparationProgressTitle.textContent = "Restoring previous preparation…";
-      preparationProgressDetail.textContent = "Checking the saved local preparation task.";
-      pollPreparation();
-    } catch { /* Browser session storage is optional. */ }
+      const saved = JSON.parse(
+        sessionStorage.getItem(PREPARATION_KEY) ||
+        sessionStorage.getItem(SESSION_KEY + ".active-preparation.v1") ||
+        "null"
+      );
+      if (!saved || saved.origin !== origin) return;
+
+      const ids = {
+        receptor: typeof saved.receptor === "string" ? saved.receptor : null,
+        ligand: typeof saved.ligand === "string" ? saved.ligand : null
+      };
+      const legacyId = !ids.receptor && !ids.ligand &&
+        /^[0-9a-f]{32}$/.test(saved.preparation_id || "")
+        ? saved.preparation_id
+        : null;
+
+      if (legacyId) {
+        const legacyJob = await fetchJobJson("/v1/preparations/" + legacyId);
+        const role = legacyJob.structure_type === "receptor" ? "receptor" : "ligand";
+        ids[role] = legacyId;
+      }
+
+      const restored = await Promise.all(
+        ["receptor", "ligand"].filter(role => /^[0-9a-f]{32}$/.test(ids[role] || "")).map(async role => {
+          try {
+            const job = await fetchJobJson("/v1/preparations/" + ids[role]);
+            preparationRecords[role] = {
+              id: ids[role],
+              status: job.status,
+              files: Array.isArray(job.files) ? job.files.slice() : []
+            };
+            return { role, job };
+          } catch {
+            preparationRecords[role] = null;
+            return null;
+          }
+        })
+      );
+
+      for (const item of restored.filter(Boolean)) {
+        if (["completed", "failed"].includes(item.job.status)) {
+          renderPreparationResult(item.job, item.role);
+        }
+      }
+
+      const active = restored.find(item => item && ["queued", "running"].includes(item.job.status));
+      savePreparationRecords();
+      if (active) {
+        activePreparationRole = active.role;
+        activePreparationId = ids[active.role];
+        setPreparationBusy(true);
+        setPreparationJobUi(active.job, active.role);
+        preparationPollTimer = window.setTimeout(pollPreparation, 800);
+      }
+    } catch { /* Browser session storage or an old task record may be unavailable. */ }
   };
 
   const submitPreparation = async (payload, structureType) => {
     if (!dockingSession || !preparationSupported) {
-      preparationFeedback.textContent = "Connect BioToolsKit Dock 0.4.4 or newer to prepare structures.";
+      preparationFeedback.textContent = "Connect BioToolsKit Dock 0.5.2 or newer to run initial structure conversion.";
+      preparationFeedback.dataset.state = "error";
+      return;
+    }
+    const role = payload.structure_type;
+    if (role !== "receptor" && role !== "ligand") {
+      preparationFeedback.textContent = "Unknown structure type.";
       preparationFeedback.dataset.state = "error";
       return;
     }
     preparationBusy = true;
+    activePreparationRole = role;
+    activePreparationId = null;
     setPreparationBusy(true);
-    preparationResultsPanel.hidden = true;
     preparationProgressPanel.hidden = false;
     preparationProgressTrack.classList.remove("is-complete", "is-stopped", "is-queued");
     preparationProgressTrack.classList.add("is-queued");
-    preparationProgressTitle.textContent = "Submitting local preparation…";
-    preparationProgressDetail.textContent = "The selected structure will be sent only to the paired Dock service on this computer.";
+    preparationProgressTitle.textContent = "Submitting initial " + structureType + " conversion…";
+    preparationProgressDetail.textContent = "The selected structure is sent only to the paired Dock service on this computer.";
     stopPreparationClock(null, "Queued");
-    clearPreparationDownloads();
-    preparationFeedback.textContent = "Preparing " + structureType + " locally…";
+    preparationFeedback.textContent = "Converting " + structureType + " locally…";
     preparationFeedback.dataset.state = "";
     try {
       const response = await fetchJobJson("/v1/preparations", {
@@ -1312,15 +1417,29 @@
       if (!job || typeof job.preparation_id !== "string" || !/^[0-9a-f]{32}$/.test(job.preparation_id)) {
         throw new Error("The local Dock service did not return a valid preparation ID.");
       }
+      preparationResultPanel(role).hidden = true;
+      preparationCleanupControl(role).hidden = true;
+      clearPreparationDownloads(role);
+      preparationTransferControl(role).textContent = "";
       activePreparationId = job.preparation_id;
-      savePreparationId(activePreparationId);
-      setPreparationJobUi(job);
+      preparationRecords[role] = {
+        id: activePreparationId,
+        status: job.status,
+        files: Array.isArray(job.files) ? job.files.slice() : []
+      };
+      savePreparationRecords();
+      setPreparationJobUi(job, role);
       if (!["completed", "failed"].includes(job.status)) {
         preparationPollTimer = window.setTimeout(pollPreparation, 800);
+      } else {
+        activePreparationId = null;
+        activePreparationRole = null;
       }
       preparationProgressPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (error) {
       preparationBusy = false;
+      activePreparationId = null;
+      activePreparationRole = null;
       setPreparationBusy(false);
       preparationProgressPanel.hidden = true;
       preparationFeedback.textContent = error.message;
@@ -1412,27 +1531,41 @@
     }
   });
 
-  preparationCleanupButton.addEventListener("click", async () => {
-    if (!activePreparationId || !dockingSession) return;
-    preparationCleanupButton.disabled = true;
+  const cleanupPreparation = async role => {
+    const record = preparationRecords[role];
+    const button = preparationCleanupControl(role);
+    if (!record?.id || !dockingSession) return;
+    button.disabled = true;
     try {
-      await fetchJobJson("/v1/preparations/" + activePreparationId + "/cleanup", { method: "POST" });
-      stopPreparationPolling();
-      stopPreparationClock(null, "00:00");
-      forgetPreparationId();
-      clearPreparationDownloads();
-      preparationResultsPanel.hidden = true;
-      preparationProgressPanel.hidden = true;
-      preparationCleanupButton.hidden = true;
-      preparationFeedback.textContent = "Local preparation files were deleted. You can prepare another structure.";
+      await fetchJobJson("/v1/preparations/" + record.id + "/cleanup", { method: "POST" });
+      if (activePreparationId === record.id) {
+        stopPreparationPolling();
+        stopPreparationClock(null, "00:00");
+        activePreparationId = null;
+        activePreparationRole = null;
+        setPreparationBusy(false);
+      }
+      forgetPreparationRecord(role);
+      clearPreparationDownloads(role);
+      preparationResultPanel(role).hidden = true;
+      preparationTransferControl(role).textContent = "";
+      if (!preparationRecords.receptor && !preparationRecords.ligand && !preparationBusy) {
+        preparationProgressPanel.hidden = true;
+      }
+      preparationFeedback.textContent =
+        (role === "receptor" ? "Protein" : "Ligand") +
+        " outputs were deleted. The other structure's files were left untouched.";
       preparationFeedback.dataset.state = "success";
     } catch (error) {
       preparationFeedback.textContent = error.message;
       preparationFeedback.dataset.state = "error";
     } finally {
-      preparationCleanupButton.disabled = false;
+      button.disabled = false;
     }
-  });
+  };
+
+  preparationReceptorCleanupButton.addEventListener("click", () => cleanupPreparation("receptor"));
+  preparationLigandCleanupButton.addEventListener("click", () => cleanupPreparation("ligand"));
 
   const POCKET_FILE_LIMIT = 12 * 1024 * 1024;
   const POCKET_ARTIFACTS = new Set(["pockets.csv", "points.csv", "residues.csv", "run.log"]);
@@ -1808,7 +1941,7 @@
 
   const submitPocketPrediction = async payload => {
     if (!dockingSession || !pocketSupported) {
-      pocketFeedback.textContent = "Connect BioToolsKit Dock 0.5.0 and install P2Rank before predicting pockets.";
+      pocketFeedback.textContent = "Connect BioToolsKit Dock 0.5.2 or newer and install P2Rank before predicting pockets.";
       pocketFeedback.dataset.state = "error";
       return;
     }
