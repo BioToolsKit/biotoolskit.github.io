@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=live-local-preparation-044">
+  <link rel="stylesheet" href="assets/css/styles.css?v=p2rank-pocket-discovery-050a">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -232,7 +232,7 @@ biotoolskit-dock serve</code></pre>
             <h2>Prepare, inspect and find the binding site</h2>
             <p>The next BioToolsKit Dock milestone will take users from original protein and ligand structures to validated PDBQT files and a justified docking search space — all processed locally on their computer.</p>
           </div>
-          <span class="docking-roadmap-badge">Preparation v1 available · pocket discovery in development</span>
+          <span class="docking-roadmap-badge">Preparation v1 + optional P2Rank available</span>
         </div>
 
         <div class="docking-roadmap-grid">
@@ -587,14 +587,14 @@ biotoolskit-dock check --pocket</code></pre>
               <div><strong>A · Check the protein</strong><p>Load PDB/mmCIF, select chains, inspect alternate locations and missing regions, and decide which waters, ions, cofactors and bound molecules to keep.</p></div>
               <div><strong>B · Prepare the receptor</strong><p>Repair only justified gaps, add/optimize hydrogens, review protonation and generate receptor PDBQT with Meeko.</p></div>
               <div><strong>C · Prepare the ligand</strong><p>Validate SDF/MOL2/MOL/SMILES, choose protonation/tautomer states, add hydrogens, generate and optimize 3D conformers, then generate PDBQT and torsion metadata.</p></div>
-              <div><strong>D · Choose the search region</strong><p>Use a co-crystal ligand, select a P2Rank pocket, or run blind docking in whole-protein bounds. Large search volumes will be split into overlapping regions.</p></div>
+              <div><strong>D · Choose the search region</strong><p>Run local P2Rank (optional installation) to rank candidate pockets, review the nearby residues and apply a valid Vina box. Co-crystal-ligand box mapping and blind docking with overlapping search regions remain future milestones.</p></div>
             </div>
           </div>
         </section>
 
         <div class="docking-roadmap-note">
           <strong>What works today?</strong>
-          <p>Local PDB receptor and SDF/SMILES ligand preparation are now available when connected to Dock 0.4.4 or newer. Advanced structure repair, chain/water/cofactor editing, mmCIF, P2Rank pocket prediction is available after its optional local installation. Blind-docking box generation remains a future milestone. The live docking form below accepts the prepared PDBQT outputs.</p>
+          <p>Local PDB receptor and SDF/SMILES ligand preparation are available with Dock 0.4.4 or newer. Local PDB/mmCIF pocket prediction is available with Dock 0.5.0 or newer after the optional P2Rank 2.5.1 installation. Advanced structure repair, chain/water/cofactor editing, co-crystal-ligand box mapping and blind-docking box generation remain future milestones. The live docking form below accepts the prepared PDBQT outputs.</p>
         </div>
         <div class="docking-roadmap-action">
           <a class="button button-primary" href="#docking-workflow">Continue with prepared PDBQT files <span aria-hidden="true">↓</span></a>
@@ -773,6 +773,6 @@ biotoolskit-dock check --pocket</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page"></script>
-  <script src="assets/js/docking-page.js?v=local-p2rank-pocket-ui-050"></script>
+  <script src="assets/js/docking-page.js?v=p2rank-pocket-discovery-050b"></script>
 </body>
 </html>
