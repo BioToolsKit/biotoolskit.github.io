@@ -158,7 +158,7 @@
       "Not connected"
     );
     runnerClearButton.hidden = true;
-    runnerConnectButton.textContent = "Connect / verify runner →";
+    runnerConnectButton.textContent = "Connect / Verify runner →";
     dockingSessionReset();
   };
 
@@ -212,7 +212,7 @@
     runnerBusy = busy;
     runnerConnectButton.disabled = busy;
     runnerClearButton.disabled = busy;
-    runnerConnectButton.textContent = busy ? "Connecting…" : "Connect / verify runner →";
+    runnerConnectButton.textContent = busy ? "Connecting…" : "Connect / Verify runner →";
   };
 
   const setRunnerConnected = (origin, token, resources, capabilities) => {
@@ -348,10 +348,10 @@
     setConnectionState(
       "saved",
       "Saved runner session found",
-      "Select Connect / verify runner to check the saved token. No local request is made until you click the button.",
+      "Select Connect / Verify runner to check the saved token. No local request is made until you click the button.",
       "Awaiting verification"
     );
-    setRunnerFeedback("A saved session is available in this tab. Click Connect / verify runner to confirm the runner is still active.");
+    setRunnerFeedback("A saved session is available in this tab. Click Connect / Verify runner to confirm the runner is still active.");
   }
 
   // Add consistent keyboard- and pointer-accessible steppers to numeric fields.
