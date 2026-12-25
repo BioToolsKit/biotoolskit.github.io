@@ -5013,3 +5013,31 @@ main .join-inner .button { font-size: 16px; }
   flex: 1 1 260px;
   min-width: 0;
 }
+
+
+/* Use one non-white file-picker treatment across every docking step. */
+.docking-page-body .docking-file-control {
+  border-color: #527e59;
+  background: linear-gradient(115deg, #102f20 0%, #17432d 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .22);
+}
+.docking-page-body .docking-file-button {
+  border-color: #9ed77c;
+  background: linear-gradient(135deg, #b0e889 0%, #7aca60 100%);
+  color: #123622;
+}
+.docking-page-body .docking-file-name {
+  color: #c2d8be;
+}
+.docking-page-body .docking-file-name.has-file {
+  color: #f0f8eb;
+}
+.docking-page-body .docking-file-field:hover .docking-file-control,
+.docking-page-body .docking-file-field:focus-within .docking-file-control {
+  border-color: #a8df84;
+  background: linear-gradient(115deg, #17442d 0%, #205638 100%);
+}
+.docking-page-body .docking-file-field:hover .docking-file-button {
+  border-color: #c0efa0;
+  background: linear-gradient(135deg, #c0efa0 0%, #91d977 100%);
+}
