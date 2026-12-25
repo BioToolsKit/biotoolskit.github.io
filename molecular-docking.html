@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=structure-preparation-roadmap">
+  <link rel="stylesheet" href="assets/css/styles.css?v=prep-toolkit-lettered-milestone">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,7 +37,7 @@
       </button>
       <nav id="site-nav" class="site-nav" aria-label="Main navigation">
         <a href="index.html#tools">All tools</a>
-        <a href="#runner-connection">Connect computer</a>
+        <a href="#runner-connection">Connect Computer</a>
         <a href="#preparation-pipeline">Prepare structures</a>
         <a href="#docking-workflow">Docking workflow</a>
         <a href="https://github.com/BioToolsKit/local-runner" target="_blank" rel="noreferrer">Dock documentation ↗</a>
@@ -90,14 +90,14 @@ biotoolskit-dock check --chemistry</code></pre>
 
                 <div class="docking-serve-block">
                   <div class="docking-setup-intro">
-                    <strong>Start Dock / reconnect</strong>
+                    <strong>Start Dock / Reconnect</strong>
                     <p>Use this separate command block whenever you need to start the Dock service again. Keep the CMD window open. It prints the local URL and a fresh one-time pairing code.</p>
                   </div>
                   <pre class="docking-command-block"><code id="windows-serve-command-text">cd /d %USERPROFILE%\biotoolskit-dock
 call .venv\Scripts\activate.bat
 biotoolskit-dock serve</code></pre>
                   <div class="docking-setup-actions">
-                    <button class="button button-quiet" type="button" data-copy-source="windows-serve-command-text" data-copy-status="windows-serve-copy-status">Copy Windows start commands</button>
+                    <button class="button button-quiet" type="button" data-copy-source="windows-serve-command-text" data-copy-status="windows-serve-copy-status">Copy Windows Start Commands</button>
                     <span class="docking-setup-copy-status" id="windows-serve-copy-status" role="status" aria-live="polite">For later sessions, you only need this start block — not the installation block.</span>
                   </div>
                 </div>
@@ -105,7 +105,7 @@ biotoolskit-dock serve</code></pre>
             </details>
 
             <details class="docking-platform-details">
-              <summary>Linux · Bash / terminal</summary>
+              <summary>Linux · Bash / Terminal</summary>
               <div class="docking-platform-content">
                 <div class="docking-setup-intro">
                   <p>Requires Git and Conda (or Miniforge/Mamba) with shell activation configured. The environment file installs Python 3.11, RDKit, Meeko and the supporting chemistry packages; Vina 1.2.7 is installed from conda-forge.</p>
@@ -125,14 +125,14 @@ biotoolskit-dock check --chemistry</code></pre>
 
                 <div class="docking-serve-block">
                   <div class="docking-setup-intro">
-                    <strong>Start Dock / reconnect</strong>
+                    <strong>Start Dock / Reconnect</strong>
                     <p>Run this after installation whenever you start a new Dock session. Keep the terminal open to retain the local API and pairing code.</p>
                   </div>
                   <pre class="docking-command-block"><code id="linux-serve-command-text">cd "$HOME/biotoolskit-dock"
 conda activate biotoolskit-dock
 biotoolskit-dock serve</code></pre>
                   <div class="docking-setup-actions">
-                    <button class="button button-quiet" type="button" data-copy-source="linux-serve-command-text" data-copy-status="linux-serve-copy-status">Copy Linux start commands</button>
+                    <button class="button button-quiet" type="button" data-copy-source="linux-serve-command-text" data-copy-status="linux-serve-copy-status">Copy Linux Start Commands</button>
                     <span class="docking-setup-copy-status" id="linux-serve-copy-status" role="status" aria-live="polite">For later sessions, run this block only.</span>
                   </div>
                 </div>
@@ -160,14 +160,14 @@ biotoolskit-dock check --chemistry</code></pre>
 
                 <div class="docking-serve-block">
                   <div class="docking-setup-intro">
-                    <strong>Start Dock / reconnect</strong>
+                    <strong>Start Dock / Reconnect</strong>
                     <p>Run this after installation whenever you start a new Dock session. Keep the terminal open to retain the local API and pairing code.</p>
                   </div>
                   <pre class="docking-command-block"><code id="macos-serve-command-text">cd "$HOME/biotoolskit-dock"
 conda activate biotoolskit-dock
 biotoolskit-dock serve</code></pre>
                   <div class="docking-setup-actions">
-                    <button class="button button-quiet" type="button" data-copy-source="macos-serve-command-text" data-copy-status="macos-serve-copy-status">Copy macOS start commands</button>
+                    <button class="button button-quiet" type="button" data-copy-source="macos-serve-command-text" data-copy-status="macos-serve-copy-status">Copy macOS Start Commands</button>
                     <span class="docking-setup-copy-status" id="macos-serve-copy-status" role="status" aria-live="polite">For later sessions, run this block only.</span>
                   </div>
                 </div>
@@ -175,8 +175,8 @@ biotoolskit-dock serve</code></pre>
             </details>
 
             <div class="docking-setup-reconnect-note">
-              <strong>When do I need a new pairing code?</strong>
-              <p>If the Dock process is still running and this browser tab has its saved session, select <strong>Connect / Verify runner</strong> — no new code is needed. If you stopped or restarted Dock, run the separate Start Dock block above and use the new URL and one-time code printed in the terminal. If you lost the browser tab's saved session but Dock is still paired, stop Dock with Ctrl+C and start it again to generate a fresh code. You never need to reinstall just to reconnect.</p>
+              <strong>When Do I Need a New Pairing Code?</strong>
+              <p>If the Dock process is still running and this browser tab has its saved session, select <strong>Connect / Verify Runner</strong> — no new code is needed. If you stopped or restarted Dock, run the separate Start Dock block above and use the new URL and one-time code printed in the terminal. If you lost the browser tab's saved session but Dock is still paired, stop Dock with Ctrl+C and start it again to generate a fresh code. You never need to reinstall just to reconnect.</p>
             </div>
           </div>
         </details>
@@ -214,10 +214,10 @@ biotoolskit-dock serve</code></pre>
             </label>
           </div>
           <div class="docking-connection-actions">
-            <button class="button button-primary" id="runner-connect-button" type="button">Connect / Verify runner <span aria-hidden="true">→</span></button>
+            <button class="button button-primary" id="runner-connect-button" type="button">Connect / Verify Runner <span aria-hidden="true">→</span></button>
             <button class="button button-quiet" id="runner-clear-button" type="button" hidden>Forget this browser session</button>
           </div>
-          <p class="runner-feedback" id="runner-feedback" role="status" aria-live="polite">Select Connect / Verify runner to check an existing session or pair this browser for the first time.</p>
+          <p class="runner-feedback" id="runner-feedback" role="status" aria-live="polite">Select Connect / Verify Runner to check an existing session or pair this browser for the first time.</p>
           <p class="docking-connection-footnote">The bearer token is stored in this browser tab only. It is never placed in a URL. Restarting the runner invalidates the token and requires a new one-time pairing code.</p>
         </section>
       </div>
@@ -238,7 +238,7 @@ biotoolskit-dock serve</code></pre>
         <div class="docking-roadmap-grid">
           <article class="docking-roadmap-card">
             <div class="docking-roadmap-card-head">
-              <span class="docking-roadmap-number">01</span>
+              <span class="docking-roadmap-number">A</span>
               <span class="docking-roadmap-status">Planned</span>
             </div>
             <h3>Protein preparation</h3>
@@ -254,7 +254,7 @@ biotoolskit-dock serve</code></pre>
 
           <article class="docking-roadmap-card">
             <div class="docking-roadmap-card-head">
-              <span class="docking-roadmap-number">02</span>
+              <span class="docking-roadmap-number">B</span>
               <span class="docking-roadmap-status">Planned</span>
             </div>
             <h3>Ligand preparation</h3>
@@ -271,7 +271,7 @@ biotoolskit-dock serve</code></pre>
 
           <article class="docking-roadmap-card">
             <div class="docking-roadmap-card-head">
-              <span class="docking-roadmap-number">03</span>
+              <span class="docking-roadmap-number">C</span>
               <span class="docking-roadmap-status">Planned</span>
             </div>
             <h3>Find the binding site</h3>
@@ -286,7 +286,7 @@ biotoolskit-dock serve</code></pre>
 
           <article class="docking-roadmap-card docking-roadmap-card-current">
             <div class="docking-roadmap-card-head">
-              <span class="docking-roadmap-number">04</span>
+              <span class="docking-roadmap-number">D</span>
               <span class="docking-roadmap-status docking-roadmap-status-current">Available now</span>
             </div>
             <h3>Inspect and run Vina</h3>
@@ -300,6 +300,55 @@ biotoolskit-dock serve</code></pre>
             <div class="docking-roadmap-tools">Available now: BioToolsKit Dock · AutoDock Vina 1.2.7</div>
           </article>
         </div>
+
+        <section class="docking-prep-install-panel" id="preparation-toolkit-install">
+          <div class="docking-prep-install-heading">
+            <div>
+              <div class="eyebrow eyebrow-muted">NEXT IMPLEMENTATION MILESTONE</div>
+              <h3>What to install for structure preparation</h3>
+              <p>BioToolsKit Dock 0.4.3 already provides RDKit, Meeko, SciPy, Gemmi and AutoDock Vina. The next preparation release will add and validate the tools below inside the Dock-managed environment.</p>
+            </div>
+            <span class="docking-roadmap-status">Planned install</span>
+          </div>
+
+          <div class="docking-prep-install-grid">
+            <article class="docking-prep-install-card">
+              <h4>PDBFixer</h4>
+              <p>Inspect and repair selected structural issues: missing heavy atoms, alternate locations, missing residues/loops and unwanted chains or heterogens. Each repair will be reviewed before saving.</p>
+              <code>conda install -c conda-forge pdbfixer</code>
+              <a href="https://github.com/openmm/pdbfixer" target="_blank" rel="noreferrer">PDBFixer installation and manual ↗</a>
+            </article>
+            <article class="docking-prep-install-card">
+              <h4>Reduce</h4>
+              <p>Optional hydrogen placement and optimization for protein structures. Water and cofactor retention will remain a user choice, not an automatic deletion rule.</p>
+              <code>conda install -c bioconda reduce</code>
+              <a href="https://github.com/rlabduke/reduce" target="_blank" rel="noreferrer">Reduce source and usage ↗</a>
+              <small>Bioconda package supports Linux and macOS; on Windows, use WSL for this tool.</small>
+            </article>
+            <article class="docking-prep-install-card">
+              <h4>P2Rank</h4>
+              <p>Local binding-pocket prediction. Download the release archive and extract it; the program uses Java 17 or later. Windows users should launch it from Git Bash.</p>
+              <code>java -version<br>prank predict -f protein.pdb</code>
+              <a href="https://github.com/rdk/p2rank/releases" target="_blank" rel="noreferrer">P2Rank releases ↗</a>
+              <small>PyMOL or ChimeraX can be added later for optional pocket visualization.</small>
+            </article>
+          </div>
+
+          <div class="docking-prep-install-footnote">
+            <strong>Important — do not install these into the current Dock environment manually yet.</strong>
+            <p>The commands above identify the planned dependencies. The current Windows Dock setup uses its own virtual environment, while Linux/macOS uses the Dock Conda environment. The next installer update will place each tool into the correct environment, add version checks, and expose them to the local API. Meeko remains responsible for PDBQT generation after RDKit has supplied ligand hydrogens and 3D coordinates.</p>
+          </div>
+
+          <div class="docking-prep-next-steps">
+            <h4>What happens after installation?</h4>
+            <div class="docking-prep-next-grid">
+              <div><strong>A · Check the protein</strong><p>Load PDB/mmCIF, select chains, inspect alternate locations and missing regions, and decide which waters, ions, cofactors and bound molecules to keep.</p></div>
+              <div><strong>B · Prepare the receptor</strong><p>Repair only justified gaps, add/optimize hydrogens, review protonation and generate receptor PDBQT with Meeko.</p></div>
+              <div><strong>C · Prepare the ligand</strong><p>Validate SDF/MOL2/MOL/SMILES, choose protonation/tautomer states, add hydrogens, generate and optimize 3D conformers, then generate PDBQT and torsion metadata.</p></div>
+              <div><strong>D · Choose the search region</strong><p>Use a co-crystal ligand, select a P2Rank pocket, or run blind docking in whole-protein bounds. Large search volumes will be split into overlapping regions.</p></div>
+            </div>
+          </div>
+        </section>
 
         <div class="docking-roadmap-note">
           <strong>What works today?</strong>
