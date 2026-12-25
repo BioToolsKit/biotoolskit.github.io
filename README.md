@@ -31,7 +31,7 @@ remain one-time codes, with the existing five-attempt limit.
 1. Open **Molecular Docking Studio** from the Molecular Docking card or
    feature banner on the homepage.
 2. Start the Local Runner. On the same page, enter the exact local URL and
-   one-time pairing code printed in CMD. The inline **Connect / verify runner**
+   one-time pairing code printed in CMD. The inline **Connect / Verify runner**
    control reuses a valid saved browser session when possible.
 3. Prepare and inspect the receptor PDBQT and ligand PDBQT files. This
    website workflow does not prepare PDB/SDF/SMILES structures.
