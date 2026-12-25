@@ -97,7 +97,8 @@ jobs:
                       "docking-progress-panel", "docking-progress-label",
                       "docking-progress-note", "docking-progress-elapsed",
                       "docking-progress-track", "docking-progress-fill",
-                      "preparation-pipeline", "docking-cancel-button", "docking-cleanup-button",
+                      "preparation-pipeline", "preparation-toolkit-install",
+                      "docking-cancel-button", "docking-cleanup-button",
                   },
               }[page]
               missing_required = sorted(required - set(parser.ids))

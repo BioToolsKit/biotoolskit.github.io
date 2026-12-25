@@ -89,6 +89,24 @@ not send structures to GitHub Pages or another BioToolsKit server. The API
 does not accept filesystem paths, shell commands or executable paths.
 
 #
+
+### Next structure-preparation toolchain
+
+The preparation roadmap identifies the additional tools planned for the next
+Dock milestone:
+
+- **PDBFixer** (conda-forge) for selected repairs such as missing heavy atoms,
+  alternate locations and chains/heterogens.
+- **Reduce** (Bioconda) as an optional hydrogen placement/optimization tool;
+  Windows native use is not part of the current plan (use WSL if needed).
+- **P2Rank** standalone release, requiring Java 17 or later, for local pocket
+  prediction; Windows users should launch it from Git Bash.
+
+RDKit, Meeko, SciPy, Gemmi and Vina are already included in the current Dock
+installation. Do not install the extra tools into a separate base environment
+yet: the upcoming Dock installer update will put them into the correct
+environment and expose version checks to the local API.
+
 ## Structure preparation and binding-site workflow
 
 The Molecular Docking Studio page now describes the planned preparation pipeline:

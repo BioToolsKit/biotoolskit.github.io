@@ -4029,3 +4029,160 @@ main .join-inner .button { font-size: 16px; }
   .docking-roadmap-note { padding: 13px; }
   .docking-roadmap-action .button { width: 100%; }
 }
+
+
+/* Keep lettered workflow labels consistent with the stage-02 subsection. */
+.docking-roadmap-number {
+  letter-spacing: .2px;
+  font-size: 15px;
+}
+
+/* Practical preparation dependency and next-action panel. */
+.docking-prep-install-panel {
+  margin-top: 25px;
+  padding: 23px;
+  border: 1px solid rgba(151, 201, 122, .29);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(112, 174, 91, .13), transparent 46%),
+    linear-gradient(135deg, rgba(13, 49, 31, .96), rgba(7, 32, 20, .98));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .15), inset 0 1px 0 rgba(233, 247, 217, .04);
+}
+.docking-prep-install-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 17px;
+}
+.docking-prep-install-heading h3 {
+  margin: 5px 0 7px;
+  color: #eff8e8;
+  font-size: 23px;
+  line-height: 1.3;
+}
+.docking-prep-install-heading p {
+  max-width: 800px;
+  margin: 0;
+  color: #bed6bc;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.docking-prep-install-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.docking-prep-install-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(145, 192, 116, .23);
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(24, 66, 42, .85), rgba(10, 39, 25, .88));
+}
+.docking-prep-install-card h4 {
+  margin: 0 0 8px;
+  color: #eaf7e2;
+  font-size: 16px;
+}
+.docking-prep-install-card p {
+  min-height: 104px;
+  margin: 0 0 12px;
+  color: #bfd5bd;
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+.docking-prep-install-card code {
+  display: block;
+  overflow-x: auto;
+  margin: 0 0 11px;
+  padding: 9px 10px;
+  border: 1px solid rgba(155, 208, 128, .19);
+  border-radius: 8px;
+  background: #06170f;
+  color: #d8f1cb;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 10.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.docking-prep-install-card a {
+  display: inline-block;
+  color: #b8e68e;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 230, 142, .4);
+  text-underline-offset: 3px;
+}
+.docking-prep-install-card small {
+  display: block;
+  margin-top: 8px;
+  color: #a9c4a8;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+.docking-prep-install-footnote {
+  margin-top: 15px;
+  padding: 13px 15px;
+  border: 1px solid rgba(203, 184, 110, .22);
+  border-left: 3px solid #c2b16d;
+  border-radius: 10px;
+  background: rgba(88, 72, 28, .13);
+}
+.docking-prep-install-footnote strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #eadca8;
+  font-size: 12px;
+}
+.docking-prep-install-footnote p {
+  margin: 0;
+  color: #c9d6b8;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.docking-prep-next-steps {
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(169, 209, 147, .16);
+}
+.docking-prep-next-steps h4 {
+  margin: 0 0 12px;
+  color: #eaf6e2;
+  font-size: 16px;
+}
+.docking-prep-next-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.docking-prep-next-grid > div {
+  padding: 12px 13px;
+  border: 1px solid rgba(146, 190, 119, .17);
+  border-radius: 10px;
+  background: rgba(7, 32, 20, .42);
+}
+.docking-prep-next-grid strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #c8eca9;
+  font-size: 12px;
+}
+.docking-prep-next-grid p {
+  margin: 0;
+  color: #bfd5bd;
+  font-size: 11px;
+  line-height: 1.6;
+}
+@media (max-width: 900px) {
+  .docking-prep-install-grid { grid-template-columns: minmax(0, 1fr); }
+  .docking-prep-install-card p { min-height: 0; }
+}
+@media (max-width: 680px) {
+  .docking-prep-install-panel { padding: 15px; }
+  .docking-prep-install-heading { flex-direction: column; }
+  .docking-prep-install-heading h3 { font-size: 20px; }
+  .docking-prep-next-grid { grid-template-columns: minmax(0, 1fr); }
+}
