@@ -5194,3 +5194,73 @@ main .join-inner .button { font-size: 16px; }
     font-size: 11.5px;
   }
 }
+
+
+/* Shared disclosure controls: start compact, reveal advanced controls on demand. */
+.docking-page-body .docking-advanced > summary,
+.docking-page-body .docking-pocket-disclosure > .docking-pocket-disclosure-summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.docking-page-body .docking-advanced > summary::-webkit-details-marker,
+.docking-page-body .docking-pocket-disclosure > .docking-pocket-disclosure-summary::-webkit-details-marker {
+  display: none;
+}
+.docking-page-body .docking-advanced > summary::marker,
+.docking-page-body .docking-pocket-disclosure > .docking-pocket-disclosure-summary::marker {
+  content: "";
+}
+.docking-page-body .docking-advanced > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.docking-page-body .docking-advanced > summary::before,
+.docking-page-body .docking-pocket-disclosure > .docking-pocket-disclosure-summary::after {
+  content: "›";
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: #aee785;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform .18s ease;
+}
+.docking-page-body .docking-advanced[open] > summary::before,
+.docking-page-body .docking-pocket-disclosure[open] > .docking-pocket-disclosure-summary::after {
+  transform: rotate(90deg);
+}
+.docking-page-body .docking-advanced > summary:focus-visible,
+.docking-page-body .docking-pocket-disclosure > .docking-pocket-disclosure-summary:focus-visible {
+  outline: 2px solid #9bd477;
+  outline-offset: 5px;
+  border-radius: 6px;
+}
+.docking-page-body .docking-pocket-disclosure > .docking-pocket-disclosure-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.docking-page-body .docking-pocket-disclosure > .docking-pocket-disclosure-summary .docking-pocket-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.docking-page-body .docking-pocket-disclosure-content {
+  margin-top: 17px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(145, 204, 115, .24);
+}
+.docking-page-body .docking-pocket-disclosure > summary:hover .docking-pocket-heading h3,
+.docking-page-body .docking-advanced > summary:hover {
+  color: #f3ffe9;
+}
+@media (max-width: 680px) {
+  .docking-page-body .docking-pocket-disclosure > .docking-pocket-disclosure-summary {
+    align-items: flex-start;
+  }
+}
