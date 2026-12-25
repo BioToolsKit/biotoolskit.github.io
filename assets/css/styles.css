@@ -4939,3 +4939,105 @@ main .join-inner .button { font-size: 16px; }
   border-color: #a7df82;
   color: #e4f7d5;
 }
+
+
+/* Dock 0.5.2 preparation layout, native file-input reset and dark file pickers. */
+.docking-preparation-live-panel .docking-live-preparation-grid {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.docking-preparation-live-panel .docking-live-preparation-column {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Use the same custom picker in preparation, P2Rank and docking forms.
+   The actual browser file input stays keyboard-accessible but visually hidden. */
+.docking-page-body .docking-file-field {
+  position: relative;
+  min-width: 0;
+}
+.docking-page-body .docking-file-field > .docking-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.docking-preparation-live-panel .docking-file-control {
+  border-color: rgba(150, 194, 132, .42);
+  background: linear-gradient(115deg, #102f20 0%, #17432d 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .22);
+}
+.docking-preparation-live-panel .docking-file-button {
+  border-color: #9ed77c;
+  background: linear-gradient(135deg, #b0e889 0%, #7aca60 100%);
+  color: #123622;
+}
+.docking-preparation-live-panel .docking-file-name {
+  color: #c2d8be;
+}
+.docking-preparation-live-panel .docking-file-name.has-file {
+  color: #f0f8eb;
+}
+.docking-preparation-live-panel .docking-file-field:hover .docking-file-control,
+.docking-preparation-live-panel .docking-file-field:focus-within .docking-file-control {
+  border-color: #a8df84;
+  background: linear-gradient(115deg, #17442d 0%, #205638 100%);
+}
+.docking-preparation-live-panel .docking-file-field:hover .docking-file-button {
+  border-color: #c0efa0;
+  background: linear-gradient(135deg, #c0efa0 0%, #91d977 100%);
+}
+.docking-pocket-form .docking-pocket-form-grid {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.docking-pocket-reference {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.docking-pocket-reference .button {
+  flex: 0 0 auto;
+  align-self: center;
+}
+.docking-pocket-reference p {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+
+/* Use one non-white file-picker treatment across every docking step. */
+.docking-page-body .docking-file-control {
+  border-color: #527e59;
+  background: linear-gradient(115deg, #102f20 0%, #17432d 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .22);
+}
+.docking-page-body .docking-file-button {
+  border-color: #9ed77c;
+  background: linear-gradient(135deg, #b0e889 0%, #7aca60 100%);
+  color: #123622;
+}
+.docking-page-body .docking-file-name {
+  color: #c2d8be;
+}
+.docking-page-body .docking-file-name.has-file {
+  color: #f0f8eb;
+}
+.docking-page-body .docking-file-field:hover .docking-file-control,
+.docking-page-body .docking-file-field:focus-within .docking-file-control {
+  border-color: #a8df84;
+  background: linear-gradient(115deg, #17442d 0%, #205638 100%);
+}
+.docking-page-body .docking-file-field:hover .docking-file-button {
+  border-color: #c0efa0;
+  background: linear-gradient(135deg, #c0efa0 0%, #91d977 100%);
+}

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=preparation-workflow-052a">
+  <link rel="stylesheet" href="assets/css/styles.css?v=preparation-workflow-052b">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -240,7 +240,7 @@ biotoolskit-dock serve</code></pre>
             <div>
               <div class="eyebrow eyebrow-muted">BASIC PREPARATION · DOCK 0.5.2</div>
               <h3 id="preparation-live-title">Create initial docking inputs</h3>
-              <p>Generate an initial PDBQT conversion locally, then inspect the Meeko metadata, report and diagnostic log. Creating a PDBQT file does not mean the structure has completed every scientific preparation check.</p>
+              <p>Protein: PDB → rigid-receptor PDBQT. Ligand: one SDF molecule or SMILES → ligand PDBQT. Each conversion runs locally and keeps its own outputs, reports and logs.</p>
             </div>
             <span class="docking-roadmap-status docking-roadmap-status-current">Local execution</span>
           </div>
@@ -249,12 +249,12 @@ biotoolskit-dock serve</code></pre>
             Connect BioToolsKit Dock 0.5.2 or newer to enable local structure conversion.
           </p>
           <p class="runner-feedback" id="preparation-feedback" role="status" aria-live="polite">
-            Preparation tasks run locally on your paired computer.
+            Choose the original PDB for receptor conversion, or one SDF molecule / a SMILES string for ligand conversion.
           </p>
 
           <div class="docking-live-preparation-grid">
             <div class="docking-live-preparation-column">
-            <form id="preparation-receptor-form" class="docking-live-preparation-card">
+            <form id="preparation-receptor-form" class="docking-live-preparation-card" data-preparation-role="receptor">
               <fieldset id="preparation-receptor-fields" disabled>
                 <div class="docking-live-preparation-card-head">
                   <span class="docking-roadmap-number">A</span>
@@ -295,7 +295,7 @@ biotoolskit-dock serve</code></pre>
             </div>
 
             <div class="docking-live-preparation-column">
-            <form id="preparation-ligand-form" class="docking-live-preparation-card">
+            <form id="preparation-ligand-form" class="docking-live-preparation-card" data-preparation-role="ligand">
               <fieldset id="preparation-ligand-fields" disabled>
                 <div class="docking-live-preparation-card-head">
                   <span class="docking-roadmap-number">B</span>
@@ -415,8 +415,8 @@ biotoolskit-dock check --pocket</code></pre>
                   <small>Maximum 12 MiB. Use the original protein structure, not receptor PDBQT.</small>
                 </label>
                 <div class="docking-pocket-reference">
-                  <button class="button button-quiet" id="pocket-use-preparation-protein" type="button">Use selected protein from Step A</button>
-                  <p>Copies the original PDB already selected in Protein Preparation into this prediction form.</p>
+                  <button class="button button-quiet" id="pocket-use-preparation-protein" type="button">Use selected protein from Step 02</button>
+                  <p>Copies the original PDB selected in the protein-conversion form above.</p>
                 </div>
               </div>
 
@@ -485,10 +485,6 @@ biotoolskit-dock check --pocket</code></pre>
             <div id="pocket-download-list" class="docking-download-list" role="list"></div>
           </div>
 
-          <div class="docking-pocket-limit-note">
-            <strong>Scientific note</strong>
-            <p>P2Rank ranks likely ligand-binding pockets; its probability is not a binding affinity. Inspect the predicted residues and the protein context before accepting a pocket. This release does not yet provide co-crystal-ligand box mapping, automatic blind docking or overlapping whole-protein search regions. A box larger than 50 Å on any axis cannot be sent to the current Vina runner.</p>
-          </div>
         </section>
 
       </div>
@@ -660,6 +656,6 @@ biotoolskit-dock check --pocket</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page"></script>
-  <script src="assets/js/docking-page.js?v=preparation-workflow-052a"></script>
+  <script src="assets/js/docking-page.js?v=preparation-workflow-052b"></script>
 </body>
 </html>
