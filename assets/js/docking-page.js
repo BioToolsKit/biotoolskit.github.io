@@ -1550,7 +1550,7 @@
       }
       preparationFeedback.textContent =
         (role === "receptor" ? "Protein" : "Ligand") +
-        " preparation files were deleted. The other structure's files were left untouched.";
+        " outputs were deleted. The other structure's files were left untouched.";
       preparationFeedback.dataset.state = "success";
     } catch (error) {
       preparationFeedback.textContent = error.message;
