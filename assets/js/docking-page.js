@@ -354,6 +354,64 @@
     setRunnerFeedback("A saved session is available in this tab. Click Connect / verify runner to confirm the runner is still active.");
   }
 
+  // Add consistent keyboard- and pointer-accessible steppers to numeric fields.
+  const installNumberSteppers = () => {
+    dockingForm.querySelectorAll('input[type="number"]').forEach(input => {
+      if (input.parentElement.classList.contains("docking-number-control")) return;
+
+      const label = input.closest("label");
+      const fieldName = label && label.firstChild
+        ? label.firstChild.textContent.trim()
+        : input.id.replaceAll("-", " ");
+
+      const wrapper = document.createElement("span");
+      wrapper.className = "docking-number-control";
+      input.parentNode.insertBefore(wrapper, input);
+      wrapper.appendChild(input);
+
+      const controls = document.createElement("span");
+      controls.className = "docking-number-steppers";
+      controls.setAttribute("aria-label", fieldName + " step controls");
+
+      const stepValue = input.getAttribute("step");
+      const increment = stepValue && stepValue !== "any" ? Number(stepValue) : 0.1;
+      const precision = stepValue === "any"
+        ? 1
+        : Math.min(8, Math.max(0, (stepValue || "1").split(".")[1]?.length || 0));
+
+      const adjust = direction => {
+        const current = input.value === ""
+          ? (Number.isFinite(Number(input.min)) ? Number(input.min) : 0)
+          : Number(input.value);
+        const min = input.min === "" ? -Infinity : Number(input.min);
+        const max = input.max === "" ? Infinity : Number(input.max);
+        const next = current + direction * increment;
+        const bounded = Math.min(max, Math.max(min, next));
+        input.value = String(Number(bounded.toFixed(precision)));
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+
+      [
+        { direction: 1, glyph: "⌃", label: "Increase " + fieldName },
+        { direction: -1, glyph: "⌄", label: "Decrease " + fieldName }
+      ].forEach(control => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "docking-number-step";
+        button.textContent = control.glyph;
+        button.setAttribute("aria-label", control.label);
+        button.title = control.label;
+        button.addEventListener("click", () => adjust(control.direction));
+        controls.appendChild(button);
+      });
+
+      wrapper.appendChild(controls);
+    });
+  };
+
+  installNumberSteppers();
+
   const formatFileSize = bytes => {
     if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + " MiB";
     if (bytes >= 1024) return (bytes / 1024).toFixed(1) + " KiB";
