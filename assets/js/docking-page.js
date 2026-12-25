@@ -5,6 +5,7 @@
   const SESSION_KEY = "biotoolskit.local-runner.session.v1";
   const JOB_KEY = SESSION_KEY + ".active-job.v1";
   const PREPARATION_KEY = SESSION_KEY + ".active-preparation.v1";
+  const POCKET_KEY = SESSION_KEY + ".active-pocket-prediction.v1";
   const FILE_LIMIT = 8 * 1024 * 1024;
   const TOTAL_FILE_LIMIT = 12 * 1024 * 1024;
   const ALLOWED_FILES = new Set([
@@ -75,6 +76,33 @@
   const preparationCleanupButton = $("preparation-cleanup-button");
   const preparationFeedback = $("preparation-feedback");
 
+  const pocketApiStatus = $("pocket-api-status");
+  const pocketInstallInstructions = $("pocket-install-instructions");
+  const pocketProteinFile = $("pocket-protein-file");
+  const pocketProteinFilename = $("pocket-protein-filename");
+  const pocketUsePreparationProtein = $("pocket-use-preparation-protein");
+  const pocketProfile = $("pocket-profile");
+  const pocketChains = $("pocket-chains");
+  const pocketMaxPockets = $("pocket-max-pockets");
+  const pocketMargin = $("pocket-margin");
+  const pocketUseDockingLigand = $("pocket-use-docking-ligand");
+  const pocketLigandNote = $("pocket-ligand-note");
+  const pocketForm = $("pocket-prediction-form");
+  const pocketFields = $("pocket-prediction-fields");
+  const pocketSubmitButton = $("pocket-submit-button");
+  const pocketFeedback = $("pocket-feedback");
+  const pocketProgressPanel = $("pocket-progress-panel");
+  const pocketProgressTitle = $("pocket-progress-title");
+  const pocketProgressDetail = $("pocket-progress-detail");
+  const pocketProgressElapsed = $("pocket-progress-elapsed");
+  const pocketProgressTrack = $("pocket-progress-track");
+  const pocketProgressFill = $("pocket-progress-fill");
+  const pocketResultsPanel = $("pocket-results-panel");
+  const pocketResultsTitle = $("pocket-results-title");
+  const pocketResultsList = $("pocket-results-list");
+  const pocketDownloadList = $("pocket-download-list");
+  const pocketCleanupButton = $("pocket-cleanup-button");
+
   let runnerSession = null;
   let runnerBusy = false;
   let dockingBusy = false;
@@ -94,6 +122,15 @@
   let preparationClockTimer = null;
   let preparationStartedAtMs = null;
   let preparationDownloadUrls = [];
+  let pocketSupported = false;
+  let pocketBusy = false;
+  let pocketJobInProgress = false;
+  let activePocketPredictionId = null;
+  let pocketPollTimer = null;
+  let pocketPollBusy = false;
+  let pocketClockTimer = null;
+  let pocketStartedAtMs = null;
+  let pocketDownloadUrls = [];
 
   const setRunnerFeedback = (message, type = "") => {
     runnerFeedback.textContent = message;
@@ -216,10 +253,61 @@
 
   let dockingSession = null;
 
+  const updatePocketControls = () => {
+    const disabled =
+      !pocketSupported || pocketBusy || preparationBusy ||
+      dockingJobInProgress || pocketJobInProgress || !dockingSession;
+    pocketFields.disabled = disabled;
+    pocketSubmitButton.textContent = pocketBusy || pocketJobInProgress
+      ? "Pocket prediction active…"
+      : "Predict binding pockets locally";
+  };
+
+  const setPocketAvailability = capabilities => {
+    const operations = new Set(
+      capabilities && Array.isArray(capabilities.operations) ? capabilities.operations : []
+    );
+    const pocketInfo = capabilities && capabilities.pocket_prediction
+      ? capabilities.pocket_prediction
+      : {};
+    pocketSupported = Boolean(
+      capabilities &&
+      capabilities.pocket_prediction_enabled === true &&
+      operations.has("predict_pockets") &&
+      operations.has("pocket_prediction_status") &&
+      operations.has("download_pocket_artifact") &&
+      operations.has("cleanup_pocket_prediction")
+    );
+
+    if (pocketSupported) {
+      pocketApiStatus.textContent =
+        "P2Rank " + (pocketInfo.version || "2.5.1") +
+        " is installed. PDB and mmCIF pocket prediction runs locally on this computer.";
+      pocketApiStatus.dataset.state = "success";
+    } else if (capabilities && capabilities.runner_version &&
+      Number(String(capabilities.runner_version).split(".")[1] || 0) >= 5) {
+      pocketApiStatus.textContent = pocketInfo.reason ||
+        "P2Rank is not installed. Run biotoolskit-dock install-p2rank, check --pocket, restart Dock and reconnect.";
+      pocketApiStatus.dataset.state = "warning";
+    } else if (capabilities) {
+      pocketApiStatus.textContent =
+        "Local pocket discovery requires BioToolsKit Dock 0.5.0 or newer. Update Dock, restart the service and reconnect.";
+      pocketApiStatus.dataset.state = "warning";
+    } else {
+      pocketApiStatus.textContent =
+        "Connect BioToolsKit Dock 0.5.0 or newer. P2Rank must be installed separately with the optional local installer.";
+      pocketApiStatus.dataset.state = "warning";
+    }
+    updatePocketControls();
+  };
+
   const updatePreparationControls = () => {
-    const disabled = !preparationSupported || preparationBusy || dockingJobInProgress || !dockingSession;
+    const disabled =
+      !preparationSupported || preparationBusy || dockingJobInProgress ||
+      pocketBusy || pocketJobInProgress || !dockingSession;
     preparationReceptorFields.disabled = disabled;
     preparationLigandFields.disabled = disabled;
+    updatePocketControls();
   };
 
   const setPreparationAvailability = capabilities => {
@@ -241,6 +329,7 @@
       preparationApiStatus.dataset.state = "warning";
     }
     updatePreparationControls();
+    setPocketAvailability(capabilities);
   };
 
   const dockingSessionReset = () => {
@@ -320,6 +409,7 @@
     );
     restoreSavedJob(origin);
     restoreSavedPreparation(origin);
+    restoreSavedPocketPrediction(origin);
   };
 
   const verifySavedSession = async (origin, saved) => {
@@ -515,8 +605,11 @@
   });
 
   const setFormDisabled = disabled => {
-    dockingFormFields.disabled = disabled;
-    dockingSubmitButton.textContent = disabled ? "Docking job active…" : "Run docking locally →";
+    const locked = Boolean(
+      disabled || preparationBusy || pocketBusy || pocketJobInProgress
+    );
+    dockingFormFields.disabled = locked;
+    dockingSubmitButton.textContent = locked ? "Local task active…" : "Run docking locally →";
     updatePreparationControls();
   };
 
@@ -958,7 +1051,7 @@
     preparationBusy = busy;
     preparationReceptorSubmit.textContent = busy ? "Preparation active…" : "Prepare receptor locally";
     preparationLigandSubmit.textContent = busy ? "Preparation active…" : "Prepare ligand locally";
-    setFormDisabled(busy || dockingJobInProgress);
+    setFormDisabled(busy || dockingJobInProgress || pocketBusy || pocketJobInProgress);
     updatePreparationControls();
   };
 
