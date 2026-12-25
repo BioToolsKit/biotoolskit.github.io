@@ -44,7 +44,6 @@
   const dockingDownloads = $("docking-downloads");
   const dockingDownloadList = $("docking-download-list");
 
-  const preparationApiStatus = $("preparation-api-status");
   const preparationReceptorForm = $("preparation-receptor-form");
   const preparationReceptorFields = $("preparation-receptor-fields");
   const preparationReceptorFile = $("preparation-receptor-file");
@@ -79,7 +78,6 @@
   const preparationLigandTransferStatus = $("preparation-ligand-transfer-status");
   const preparationFeedback = $("preparation-feedback");
 
-  const pocketApiStatus = $("pocket-api-status");
   const pocketInstallInstructions = $("pocket-install-instructions");
   const pocketProteinFile = $("pocket-protein-file");
   const pocketProteinFilename = $("pocket-protein-filename");
@@ -272,9 +270,6 @@
     const operations = new Set(
       capabilities && Array.isArray(capabilities.operations) ? capabilities.operations : []
     );
-    const pocketInfo = capabilities && capabilities.pocket_prediction
-      ? capabilities.pocket_prediction
-      : {};
     pocketSupported = Boolean(
       capabilities &&
       capabilities.pocket_prediction_enabled === true &&
@@ -284,29 +279,8 @@
       operations.has("cleanup_pocket_prediction")
     );
 
-    if (pocketSupported) {
-      pocketApiStatus.textContent =
-        "P2Rank " + (pocketInfo.version || "2.5.1") +
-        " is installed. PDB and mmCIF pocket prediction runs locally on this computer.";
-      pocketApiStatus.dataset.state = "success";
-      pocketInstallInstructions.hidden = true;
-    } else if (capabilities && capabilities.runner_version &&
-      Number(String(capabilities.runner_version).split(".")[1] || 0) >= 5) {
-      pocketApiStatus.textContent = pocketInfo.reason ||
-        "P2Rank is not installed. Run biotoolskit-dock install-p2rank, check --pocket, restart Dock and reconnect.";
-      pocketApiStatus.dataset.state = "warning";
-      pocketInstallInstructions.hidden = false;
-    } else if (capabilities) {
-      pocketApiStatus.textContent =
-        "Local pocket discovery requires BioToolsKit Dock 0.5.2 or newer. Update Dock, restart the service and reconnect.";
-      pocketApiStatus.dataset.state = "warning";
-      pocketInstallInstructions.hidden = false;
-    } else {
-      pocketApiStatus.textContent =
-        "Connect BioToolsKit Dock 0.5.2 or newer. P2Rank must be installed separately with the optional local installer.";
-      pocketApiStatus.dataset.state = "warning";
-      pocketInstallInstructions.hidden = false;
-    }
+    // Keep installation instructions available only when local P2Rank is not ready.
+    pocketInstallInstructions.hidden = pocketSupported;
     updatePocketControls();
   };
 
@@ -330,13 +304,6 @@
       operations.has("prepare_ligand") &&
       operations.has("preparation_status")
     );
-    if (preparationSupported) {
-      preparationApiStatus.textContent = "Initial local conversion is available. Protein and ligand outputs are kept separately; this is not a complete structure-validation workflow.";
-      preparationApiStatus.dataset.state = "success";
-    } else {
-      preparationApiStatus.textContent = "Initial structure conversion requires BioToolsKit Dock 0.5.2 or newer. Update Dock, restart the service and reconnect.";
-      preparationApiStatus.dataset.state = "warning";
-    }
     updatePreparationControls();
     setPocketAvailability(capabilities);
   };
