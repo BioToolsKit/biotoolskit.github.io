@@ -4520,3 +4520,396 @@ main .join-inner .button { font-size: 16px; }
   .docking-preparation-results-head { flex-direction: column; align-items: flex-start; }
   .docking-preparation-file-actions { justify-content: flex-start; }
 }
+
+
+/* =========================================================
+   Local P2Rank pocket discovery (Dock 0.5.0+)
+   ========================================================= */
+.docking-pocket-panel {
+  margin: 22px 0 24px;
+  padding: 23px;
+  border: 1px solid rgba(145, 204, 115, .36);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(115, 180, 91, .16), transparent 42%),
+    linear-gradient(135deg, #153d29 0%, #103522 56%, #0d2b1c 100%);
+  box-shadow: 0 20px 46px rgba(0,0,0,.17), inset 0 1px 0 rgba(229,247,215,.05);
+}
+.docking-pocket-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+.docking-pocket-heading h3 {
+  margin: 5px 0 7px;
+  color: #eff8e8;
+  font-size: 23px;
+  line-height: 1.28;
+}
+.docking-pocket-heading p {
+  max-width: 780px;
+  margin: 0;
+  color: #c0d8bd;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.docking-pocket-api-status {
+  margin: 0 0 13px;
+  padding: 12px 14px;
+  border: 1px solid rgba(164, 207, 139, .28);
+  border-radius: 10px;
+  background: rgba(7,31,19,.43);
+  color: #c9dbc5;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.docking-pocket-api-status[data-state="success"] {
+  border-color: rgba(159,218,127,.38);
+  color: #d7f1c5;
+}
+.docking-pocket-api-status[data-state="warning"] {
+  border-color: rgba(204,178,112,.35);
+  color: #e7d9a9;
+}
+.docking-pocket-install-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 14px 15px;
+  border: 1px solid rgba(151,194,123,.25);
+  border-radius: 12px;
+  background: linear-gradient(125deg, rgba(8,34,21,.68), rgba(24,68,43,.66));
+}
+.docking-pocket-install-note strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #eaf6e2;
+  font-size: 13px;
+}
+.docking-pocket-install-note p {
+  margin: 0;
+  color: #bed5bd;
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+.docking-pocket-install-note .docking-command-block {
+  margin: 0;
+  padding: 10px 13px;
+  background: #06170f;
+  color: #d8f1cb;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.docking-pocket-install-note .docking-setup-actions { margin-top: 0; }
+.docking-pocket-install-note .docking-setup-actions .button {
+  min-height: 36px;
+  font-size: 11px;
+}
+.docking-pocket-form {
+  padding: 18px;
+  border: 1px solid rgba(145,194,119,.25);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(8,34,21,.58), rgba(22,64,41,.68));
+}
+.docking-pocket-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.docking-pocket-form fieldset:disabled {
+  opacity: 1;
+}
+.docking-pocket-form .docking-file-field,
+.docking-pocket-options-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  color: #e5f2df;
+  font-size: 12px;
+  font-weight: 750;
+}
+.docking-pocket-form .docking-file-field small,
+.docking-pocket-options-grid small {
+  color: #afc9af;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+.docking-pocket-form .docking-file-control {
+  min-height: 46px;
+}
+.docking-pocket-form .docking-file-button {
+  min-height: 34px;
+}
+.docking-pocket-form .docking-file-name {
+  overflow-wrap: anywhere;
+}
+.docking-pocket-form input[type="text"],
+.docking-pocket-form input[type="number"],
+.docking-pocket-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #527e59;
+  border-radius: 9px;
+  background: linear-gradient(115deg, #102f20, #17432d);
+  color: #eff8e9;
+  font: 500 12px/1.5 var(--font);
+}
+.docking-pocket-form input:focus,
+.docking-pocket-form select:focus {
+  outline: 2px solid #9bd477;
+  outline-offset: 2px;
+}
+.docking-pocket-form input:disabled,
+.docking-pocket-form select:disabled,
+.docking-pocket-form fieldset:disabled .docking-file-button {
+  opacity: .58;
+  cursor: not-allowed;
+}
+.docking-pocket-form .button {
+  align-self: flex-start;
+  min-height: 42px;
+  font-size: 12px;
+}
+.docking-pocket-form fieldset[disabled] .button {
+  opacity: .58;
+  cursor: not-allowed;
+}
+.docking-pocket-form [hidden] { display: none !important; }
+.docking-pocket-form .docking-pocket-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, .75fr);
+  align-items: end;
+  gap: 12px;
+}
+.docking-pocket-reference {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.docking-pocket-reference .button {
+  min-height: 38px;
+  font-size: 11px;
+}
+.docking-pocket-reference p {
+  margin: 0;
+  color: #aecaac;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+.docking-pocket-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.docking-pocket-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #d9ebd3;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.docking-pocket-checkbox input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  accent-color: #9bd477;
+}
+.docking-pocket-ligand-note {
+  margin: -7px 0 0;
+  color: #aecaac;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+.docking-pocket-form fieldset:disabled .docking-pocket-checkbox,
+.docking-pocket-form fieldset:disabled .docking-pocket-ligand-note {
+  opacity: .62;
+}
+.docking-pocket-progress,
+.docking-pocket-results {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(145,200,112,.28);
+  border-radius: 13px;
+  background: rgba(6,29,18,.62);
+}
+.docking-pocket-progress[hidden],
+.docking-pocket-results[hidden] { display: none !important; }
+.docking-pocket-progress-head,
+.docking-pocket-results-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 11px;
+}
+.docking-pocket-progress-head strong {
+  color: #eaf6e2;
+  font-size: 13px;
+}
+.docking-pocket-progress-head p,
+.docking-pocket-results-head p {
+  margin: 4px 0 0;
+  color: #bed5bd;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.docking-pocket-progress-head > span {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(164,218,131,.26);
+  border-radius: 8px;
+  color: #d5efc4;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.docking-pocket-results-head {
+  align-items: center;
+}
+.docking-pocket-results-head h4 {
+  margin: 0 0 4px;
+  color: #eff8e8;
+  font-size: 16px;
+}
+.docking-pocket-results-head .button {
+  min-height: 36px;
+  font-size: 11px;
+}
+.docking-pocket-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.docking-pocket-result-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(145,194,119,.24);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(19,63,39,.84), rgba(8,35,22,.9));
+}
+.docking-pocket-result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.docking-pocket-result-head h5 {
+  margin: 0;
+  color: #eaf6e2;
+  font-size: 14px;
+}
+.docking-pocket-result-head small {
+  display: block;
+  margin-top: 4px;
+  color: #b9d3b8;
+  font-size: 10.5px;
+}
+.docking-pocket-rank-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 26px;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid rgba(158,216,125,.3);
+  border-radius: 8px;
+  background: rgba(151,211,108,.11);
+  color: #cdecad;
+  font-size: 10px;
+  font-weight: 800;
+}
+.docking-pocket-residues,
+.docking-pocket-box-summary {
+  margin: 0;
+  color: #c6dbc2;
+  font-size: 10.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.docking-pocket-margin {
+  color: #b1cdb0;
+  font-size: 10px;
+}
+.docking-pocket-apply {
+  align-self: flex-start;
+  min-height: 36px;
+  margin-top: auto;
+  font-size: 11px;
+}
+.docking-pocket-box-warning {
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid rgba(203,184,110,.22);
+  border-left: 3px solid #bda96a;
+  border-radius: 8px;
+  background: rgba(88,72,28,.13);
+  color: #e4d7a6;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+.docking-pocket-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #c2d8c0;
+  font-size: 12px;
+}
+.docking-pocket-download-heading {
+  margin: 16px 0 9px;
+  color: #e5f2df;
+  font-size: 13px;
+}
+.docking-pocket-limit-note {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border: 1px solid rgba(157,203,129,.2);
+  border-left: 3px solid #91cf6a;
+  border-radius: 10px;
+  background: rgba(7,31,19,.42);
+}
+.docking-pocket-limit-note strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #e1f3d4;
+  font-size: 11.5px;
+}
+.docking-pocket-limit-note p {
+  margin: 0;
+  color: #bfd6bd;
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+.docking-prep-install-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.docking-prep-install-card-available {
+  border-color: rgba(160,218,122,.42);
+  background: linear-gradient(135deg, rgba(26,79,47,.9), rgba(10,42,26,.92));
+}
+@media (max-width: 820px) {
+  .docking-pocket-results-grid { grid-template-columns: minmax(0, 1fr); }
+  .docking-pocket-form .docking-pocket-form-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 680px) {
+  .docking-pocket-panel { padding: 15px; }
+  .docking-pocket-heading { flex-direction: column; }
+  .docking-pocket-heading h3 { font-size: 20px; }
+  .docking-pocket-form { padding: 13px; }
+  .docking-pocket-options-grid { grid-template-columns: minmax(0, 1fr); }
+  .docking-pocket-results-head { flex-direction: column; align-items: flex-start; }
+  .docking-pocket-result-card { padding: 12px; }
+  .docking-pocket-install-note { padding: 12px; }
+  .docking-prep-install-grid { grid-template-columns: minmax(0,1fr); }
+}

@@ -10,8 +10,10 @@ on this one page: BioToolsKit Dock connection, receptor/ligand selection, Vina
 settings, job progress, results, downloads and cleanup. It uses inline
 sections rather than nested modal pop-ups.
 
-The page submits prepared receptor and ligand PDBQT files to the user's
-paired BioToolsKit Dock on the same computer.
+The page prepares supported PDB/SDF/SMILES inputs locally through the user's
+paired BioToolsKit Dock, predicts binding pockets locally with optional P2Rank,
+and submits prepared receptor and ligand PDBQT files to AutoDock Vina on the
+same computer.
 
 ### Windows setup commands
 
@@ -21,13 +23,14 @@ The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` re
 
 ### Requirements
 
-- BioToolsKit Dock 0.4.3 or newer, with chemistry dependencies and
-  AutoDock Vina installed.
-- The runner started with `biotoolskit-dock serve` and paired with this
+- BioToolsKit Dock 0.4.4 or newer for local receptor PDB and ligand SDF/SMILES preparation.
+- BioToolsKit Dock 0.5.0 or newer plus the optional P2Rank 2.5.1 installation
+  for local PDB/mmCIF pocket prediction.
+- Java 17+ and, on Windows, Git for Windows / Git Bash for P2Rank.
+- The Dock service started with `biotoolskit-dock serve` and paired with this
   website.
-- Prepared receptor and ligand PDBQT files.
-- A scientifically justified Vina binding-site box, with center and dimensions
-  in Ångström.
+- A scientifically reviewed binding-site box. P2Rank ranks likely pockets;
+  inspect the residues and proposed box before docking.
 
 Pairing codes expire after ten minutes in Local Runner 0.4.1 and later. They
 remain one-time codes, with the existing five-attempt limit.
@@ -39,10 +42,15 @@ remain one-time codes, with the existing five-attempt limit.
 2. Start the Local Runner. On the same page, enter the exact local URL and
    one-time pairing code printed in CMD. The inline **Connect / Verify runner**
    control reuses a valid saved browser session when possible.
-3. Prepare and inspect the receptor PDBQT and ligand PDBQT files. This
-   website workflow does not prepare PDB/SDF/SMILES structures.
-4. Select the two PDBQT files and enter a justified docking-box center and
-   size.
+3. Use **Prepare structures** to convert one original receptor PDB to rigid
+   PDBQT and one ligand SDF molecule or SMILES string to ligand PDBQT. Review
+   the generated reports and logs.
+4. Optionally install P2Rank 2.5.1 and run local pocket prediction from the
+   original PDB/mmCIF. Choose the correct structure profile, review the ranked
+   pockets and nearby residues, and use a suitable suggested box. A prepared
+   ligand selected in the docking form can provide a ligand-aware box margin.
+5. Select the prepared receptor and ligand PDBQT files and inspect the
+   resulting center and box dimensions before running Vina.
 5. The page reads the Dock service's CPU capability response. It displays
    the detected logical CPU count and sets the CPU-thread maximum to the
    runner's effective limit (up to eight threads, and never above the detected
@@ -58,6 +66,35 @@ remain one-time codes, with the existing five-attempt limit.
 8. When the job reaches a terminal state, download docked poses, Vina logs,
    runner logs and the JSON report. Use **Delete local job files** after
    saving the files you need.
+
+
+### Local P2Rank pocket discovery (Dock 0.5.0+)
+
+P2Rank 2.5.1 is an optional local download (about 276 MB). It is not installed
+by the normal Dock setup. Requirements are Java 17 or later and, on Windows,
+Git for Windows / Git Bash. Install and verify it from CMD after updating Dock
+to 0.5.0:
+
+```cmd
+biotoolskit-dock install-p2rank
+biotoolskit-dock check --pocket
+```
+
+Restart `biotoolskit-dock serve` and reconnect the website after installation.
+The local pocket panel accepts PDB or mmCIF (maximum 12 MiB), structure profile
+(default for X-ray; AlphaFold profile for predicted models/NMR/cryo-EM), chain
+selection, maximum pockets (1–25) and a default box margin (2–15 Å). When a
+prepared ligand PDBQT is selected in the docking form, the pocket box margin
+is derived from at least half its longest coordinate dimension (minimum 4 Å);
+otherwise the user-entered default is used.
+
+The panel shows P2Rank score, predicted pocket probability, nearby residue
+identifiers and a candidate box calculated from SAS-point coordinate bounds.
+It enables **Use This Box** only when all three dimensions are within the
+current Vina limit of 50 Å. The probability is a pocket-prediction probability,
+not a Vina affinity or experimental binding probability. Results and CSV/log
+artifacts are stored and processed locally. Blind docking, overlapping
+whole-protein search regions and co-crystal-ligand mapping remain future work.
 
 ### Structure file inputs
 
@@ -90,22 +127,16 @@ does not accept filesystem paths, shell commands or executable paths.
 
 #
 
-### Next structure-preparation toolchain
+### Additional protein-repair tools still planned
 
-The preparation roadmap identifies the additional tools planned for the next
-Dock milestone:
+- **PDBFixer** is planned for guided repairs of missing atoms/residues and
+  selected alternate conformations.
+- **Reduce** is planned as an optional protein-hydrogen placement and
+  optimization step. Windows native support will be evaluated separately.
 
-- **PDBFixer** (conda-forge) for selected repairs such as missing heavy atoms,
-  alternate locations and chains/heterogens.
-- **Reduce** (Bioconda) as an optional hydrogen placement/optimization tool;
-  Windows native use is not part of the current plan (use WSL if needed).
-- **P2Rank** standalone release, requiring Java 17 or later, for local pocket
-  prediction; Windows users should launch it from Git Bash.
-
-RDKit, Meeko, SciPy, Gemmi and Vina are already included in the current Dock
-installation. Do not install the extra tools into a separate base environment
-yet: the upcoming Dock installer update will put them into the correct
-environment and expose version checks to the local API.
+Do not install PDBFixer or Reduce manually into the current Dock environment.
+A future Dock installer release will bundle and validate these tools. P2Rank is
+already available separately through the optional installer described below.
 
 
 ## Local structure preparation in Molecular Docking Studio
@@ -131,31 +162,23 @@ status, report/log files and generated structures. Prepared PDBQT files can
 be loaded directly into the existing docking form. Completed preparation
 folders can be deleted from the page.
 
-Limitations: PDBFixer repair, mmCIF input, explicit chain/water/ion/cofactor
-editing, automatic pH-based protonation/tautomer enumeration, P2Rank pocket
-prediction and blind-docking box generation are not included in this release.
-PDB receptor preparation is currently rigid; users should inspect Meeko's
-report and log before docking. Ligand input is limited to one molecule per SDF.
+Limitations: PDBFixer repair, mmCIF receptor preparation, explicit
+chain/water/ion/cofactor editing and automatic pH-based protonation/tautomer
+enumeration are not included in this release. PDB receptor preparation is
+currently rigid; users should inspect Meeko's report and log before docking.
+Ligand input is limited to one molecule per SDF. Local P2Rank pocket prediction
+is a separate optional feature in Dock 0.5.0 and requires the P2Rank runtime.
 
 ## Structure preparation and binding-site workflow
 
-The Molecular Docking Studio page now describes the planned preparation pipeline:
-protein structure cleanup, ligand preparation, binding-site identification
-(co-crystal ligand, P2Rank pocket prediction, or whole-protein blind docking),
-and the currently available PDBQT-to-Vina workflow. The preparation and
-pocket-detection cards are marked **In development**; they are not executable
-controls yet. The live docking form continues to require prepared receptor and
-ligand PDBQT files.
-
-The intended local preparation design uses Meeko for receptor PDBQT generation
-from PDB/mmCIF input, Reduce2 for hydrogen placement/optimization, and RDKit
-plus Meeko for ligand validation, 3D generation, protonation/tautomer review,
-charges and torsional parameterization. For binding-site discovery, P2Rank
-will run locally and its pocket predictions will be converted to a Vina box
-using pocket extent and a ligand-aware margin. Users will also be able to use
-a co-crystallized ligand or select blind docking. Large blind searches should
-be partitioned into overlapping regions rather than silently using an
-unreasonably large search box.
+The current live workflow supports local receptor PDB preparation, ligand
+SDF/SMILES preparation, optional local P2Rank 2.5.1 pocket prediction, and
+AutoDock Vina execution. Protein preparation remains rigid and does not yet
+edit chains, waters, cofactors or missing loops. P2Rank ranks candidate pockets
+and derives a Vina box from SAS-point bounds, with a ligand-aware margin when a
+prepared ligand is selected. Users must inspect predicted residues and boxes
+before docking. Co-crystal-ligand box mapping, PDBFixer/Reduce integration and
+blind docking with overlapping search regions remain future milestones.
 
 ## Scientific limitations
 
@@ -167,9 +190,10 @@ tautomer/stereochemistry, cofactors, waters and relevant structural
 assumptions before docking. Vina scores are computational estimates, not
 experimental binding affinities.
 
-This interface accepts prepared PDBQT inputs only. Integrated PDB/SDF/SMILES
-preparation, automatic pocket detection, pose inspection and interaction
-analysis are future milestones.
+The current interface prepares PDB receptor and SDF/SMILES ligand inputs
+locally and can optionally rank pockets with P2Rank. Automated structural
+repair, blind docking, pose inspection and interaction analysis remain future
+milestones.
 
 ## Local preview
 
