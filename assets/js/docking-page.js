@@ -980,14 +980,27 @@
   });
 
   dockingFormFields.disabled = true;
-  const setupCopyButton = $("windows-setup-copy");
-  const setupCopyStatus = $("windows-setup-copy-status");
-  const setupCommandText = $("windows-setup-command-text");
+  const copyCommandSets = [
+    {
+      button: $("windows-setup-copy"),
+      status: $("windows-setup-copy-status"),
+      source: $("windows-setup-command-text"),
+      copiedLabel: "Copied ✓"
+    },
+    {
+      button: $("windows-update-copy"),
+      status: $("windows-update-copy-status"),
+      source: $("windows-update-command-text"),
+      copiedLabel: "Copied ✓"
+    }
+  ];
 
-  if (setupCopyButton && setupCopyStatus && setupCommandText) {
-    setupCopyButton.addEventListener("click", async () => {
-      const commands = setupCommandText.textContent.trim();
-      setupCopyButton.disabled = true;
+  copyCommandSets.forEach(({ button, status, source, copiedLabel }) => {
+    if (!button || !status || !source) return;
+    const defaultLabel = button.textContent.trim();
+    button.addEventListener("click", async () => {
+      const commands = source.textContent.trim();
+      button.disabled = true;
       try {
         if (navigator.clipboard && window.isSecureContext) {
           await navigator.clipboard.writeText(commands);
@@ -1003,17 +1016,18 @@
           temporary.remove();
           if (!copied) throw new Error("Clipboard access is unavailable. Select and copy the commands manually.");
         }
-        setupCopyStatus.textContent = "Commands copied. Paste them into Windows CMD.";
-        setupCopyStatus.dataset.state = "success";
-        setupCopyButton.textContent = "Copied ✓";
+        status.textContent = "Commands copied. Paste them into Windows CMD.";
+        status.dataset.state = "success";
+        button.textContent = copiedLabel;
       } catch (error) {
-        setupCopyStatus.textContent = error.message || "Could not copy automatically. Select the command block and copy it.";
-        setupCopyStatus.dataset.state = "error";
+        status.textContent = error.message || "Could not copy automatically. Select and copy the command block manually.";
+        status.dataset.state = "error";
       } finally {
-        setupCopyButton.disabled = false;
+        button.disabled = false;
+        window.setTimeout(() => { button.textContent = defaultLabel; }, 2200);
       }
     });
-  }
+  });
 
   const savedSession = readSavedSession();
   if (savedSession) {
