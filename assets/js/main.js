@@ -301,6 +301,17 @@
       return payload;
     };
 
+    const validateRunnerCapabilities = capabilities => {
+      if (
+        capabilities.api_version !== 1 ||
+        capabilities.stage !== "connectivity_only" ||
+        capabilities.job_submission_enabled !== false
+      ) {
+        throw new Error("The runner returned an unknown capability stage.");
+      }
+      return capabilities;
+    };
+
     const explainConnectionError = error => {
       if (error && error.message) {
         if (error.name === "TypeError" || /failed to fetch|networkerror|load failed/i.test(error.message)) {
@@ -343,21 +354,23 @@
       if (event) event.preventDefault();
       const saved = readSavedRunnerSession() || runnerSession;
       runnerConnectedPanel.hidden = true;
+      runnerConnectButton.hidden = false;
+      runnerVerifyButton.hidden = true;
+      runnerCodeInput.value = "";
+
       if (saved) {
         try {
           const origin = normaliseRunnerOrigin(saved.origin);
           runnerSession = { origin, token: saved.token };
           runnerUrlInput.value = origin;
-          runnerConnectButton.hidden = true;
-          runnerVerifyButton.hidden = false;
-          setRunnerFeedback("A session token is saved for this browser tab. Select Verify saved connection to check that the runner is still running.");
+          setRunnerFeedback("A saved session is available. Select Connect and pair to verify it. A new pairing code is only needed after restarting the runner.");
         } catch {
           forgetRunnerSession();
-          setRunnerFeedback("The saved local connection was invalid and has been cleared.", "error");
+          setRunnerFeedback("The saved local connection was invalid and has been cleared. Enter the current runner URL and pairing code to pair again.", "error");
         }
       } else {
         clearRunnerConnected();
-        setRunnerFeedback("The website only contacts your computer after you select Connect and pair.");
+        setRunnerFeedback("Enter the local URL and one-time pairing code, then select Connect and pair.");
       }
 
       if (typeof runnerDialog.showModal === "function") runnerDialog.showModal();
@@ -382,22 +395,51 @@
         runnerUrlInput.focus();
         return;
       }
+
       const code = runnerCodeInput.value.trim();
-      if (!code) {
-        setRunnerFeedback("Paste the one-time pairing code shown in the runner terminal.", "error");
-        runnerCodeInput.focus();
-        return;
-      }
+      const saved = runnerSession || readSavedRunnerSession();
+      const canVerifySavedSession = Boolean(saved && saved.origin === origin);
 
       setRunnerBusy(true);
-      setRunnerFeedback("Checking the local runner and requesting a secure pairing…");
+      setRunnerFeedback(
+        canVerifySavedSession
+          ? "Checking the saved local session before requesting a new pairing…"
+          : "Checking the local runner and requesting a secure pairing…"
+      );
+
       try {
+        if (canVerifySavedSession) {
+          try {
+            const capabilities = validateRunnerCapabilities(
+              await fetchRunnerJson(origin, "/v1/capabilities", {
+                method: "GET",
+                headers: { "Authorization": `Bearer ${saved.token}` }
+              })
+            );
+            runnerSession = { origin, token: saved.token };
+            runnerCodeInput.value = "";
+            setRunnerConnected(capabilities);
+            return;
+          } catch (error) {
+            if (!error || error.message !== "The pairing code or saved session was not accepted.") {
+              throw error;
+            }
+            forgetRunnerSession();
+            setRunnerFeedback("The saved session is no longer valid. Checking whether this runner needs a fresh pairing code…");
+          }
+        }
+
         const health = await fetchRunnerJson(origin, "/v1/health");
         if (health.service !== "BioToolsKit Local Runner" || health.api_version !== 1) {
           throw new Error("The service at this address is not a supported BioToolsKit Local Runner API.");
         }
         if (health.paired) {
-          throw new Error("This runner is already paired to a session. Use Verify saved connection, or restart the runner to create a new pairing code.");
+          throw new Error("This runner is already paired, but this browser has no valid saved session. Restart the runner to generate a fresh pairing code, then try again.");
+        }
+        if (!code) {
+          setRunnerFeedback("Paste the current one-time pairing code from the runner terminal. A new code is needed only when pairing this browser or after restarting the runner.", "error");
+          runnerCodeInput.focus();
+          return;
         }
 
         const paired = await fetchRunnerJson(origin, "/v1/pair", {
@@ -409,17 +451,16 @@
           throw new Error("The runner response did not contain a valid pairing session.");
         }
 
-        const saved = saveRunnerSession({ origin, token: paired.token });
+        const savedSuccessfully = saveRunnerSession({ origin, token: paired.token });
         runnerCodeInput.value = "";
-        const capabilities = await fetchRunnerJson(origin, "/v1/capabilities", {
-          method: "GET",
-          headers: { "Authorization": `Bearer ${paired.token}` }
-        });
-        if (capabilities.api_version !== 1 || capabilities.stage !== "connectivity_only" || capabilities.job_submission_enabled !== false) {
-          throw new Error("The runner returned an unknown capability stage. The session was saved, but could not be verified.");
-        }
+        const capabilities = validateRunnerCapabilities(
+          await fetchRunnerJson(origin, "/v1/capabilities", {
+            method: "GET",
+            headers: { "Authorization": `Bearer ${paired.token}` }
+          })
+        );
         setRunnerConnected(capabilities);
-        if (!saved) {
+        if (!savedSuccessfully) {
           setRunnerFeedback("Connected for this page session. Browser storage is unavailable, so the connection will not survive a reload.", "success");
         }
       } catch (error) {
@@ -460,9 +501,7 @@
           method: "GET",
           headers: { "Authorization": `Bearer ${saved.token}` }
         });
-        if (capabilities.api_version !== 1 || capabilities.stage !== "connectivity_only" || capabilities.job_submission_enabled !== false) {
-          throw new Error("The runner returned an unknown capability stage.");
-        }
+        validateRunnerCapabilities(capabilities);
         runnerSession = { origin, token: saved.token };
         setRunnerConnected(capabilities);
       } catch (error) {
