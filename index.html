@@ -157,7 +157,8 @@
         <div class="docking-meta">
           <span class="status status-light"><span></span> In development</span>
           <span class="docking-engine">Planned engine: AutoDock Vina</span>
-          <button class="button button-white runner-connect-trigger" type="button" data-open-runner-dialog aria-haspopup="dialog">Connect local runner <span aria-hidden="true">→</span></button>
+          <button class="button button-white runner-connect-trigger" type="button" data-open-docking-dialog aria-haspopup="dialog">Open Docking Studio <span aria-hidden="true">→</span></button>
+          <button class="button button-quiet runner-connect-trigger" type="button" data-open-runner-dialog aria-haspopup="dialog">Connect local runner</button>
         </div>
       </div>
     </section>
@@ -208,7 +209,7 @@
       <div class="runner-dialog-body">
         <ol class="runner-steps">
           <li><span>1</span><div><strong>Install and start BioToolsKit on your computer</strong><code>biotoolskit-runner serve</code><small><a href="https://github.com/BioToolsKit/local-runner#install" target="_blank" rel="noreferrer">Open the runner installation guide ↗</a></small></div></li>
-          <li><span>2</span><div><strong>Copy the local URL and one-time pairing code</strong><small>For first-time pairing or after restarting the runner, use the URL and fresh code printed in the terminal. The code expires after five minutes.</small></div></li>
+          <li><span>2</span><div><strong>Copy the local URL and one-time pairing code</strong><small>For first-time pairing or after restarting the runner, use the URL and fresh code printed in the terminal. The code expires after ten minutes.</small></div></li>
           <li><span>3</span><div><strong>Enter them below</strong><small>After a page refresh, Connect and pair first checks the saved session. A new code is only needed when pairing again. Allow local network access if your browser asks.</small></div></li>
         </ol>
 
@@ -236,10 +237,133 @@
           </div>
         </section>
 
-        <p class="runner-dialog-footnote">Connection is limited to your computer. The updated runner can execute bounded local docking jobs using prepared PDBQT files; website job-submission controls are being added separately. Receptor and ligand preparation and binding-site selection remain explicit scientific steps. The session token is kept in this browser tab and is not placed in a URL.</p>
+        <p class="runner-dialog-footnote">Connection is limited to your computer. The Local Runner can execute bounded local docking jobs using prepared PDBQT files. Receptor and ligand preparation and binding-site selection remain explicit scientific steps. The session token is kept in this browser tab and is not placed in a URL.</p>
       </div>
     </div>
   </dialog>
-  <script src="assets/js/main.js?v=element-entry-20261225"></script>
+  <dialog class="runner-dialog docking-dialog" id="docking-dialog" aria-labelledby="docking-dialog-title">
+    <div class="runner-dialog-panel docking-dialog-panel">
+      <div class="runner-dialog-header">
+        <div>
+          <div class="eyebrow eyebrow-muted">LOCAL COMPUTATION</div>
+          <h2 id="docking-dialog-title">Molecular Docking Studio</h2>
+          <p>Run AutoDock Vina on your own computer through BioToolsKit Local Runner.</p>
+        </div>
+        <button class="runner-dialog-close" id="docking-dialog-close" type="button" aria-label="Close docking studio">×</button>
+      </div>
+
+      <div class="runner-dialog-body">
+        <div class="docking-studio-connect-row">
+          <span id="docking-runner-status">Checking this browser's local runner session when the studio opens.</span>
+          <button class="button button-quiet" id="docking-connect-runner" type="button">Connect / verify runner</button>
+        </div>
+
+        <div class="docking-notice">
+          <strong>Prepared PDBQT files required</strong>
+          <p>This first web workflow accepts receptor and ligand PDBQT files only. Prepare and inspect both structures before uploading. The docking box must be based on a scientifically justified binding site; the values below are not inferred automatically.</p>
+        </div>
+
+        <form id="docking-form" class="docking-form">
+          <div class="docking-form-section">
+            <h3>1. Structure files</h3>
+            <div class="docking-file-grid">
+              <label for="docking-receptor-file">Receptor PDBQT
+                <input id="docking-receptor-file" type="file" accept=".pdbqt" required>
+                <small>Maximum 8 MiB</small>
+              </label>
+              <label for="docking-ligand-file">Ligand PDBQT
+                <input id="docking-ligand-file" type="file" accept=".pdbqt" required>
+                <small>Maximum 8 MiB; combined upload maximum 12 MiB</small>
+              </label>
+            </div>
+          </div>
+
+          <div class="docking-form-section">
+            <h3>2. Binding-site box (Å)</h3>
+            <div class="docking-number-grid">
+              <label for="docking-center-x">Center X
+                <input id="docking-center-x" type="number" step="any" min="-1000" max="1000" value="0" required>
+              </label>
+              <label for="docking-center-y">Center Y
+                <input id="docking-center-y" type="number" step="any" min="-1000" max="1000" value="0" required>
+              </label>
+              <label for="docking-center-z">Center Z
+                <input id="docking-center-z" type="number" step="any" min="-1000" max="1000" value="0" required>
+              </label>
+              <label for="docking-size-x">Size X
+                <input id="docking-size-x" type="number" step="any" min="1" max="50" value="20" required>
+              </label>
+              <label for="docking-size-y">Size Y
+                <input id="docking-size-y" type="number" step="any" min="1" max="50" value="20" required>
+              </label>
+              <label for="docking-size-z">Size Z
+                <input id="docking-size-z" type="number" step="any" min="1" max="50" value="20" required>
+              </label>
+            </div>
+          </div>
+
+          <details class="docking-advanced">
+            <summary>Advanced Vina settings</summary>
+            <div class="docking-number-grid docking-advanced-grid">
+              <label for="docking-cpu">CPU threads
+                <input id="docking-cpu" type="number" min="1" max="8" step="1" value="4" required>
+              </label>
+              <label for="docking-exhaustiveness">Exhaustiveness
+                <input id="docking-exhaustiveness" type="number" min="1" max="32" step="1" value="8" required>
+              </label>
+              <label for="docking-num-modes">Output modes
+                <input id="docking-num-modes" type="number" min="1" max="20" step="1" value="9" required>
+              </label>
+              <label for="docking-energy-range">Energy range
+                <input id="docking-energy-range" type="number" min="0" max="10" step="any" value="3" required>
+              </label>
+              <label for="docking-min-rmsd">Minimum RMSD
+                <input id="docking-min-rmsd" type="number" min="0" max="5" step="any" value="1" required>
+              </label>
+              <label for="docking-seed">Random seed (optional)
+                <input id="docking-seed" type="number" min="1" max="2147483647" step="1" placeholder="Automatic">
+              </label>
+            </div>
+          </details>
+
+          <div class="docking-form-actions">
+            <button class="button button-primary" id="docking-submit-button" type="submit">Run docking locally <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="runner-feedback" id="docking-feedback" role="status" aria-live="polite">Your structure files remain on your computer. They are sent only to the paired local runner on this device.</p>
+        </form>
+
+        <section class="docking-job-panel" id="docking-job-panel" aria-live="polite" hidden>
+          <div class="docking-job-header">
+            <div>
+              <div class="eyebrow eyebrow-muted">DOCKING JOB</div>
+              <h3 id="docking-job-title">Job submitted</h3>
+              <p id="docking-job-detail">Waiting for the local runner…</p>
+            </div>
+            <span class="docking-job-state" id="docking-job-state">QUEUED</span>
+          </div>
+          <div class="docking-job-actions">
+            <button class="button button-quiet" id="docking-cancel-button" type="button">Cancel job</button>
+            <button class="button button-quiet" id="docking-cleanup-button" type="button" hidden>Delete local job files</button>
+          </div>
+          <div id="docking-affinity-results" class="docking-affinity-results" hidden>
+            <h4>Vina affinity results</h4>
+            <div class="docking-table-wrap">
+              <table class="docking-results-table">
+                <thead><tr><th>Mode</th><th>Affinity (kcal/mol)</th><th>RMSD lower</th><th>RMSD upper</th></tr></thead>
+                <tbody id="docking-affinity-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="docking-downloads" class="docking-downloads" hidden>
+            <h4>Job files</h4>
+            <div id="docking-download-list"></div>
+          </div>
+        </section>
+
+        <p class="runner-dialog-footnote">Jobs run locally using AutoDock Vina. The API allows one active job, limits CPU and search settings, and enforces a one-hour runtime ceiling. Docking scores are computational estimates, not experimental binding affinities.</p>
+      </div>
+    </div>
+  </dialog>
+  <script src="assets/js/main.js?v=docking-studio-20261225"></script>
 </body>
 </html>

@@ -60,7 +60,11 @@ jobs:
 
           required_ids = {
               "runner-dialog", "runner-url", "runner-pairing-code",
-              "runner-connect-button", "runner-verify-button", "runner-feedback"
+              "runner-connect-button", "runner-verify-button", "runner-feedback",
+              "docking-dialog", "docking-form", "docking-receptor-file",
+              "docking-ligand-file", "docking-submit-button", "docking-feedback",
+              "docking-job-panel", "docking-cancel-button", "docking-cleanup-button",
+              "docking-connect-runner"
           }
           missing_required = sorted(required_ids - set(ids))
 

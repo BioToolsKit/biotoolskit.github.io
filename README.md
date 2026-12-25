@@ -2,51 +2,91 @@
 
 Official website for **BioToolsKit — Open Bioinformatics Toolkit**.
 
+## Molecular Docking Studio
+
+The website includes an experimental Molecular Docking Studio that submits
+prepared receptor and ligand PDBQT files to the user's paired BioToolsKit Local
+Runner on the same computer.
+
+### Requirements
+
+- BioToolsKit Local Runner 0.4.0 or newer, with the chemistry dependencies and
+  AutoDock Vina installed.
+- The runner started with `biotoolskit-runner serve` and paired with this
+  website.
+- Prepared receptor and ligand PDBQT files.
+- A scientifically justified Vina binding-site box, with center and dimensions
+  in Ångström.
+
+Pairing codes expire after ten minutes in Local Runner 0.4.1 and later. They
+remain one-time codes, with the existing five-attempt limit. Earlier 0.4.0
+installations use the original five-minute expiry.
+
+### Use the local docking interface
+
+1. Prepare and inspect the receptor PDBQT and ligand PDBQT files. This
+   website workflow does not prepare PDB/SDF/SMILES structures.
+2. Start the Local Runner and use **Connect local runner** to pair this browser
+   tab with the terminal URL and one-time code.
+3. Open **Molecular Docking Studio**, verify the local runner, select the two
+   PDBQT files, and enter a justified docking-box center and size.
+4. Configure CPU, exhaustiveness, output modes and optional Vina settings.
+5. Submit the job. The interface polls the local runner for queued/running/
+   completed/failed/cancelled state. A running job can be cancelled.
+6. When the job reaches a terminal state, download docked poses, Vina logs,
+   runner logs and the JSON report. Use **Delete local job files** after saving
+   the files you need.
+
+### Input and execution limits
+
+- Receptor PDBQT: maximum 8 MiB.
+- Ligand PDBQT: maximum 8 MiB.
+- Combined input files: maximum 12 MiB.
+- Docking-box center: each coordinate between -1000 and 1000 Å.
+- Docking-box dimensions: each axis between 1 and 50 Å.
+- CPU: between 1 and 8, subject to the computer's available logical CPUs.
+- Exhaustiveness: 1–32; output modes: 1–20.
+- Runtime: maximum one hour per job.
+- Only one queued or running docking job is accepted by a runner process.
+
+The local runner stores each job in its own generated per-user folder. The
+website sends file contents only to the paired `127.0.0.1` service. It does
+not send structures to GitHub Pages or another BioToolsKit server. The API
+does not accept filesystem paths, shell commands or executable paths.
+
+### Scientific limitations
+
+The center and size values are user-supplied. Defaults shown in the form are
+placeholders, not recommended coordinates for an arbitrary receptor. Use a
+co-crystallized ligand or an independently validated binding-pocket method
+to define the search box. Check receptor preparation, protonation, ligand
+tautomer/stereochemistry, cofactors, waters and relevant structural
+assumptions before docking. Vina scores are computational estimates, not
+experimental binding affinities.
+
+This initial interface accepts prepared PDBQT inputs only. Integrated
+PDB/SDF/SMILES preparation, automatic pocket detection, pose inspection and
+interaction analysis are future milestones.
+
 ## Local preview
 
-Open `index.html` in a browser or serve this folder with any static HTTP server.
-
-
-## Local Runner connection (preview)
-
-The website includes an experimental, user-initiated connection dialog for the
-[BioToolsKit Local Runner](https://github.com/BioToolsKit/local-runner). The
-dialog is designed for the connectivity-only API introduced in
-[local-runner PR #1](https://github.com/BioToolsKit/local-runner/pull/1).
-Do not deploy this website change before that runner API change is merged and
-available in the installed runner release.
-
-1. Install BioToolsKit Local Runner and its chemistry dependencies on the
-   researcher's computer.
-2. Start the local service from the activated runner environment with
-   `biotoolskit-runner serve`.
-3. Copy the exact `http://127.0.0.1:<port>` URL and one-time pairing code
-   printed in the terminal into the website dialog.
-4. Select **Connect and pair**. The browser may request permission for the
-   website to access a loopback/local network service; allow it to continue.
-5. Use **Verify saved connection** to check the session again in the same
-   browser tab. Restarting the runner invalidates its in-memory token and
-   requires a fresh pairing code.
-
-The website makes no localhost request on page load. The first local request is
-started only by the visitor's explicit connection action. The session token is
-kept in tab-scoped `sessionStorage`, never placed in a URL, and the pairing
-code is not retained after successful pairing.
-
-**Current limitation:** this preview checks runner health, pairs the browser,
-and reads capability metadata only. It does not upload files, prepare
-molecules, submit docking jobs, or run other scientific workflows. Those
-operations must wait for the isolated job lifecycle, validated file handling,
-resource limits, cancellation, and cleanup in the runner.
+Open `index.html` in a browser or serve this folder with any static HTTP
+server. For browser-to-runner tests, use HTTPS Pages or a localhost origin
+explicitly allowed by the runner.
 
 ## Deployment
 
-The `Deploy BioToolsKit website` GitHub Actions workflow publishes the contents of this repository to GitHub Pages when changes are pushed to `main`.
+The `Deploy BioToolsKit website` GitHub Actions workflow publishes the
+contents of this repository to GitHub Pages when changes are pushed to
+`main`.
 
-In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
+In repository settings, set **Pages → Build and deployment → Source** to
+**GitHub Actions**.
 
 ## Brand
 
-The site uses the original BioToolsKit DNA–molecule–leaf emblem and the colors documented in the organization profile repository.
+The site uses the original BioToolsKit DNA–molecule–leaf emblem and the colors
+documented in the organization profile repository.
 
-Tool listings are roadmap entries. Molecular Docking is in development; other areas are planned.
+Other tool listings are roadmap entries until their individual applications
+are implemented and validated.
