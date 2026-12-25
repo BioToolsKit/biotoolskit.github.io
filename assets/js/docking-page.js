@@ -284,19 +284,23 @@
         "P2Rank " + (pocketInfo.version || "2.5.1") +
         " is installed. PDB and mmCIF pocket prediction runs locally on this computer.";
       pocketApiStatus.dataset.state = "success";
+      pocketInstallInstructions.hidden = true;
     } else if (capabilities && capabilities.runner_version &&
       Number(String(capabilities.runner_version).split(".")[1] || 0) >= 5) {
       pocketApiStatus.textContent = pocketInfo.reason ||
         "P2Rank is not installed. Run biotoolskit-dock install-p2rank, check --pocket, restart Dock and reconnect.";
       pocketApiStatus.dataset.state = "warning";
+      pocketInstallInstructions.hidden = false;
     } else if (capabilities) {
       pocketApiStatus.textContent =
         "Local pocket discovery requires BioToolsKit Dock 0.5.0 or newer. Update Dock, restart the service and reconnect.";
       pocketApiStatus.dataset.state = "warning";
+      pocketInstallInstructions.hidden = false;
     } else {
       pocketApiStatus.textContent =
         "Connect BioToolsKit Dock 0.5.0 or newer. P2Rank must be installed separately with the optional local installer.";
       pocketApiStatus.dataset.state = "warning";
+      pocketInstallInstructions.hidden = false;
     }
     updatePocketControls();
   };
@@ -1596,7 +1600,10 @@
     };
     Object.entries(values).forEach(([id, value]) => {
       const input = $(id);
-      input.value = Number(value).toFixed(3).replace(/\.0+$|(?<=\.[0-9]*?)0+$/g, "");
+      const numeric = Number(value);
+      input.value = Math.abs(numeric) < 0.0005
+        ? "0"
+        : numeric.toFixed(3).replace(/\.?0+$/, "");
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.dispatchEvent(new Event("change", { bubbles: true }));
     });
@@ -1622,13 +1629,16 @@
       name.textContent = "Pocket " + pocket.rank + " · " + (pocket.name || "predicted site");
       const score = document.createElement("small");
       score.textContent = "P2Rank score: " +
-        (Number.isFinite(Number(pocket.score)) ? Number(pocket.score).toFixed(3) : "not reported");
+        (pocket.score !== null && pocket.score !== undefined && Number.isFinite(Number(pocket.score))
+          ? Number(pocket.score).toFixed(3)
+          : "not reported");
       title.appendChild(name);
       title.appendChild(score);
       const badge = document.createElement("span");
       badge.className = "docking-pocket-rank-badge";
       const probability = Number(pocket.probability);
-      badge.textContent = Number.isFinite(probability)
+      badge.textContent = pocket.probability !== null && pocket.probability !== undefined &&
+        Number.isFinite(probability)
         ? Math.round(probability * 100) + "% probability"
         : "Probability n/a";
       head.appendChild(title);
