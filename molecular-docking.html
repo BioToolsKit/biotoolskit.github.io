@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=dark-forest-ticks">
+  <link rel="stylesheet" href="assets/css/styles.css?v=docking-progress-hover-fix">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -218,6 +218,20 @@
             </div>
             <span class="docking-job-state" id="docking-job-state">QUEUED</span>
           </div>
+          <div class="docking-progress-panel" id="docking-progress-panel" hidden>
+            <div class="docking-progress-heading">
+              <div>
+                <strong id="docking-progress-label">Waiting for local execution</strong>
+                <p id="docking-progress-note">The local runner will update this status while AutoDock Vina runs.</p>
+              </div>
+              <span class="docking-progress-elapsed" id="docking-progress-elapsed">00:00</span>
+            </div>
+            <div class="docking-progress-track" id="docking-progress-track">
+              <div class="docking-progress-fill" id="docking-progress-fill" role="progressbar"
+                aria-label="Docking activity" aria-valuemin="0" aria-valuemax="100"
+                aria-valuetext="Waiting for the local runner"></div>
+            </div>
+          </div>
           <div class="docking-job-actions">
             <button class="button button-quiet" id="docking-cancel-button" type="button">Cancel job</button>
             <button class="button button-quiet" id="docking-cleanup-button" type="button" hidden>Delete local job files</button>
@@ -256,6 +270,6 @@
   </footer>
 
   <script src="assets/js/main.js?v=docking-page"></script>
-  <script src="assets/js/docking-page.js?v=dark-forest-ticks"></script>
+  <script src="assets/js/docking-page.js?v=docking-progress-hover-fix"></script>
 </body>
 </html>
