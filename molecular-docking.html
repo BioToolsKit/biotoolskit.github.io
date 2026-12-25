@@ -77,8 +77,27 @@ biotoolskit-dock --version
 biotoolskit-dock check --chemistry
 biotoolskit-dock serve</code></pre>
             <div class="docking-setup-actions">
-              <button class="button button-primary" id="windows-setup-copy" type="button">Copy commands <span aria-hidden="true">↗</span></button>
-              <span class="docking-setup-copy-status" id="windows-setup-copy-status" role="status" aria-live="polite">The last command starts the server and prints the pairing details.</span>
+              <button class="button button-primary" id="windows-setup-copy" type="button">Copy fresh-install commands <span aria-hidden="true">↗</span></button>
+              <span class="docking-setup-copy-status" id="windows-setup-copy-status" role="status" aria-live="polite">The last command starts Dock and prints your pairing URL and code.</span>
+            </div>
+
+            <div class="docking-setup-existing">
+              <div class="docking-setup-intro">
+                <strong>Already cloned the repository?</strong>
+                <p>Use this shorter update sequence in CMD to update the existing checkout and start BioToolsKit Dock. It assumes your current folder is <code>%USERPROFILE%\local-runner</code> and its <code>.venv</code> is already set up.</p>
+              </div>
+              <pre class="docking-command-block"><code id="windows-update-command-text">cd /d %USERPROFILE%\local-runner
+git switch main
+git pull origin main
+call .venv\Scripts\activate.bat
+python -m pip install -e ".[chemistry]"
+biotoolskit-dock --version
+biotoolskit-dock check --chemistry
+biotoolskit-dock serve</code></pre>
+              <div class="docking-setup-actions">
+                <button class="button button-quiet" id="windows-update-copy" type="button">Copy update commands</button>
+                <span class="docking-setup-copy-status" id="windows-update-copy-status" role="status" aria-live="polite">Use this if you already have the local-runner folder.</span>
+              </div>
             </div>
           </div>
         </details>
