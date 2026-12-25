@@ -427,6 +427,122 @@ biotoolskit-dock serve</code></pre>
           </div>
         </section>
 
+        <section class="docking-pocket-panel" id="pocket-discovery-panel" aria-labelledby="pocket-discovery-title">
+          <div class="docking-pocket-heading">
+            <div>
+              <div class="eyebrow eyebrow-muted">BINDING-SITE DISCOVERY · LOCAL P2RANK 2.5.1</div>
+              <h3 id="pocket-discovery-title">Find and rank protein binding pockets</h3>
+              <p>Predict candidate ligand-binding pockets on your computer. Review the pocket score, probability, nearby residues and a suggested AutoDock Vina search box.</p>
+            </div>
+            <span class="docking-roadmap-status">Optional local tool</span>
+          </div>
+
+          <p class="docking-pocket-api-status" id="pocket-api-status" role="status" aria-live="polite">
+            Connect BioToolsKit Dock 0.5.0 and install the optional P2Rank runtime to enable pocket prediction.
+          </p>
+
+          <div class="docking-pocket-install-note" id="pocket-install-instructions">
+            <div>
+              <strong>Install P2Rank once on this computer</strong>
+              <p>P2Rank 2.5.1 is an optional download of about 276 MB. It requires Java 17 or later; Windows also requires Git for Windows / Git Bash. The normal Dock installer does not download P2Rank automatically.</p>
+            </div>
+            <pre class="docking-command-block"><code id="pocket-install-command-text">biotoolskit-dock install-p2rank
+biotoolskit-dock check --pocket</code></pre>
+            <div class="docking-setup-actions">
+              <button class="button button-quiet" type="button" data-copy-source="pocket-install-command-text" data-copy-status="pocket-install-copy-status">Copy P2Rank install commands</button>
+              <span class="docking-setup-copy-status" id="pocket-install-copy-status" role="status" aria-live="polite">Run in CMD after updating Dock to 0.5.0. Restart Dock and reconnect after installation.</span>
+            </div>
+          </div>
+
+          <form id="pocket-prediction-form" class="docking-pocket-form">
+            <fieldset id="pocket-prediction-fields" disabled>
+              <div class="docking-pocket-form-grid">
+                <label class="docking-file-field" for="pocket-protein-file">
+                  Protein structure for pocket prediction (.pdb or .cif)
+                  <input class="docking-file-input" id="pocket-protein-file" type="file" accept=".pdb,.cif">
+                  <span class="docking-file-control" aria-hidden="true">
+                    <span class="docking-file-button">Browse PDB / CIF</span>
+                    <span class="docking-file-name" id="pocket-protein-filename">No file selected</span>
+                  </span>
+                  <small>Maximum 12 MiB. Use the original protein structure, not receptor PDBQT.</small>
+                </label>
+                <div class="docking-pocket-reference">
+                  <button class="button button-quiet" id="pocket-use-preparation-protein" type="button">Use selected protein from Step A</button>
+                  <p>Copies the original PDB already selected in Protein Preparation into this prediction form.</p>
+                </div>
+              </div>
+
+              <div class="docking-pocket-options-grid">
+                <label for="pocket-profile">
+                  Structure profile
+                  <select id="pocket-profile">
+                    <option value="default" selected>X-ray crystallographic structure</option>
+                    <option value="alphafold">AlphaFold / ESMFold / NMR / cryo-EM</option>
+                  </select>
+                  <small>Choose the profile that matches how the structure was obtained.</small>
+                </label>
+                <label for="pocket-chains">
+                  Chain selection (optional)
+                  <input id="pocket-chains" type="text" maxlength="100" placeholder="A or A,B; leave empty for all">
+                  <small>Use comma-separated chain IDs, or leave blank for all chains.</small>
+                </label>
+                <label for="pocket-max-pockets">
+                  Maximum pockets to return
+                  <input id="pocket-max-pockets" type="number" min="1" max="25" step="1" value="12">
+                </label>
+                <label for="pocket-margin">
+                  Search-box margin (Å)
+                  <input id="pocket-margin" type="number" min="2" max="15" step="0.5" value="6">
+                  <small>Default 6 Å when no ligand is provided. A selected docking ligand uses a ligand-aware margin.</small>
+                </label>
+              </div>
+
+              <label class="docking-pocket-checkbox" for="pocket-use-docking-ligand">
+                <input id="pocket-use-docking-ligand" type="checkbox" checked>
+                Use the prepared ligand currently selected in the Docking Workflow to calculate the pocket-box margin
+              </label>
+              <p class="docking-pocket-ligand-note" id="pocket-ligand-note">When a prepared ligand PDBQT is present in the docking form, its longest dimension is used to set a minimum ligand-aware margin. Otherwise the value above is used.</p>
+
+              <button class="button button-primary" id="pocket-submit-button" type="submit">Predict binding pockets locally</button>
+            </fieldset>
+          </form>
+
+          <p class="runner-feedback" id="pocket-feedback" role="status" aria-live="polite">P2Rank runs locally through your paired BioToolsKit Dock service. No protein structure is sent to a remote prediction website.</p>
+
+          <div class="docking-pocket-progress" id="pocket-progress-panel" hidden>
+            <div class="docking-pocket-progress-head">
+              <div>
+                <strong id="pocket-progress-title">Pocket prediction queued</strong>
+                <p id="pocket-progress-detail">The local P2Rank worker is processing the protein.</p>
+              </div>
+              <span id="pocket-progress-elapsed">00:00</span>
+            </div>
+            <div class="docking-progress-track" id="pocket-progress-track">
+              <div class="docking-progress-fill" id="pocket-progress-fill" role="progressbar"
+                aria-label="P2Rank pocket prediction activity" aria-valuemin="0" aria-valuemax="100"
+                aria-valuetext="Waiting for local pocket prediction"></div>
+            </div>
+          </div>
+
+          <div class="docking-pocket-results" id="pocket-results-panel" hidden>
+            <div class="docking-pocket-results-head">
+              <div>
+                <h4 id="pocket-results-title">Predicted binding pockets</h4>
+                <p>Rank and probability describe P2Rank pocket predictions; they are not docking affinity scores.</p>
+              </div>
+              <button class="button button-quiet" id="pocket-cleanup-button" type="button">Delete pocket files</button>
+            </div>
+            <div id="pocket-results-list" class="docking-pocket-results-grid" role="list"></div>
+            <h5 class="docking-pocket-download-heading">Prediction files</h5>
+            <div id="pocket-download-list" class="docking-download-list" role="list"></div>
+          </div>
+
+          <div class="docking-pocket-limit-note">
+            <strong>Scientific note</strong>
+            <p>P2Rank ranks likely ligand-binding pockets; its probability is not a binding affinity. Inspect the predicted residues and the protein context before accepting a pocket. This release does not yet provide co-crystal-ligand box mapping, automatic blind docking or overlapping whole-protein search regions. A box larger than 50 Å on any axis cannot be sent to the current Vina runner.</p>
+          </div>
+        </section>
+
         <section class="docking-prep-install-panel" id="preparation-toolkit-install">
           <div class="docking-prep-install-heading">
             <div>
@@ -657,6 +773,6 @@ biotoolskit-dock serve</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page"></script>
-  <script src="assets/js/docking-page.js?v=live-local-preparation-044"></script>
+  <script src="assets/js/docking-page.js?v=local-p2rank-pocket-ui-050"></script>
 </body>
 </html>
