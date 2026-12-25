@@ -400,6 +400,7 @@
       const saved = runnerSession || readSavedRunnerSession();
       const canVerifySavedSession = Boolean(saved && saved.origin === origin);
 
+      let pairingAccepted = false;
       setRunnerBusy(true);
       setRunnerFeedback(
         canVerifySavedSession
@@ -451,6 +452,7 @@
           throw new Error("The runner response did not contain a valid pairing session.");
         }
 
+        pairingAccepted = true;
         const savedSuccessfully = saveRunnerSession({ origin, token: paired.token });
         runnerCodeInput.value = "";
         const capabilities = validateRunnerCapabilities(
@@ -464,7 +466,7 @@
           setRunnerFeedback("Connected for this page session. Browser storage is unavailable, so the connection will not survive a reload.", "success");
         }
       } catch (error) {
-        if (runnerSession && typeof runnerSession.token === "string") {
+        if (pairingAccepted && runnerSession && typeof runnerSession.token === "string") {
           runnerConnectButton.hidden = true;
           runnerVerifyButton.hidden = false;
           runnerCodeInput.value = "";
