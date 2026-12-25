@@ -371,7 +371,7 @@ biotoolskit-dock serve</code></pre>
 
           <div class="docking-preparation-limit-note">
             <strong>Important: this is initial preparation, not full structure validation</strong>
-            <p>Receptor support currently runs Meeko's PDB-to-rigid-PDBQT conversion. Ligand support adds hydrogens, creates 3D coordinates when needed, optionally minimizes geometry with MMFF94s/UFF, and runs Meeko ligand conversion. BioToolsKit does not yet provide guided review or editing of atom types, partial charges and torsion assignments; pH-based protonation/tautomer selection; missing-residue repair; or chain, water, ion and cofactor management. Inspect all reports, metadata, logs and generated structures before using them in a scientific docking study.</p>
+            <p>Receptor support currently performs an initial Meeko PDB-to-rigid-PDBQT conversion. Ligand support adds hydrogens, generates 3D coordinates when needed, optionally minimizes geometry with MMFF94s/UFF, and runs Meeko conversion. BioToolsKit does not yet validate the completeness or correctness of atom typing, partial charges or the ligand torsion tree, and it does not provide guided protonation/tautomer selection, missing-residue repair, or chain, water, ion and cofactor editing. These outputs are preliminary inputs, not a claim of fully validated protein or ligand preparation. Inspect the reports, metadata, logs and structures before scientific use.</p>
           </div>
         </section>
 
@@ -386,7 +386,7 @@ biotoolskit-dock serve</code></pre>
           </div>
 
           <p class="docking-pocket-api-status" id="pocket-api-status" role="status" aria-live="polite">
-            Connect BioToolsKit Dock 0.5.0 and install the optional P2Rank runtime to enable pocket prediction.
+            Connect BioToolsKit Dock 0.5.2 or newer and install the optional P2Rank runtime to enable pocket prediction.
           </p>
 
           <div class="docking-pocket-install-note" id="pocket-install-instructions">
@@ -398,7 +398,7 @@ biotoolskit-dock serve</code></pre>
 biotoolskit-dock check --pocket</code></pre>
             <div class="docking-setup-actions">
               <button class="button button-quiet" type="button" data-copy-source="pocket-install-command-text" data-copy-status="pocket-install-copy-status">Copy P2Rank install commands</button>
-              <span class="docking-setup-copy-status" id="pocket-install-copy-status" role="status" aria-live="polite">Run in CMD after updating Dock to 0.5.0. Restart Dock and reconnect after installation.</span>
+              <span class="docking-setup-copy-status" id="pocket-install-copy-status" role="status" aria-live="polite">Run in CMD after updating Dock to 0.5.2 or newer. Restart Dock and reconnect after installation.</span>
             </div>
           </div>
 
@@ -515,21 +515,21 @@ biotoolskit-dock check --pocket</code></pre>
             <div class="docking-form-section">
               <h3>1. Structure files</h3>
               <div class="docking-file-grid">
-                <label class="docking-file-field" for="docking-receptor-file">Receptor PDBQT
+                <label class="docking-file-field" for="docking-receptor-file">Receptor input
                   <input class="docking-file-input" id="docking-receptor-file" type="file" accept=".pdbqt" required>
                   <span class="docking-file-control" aria-hidden="true">
                     <span class="docking-file-button">Browse files</span>
                     <span class="docking-file-name" id="docking-receptor-filename">No file selected</span>
                   </span>
-                  <small>Auto-filled when you add the protein output from Step 02, or choose an existing PDBQT file. Maximum 8 MiB.</small>
+                  <small>PDBQT input. Auto-filled when you add the protein output from Step 02, or choose an existing file. Maximum 8 MiB.</small>
                 </label>
-                <label class="docking-file-field" for="docking-ligand-file">Ligand PDBQT
+                <label class="docking-file-field" for="docking-ligand-file">Ligand input
                   <input class="docking-file-input" id="docking-ligand-file" type="file" accept=".pdbqt" required>
                   <span class="docking-file-control" aria-hidden="true">
                     <span class="docking-file-button">Browse files</span>
                     <span class="docking-file-name" id="docking-ligand-filename">No file selected</span>
                   </span>
-                  <small>Maximum 8 MiB; combined upload maximum 12 MiB</small>
+                  <small>PDBQT input. Auto-filled when you add the ligand output from Step 02, or choose an existing file. Maximum 8 MiB; combined inputs maximum 12 MiB.</small>
                 </label>
               </div>
             </div>
