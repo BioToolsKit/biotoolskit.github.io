@@ -558,6 +558,53 @@
       let dockingSubmitting = false;
       let dockingBlobUrls = [];
 
+      const formatDockingFileSize = bytes => {
+        if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + " MiB";
+        if (bytes >= 1024) return (bytes / 1024).toFixed(1) + " KiB";
+        return bytes + " bytes";
+      };
+
+      [
+        ["docking-receptor-file", "docking-receptor-filename"],
+        ["docking-ligand-file", "docking-ligand-filename"]
+      ].forEach(([inputId, nameId]) => {
+        const input = document.getElementById(inputId);
+        const name = document.getElementById(nameId);
+        input.addEventListener("change", () => {
+          const file = input.files && input.files[0];
+          name.textContent = file
+            ? file.name + " · " + formatDockingFileSize(file.size)
+            : "No file selected";
+          name.classList.toggle("has-file", Boolean(file));
+          name.title = file ? file.name : "";
+        });
+      });
+
+      const configureDockingCpuLimit = resources => {
+        const logicalCpus = Number(resources && resources.logical_cpu_count);
+        const maxJobCpu = Number(resources && resources.max_job_cpu);
+        if (
+          !Number.isInteger(logicalCpus) || logicalCpus < 1 ||
+          !Number.isInteger(maxJobCpu) || maxJobCpu < 1 ||
+          maxJobCpu > Math.min(8, logicalCpus)
+        ) {
+          throw new Error("This Local Runner did not report a valid local CPU limit. Update the runner to version 0.4.2 or newer, then restart it.");
+        }
+        const cpuInput = document.getElementById("docking-cpu");
+        const cpuNote = document.getElementById("docking-cpu-limit-note");
+        cpuInput.max = String(maxJobCpu);
+        const currentValue = Number(cpuInput.value);
+        if (!Number.isInteger(currentValue) || currentValue < 1) {
+          cpuInput.value = String(Math.min(4, maxJobCpu));
+        } else if (currentValue > maxJobCpu) {
+          cpuInput.value = String(maxJobCpu);
+        }
+        cpuNote.textContent =
+          "Detected " + logicalCpus + " logical CPU cores. This runner allows up to " +
+          maxJobCpu + " threads for one docking job.";
+        cpuNote.title = "The local runner reports this limit from the computer running AutoDock Vina.";
+      };
+
       const setDockingFeedback = (message, kind = "") => {
         dockingFeedback.textContent = message;
         dockingFeedback.classList.remove("is-error", "is-success");
@@ -885,8 +932,9 @@
           if (capabilities.stage !== "job_execution_v1" || capabilities.job_submission_enabled !== true) {
             throw new Error("This runner supports connection checks only. Install the job-enabled Local Runner release before using Docking Studio.");
           }
+          configureDockingCpuLimit(capabilities.resources);
           dockingRunnerStatus.textContent = "Connected to BioToolsKit Local Runner " + capabilities.runner_version + ".";
-          setDockingFeedback("Local runner verified. Choose your prepared PDBQT files and enter the validated binding-site box.", "success");
+          setDockingFeedback("Local runner verified. The CPU thread maximum was detected from this computer. Choose your prepared PDBQT files and enter the validated binding-site box.", "success");
           const restored = readSavedDockingJob();
           if (restored && restored.origin === origin) {
             activeDockingJobId = restored.job_id;

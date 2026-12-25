@@ -4,13 +4,13 @@ Official website for **BioToolsKit — Open Bioinformatics Toolkit**.
 
 ## Molecular Docking Studio
 
-The website includes an experimental Molecular Docking Studio that submits
-prepared receptor and ligand PDBQT files to the user's paired BioToolsKit Local
-Runner on the same computer.
+The website includes a Molecular Docking Studio that submits prepared receptor
+and ligand PDBQT files to the user's paired BioToolsKit Local Runner on the
+same computer.
 
 ### Requirements
 
-- BioToolsKit Local Runner 0.4.0 or newer, with the chemistry dependencies and
+- BioToolsKit Local Runner 0.4.2 or newer, with chemistry dependencies and
   AutoDock Vina installed.
 - The runner started with `biotoolskit-runner serve` and paired with this
   website.
@@ -19,8 +19,7 @@ Runner on the same computer.
   in Ångström.
 
 Pairing codes expire after ten minutes in Local Runner 0.4.1 and later. They
-remain one-time codes, with the existing five-attempt limit. Earlier 0.4.0
-installations use the original five-minute expiry.
+remain one-time codes, with the existing five-attempt limit.
 
 ### Use the local docking interface
 
@@ -30,12 +29,28 @@ installations use the original five-minute expiry.
    tab with the terminal URL and one-time code.
 3. Open **Molecular Docking Studio**, verify the local runner, select the two
    PDBQT files, and enter a justified docking-box center and size.
-4. Configure CPU, exhaustiveness, output modes and optional Vina settings.
-5. Submit the job. The interface polls the local runner for queued/running/
+4. The studio reads the local runner's CPU capability response. It displays
+   the detected logical CPU count and sets the CPU-thread input maximum to the
+   runner's effective limit (up to eight threads, and never above the detected
+   CPU count). The runner revalidates this limit when it receives the job.
+5. Configure exhaustiveness, output modes and optional Vina settings.
+6. Submit the job. The interface polls the local runner for queued/running/
    completed/failed/cancelled state. A running job can be cancelled.
-6. When the job reaches a terminal state, download docked poses, Vina logs,
+7. When the job reaches a terminal state, download docked poses, Vina logs,
    runner logs and the JSON report. Use **Delete local job files** after saving
    the files you need.
+
+### Structure file inputs
+
+The upload controls use BioToolsKit's Montserrat typography and display the
+selected filenames and sizes. The browser's default file-picker button text
+is replaced with a styled **Browse files** control.
+
+### Random seed
+
+The seed is optional. For example, enter `20261225` to provide a fixed Vina
+random seed. Reusing the same seed with the same inputs and settings helps
+make runs more reproducible. Leave it blank to let Vina choose automatically.
 
 ### Input and execution limits
 
@@ -44,7 +59,8 @@ installations use the original five-minute expiry.
 - Combined input files: maximum 12 MiB.
 - Docking-box center: each coordinate between -1000 and 1000 Å.
 - Docking-box dimensions: each axis between 1 and 50 Å.
-- CPU: between 1 and 8, subject to the computer's available logical CPUs.
+- CPU: between 1 and the local runner's detected effective limit (at most
+  eight threads).
 - Exhaustiveness: 1–32; output modes: 1–20.
 - Runtime: maximum one hour per job.
 - Only one queued or running docking job is accepted by a runner process.
@@ -64,9 +80,9 @@ tautomer/stereochemistry, cofactors, waters and relevant structural
 assumptions before docking. Vina scores are computational estimates, not
 experimental binding affinities.
 
-This initial interface accepts prepared PDBQT inputs only. Integrated
-PDB/SDF/SMILES preparation, automatic pocket detection, pose inspection and
-interaction analysis are future milestones.
+This interface accepts prepared PDBQT inputs only. Integrated PDB/SDF/SMILES
+preparation, automatic pocket detection, pose inspection and interaction
+analysis are future milestones.
 
 ## Local preview
 

@@ -267,12 +267,20 @@
           <div class="docking-form-section">
             <h3>1. Structure files</h3>
             <div class="docking-file-grid">
-              <label for="docking-receptor-file">Receptor PDBQT
-                <input id="docking-receptor-file" type="file" accept=".pdbqt" required>
+              <label class="docking-file-field" for="docking-receptor-file">Receptor PDBQT
+                <input class="docking-file-input" id="docking-receptor-file" type="file" accept=".pdbqt" required>
+                <span class="docking-file-control" aria-hidden="true">
+                  <span class="docking-file-button">Browse files</span>
+                  <span class="docking-file-name" id="docking-receptor-filename">No file selected</span>
+                </span>
                 <small>Maximum 8 MiB</small>
               </label>
-              <label for="docking-ligand-file">Ligand PDBQT
-                <input id="docking-ligand-file" type="file" accept=".pdbqt" required>
+              <label class="docking-file-field" for="docking-ligand-file">Ligand PDBQT
+                <input class="docking-file-input" id="docking-ligand-file" type="file" accept=".pdbqt" required>
+                <span class="docking-file-control" aria-hidden="true">
+                  <span class="docking-file-button">Browse files</span>
+                  <span class="docking-file-name" id="docking-ligand-filename">No file selected</span>
+                </span>
                 <small>Maximum 8 MiB; combined upload maximum 12 MiB</small>
               </label>
             </div>
@@ -307,6 +315,7 @@
             <div class="docking-number-grid docking-advanced-grid">
               <label for="docking-cpu">CPU threads
                 <input id="docking-cpu" type="number" min="1" max="8" step="1" value="4" required>
+                <small id="docking-cpu-limit-note">The local runner will detect the available CPU limit when connected.</small>
               </label>
               <label for="docking-exhaustiveness">Exhaustiveness
                 <input id="docking-exhaustiveness" type="number" min="1" max="32" step="1" value="8" required>
@@ -321,7 +330,8 @@
                 <input id="docking-min-rmsd" type="number" min="0" max="5" step="any" value="1" required>
               </label>
               <label for="docking-seed">Random seed (optional)
-                <input id="docking-seed" type="number" min="1" max="2147483647" step="1" placeholder="Automatic">
+                <input id="docking-seed" type="number" min="1" max="2147483647" step="1" placeholder="e.g. 20261225">
+                <small>Example: 20261225. Reuse the same seed with the same inputs and settings for more reproducible runs. Leave blank to let Vina choose automatically.</small>
               </label>
             </div>
           </details>
