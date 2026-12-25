@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const SESSION_KEY = "biotoolskit.local-runner.session.v1";
   const JOB_KEY = SESSION_KEY + ".active-job.v1";
-  const PREPARATION_KEY = SESSION_KEY + ".active-preparation.v1";
+  const PREPARATION_KEY = SESSION_KEY + ".preparations.v2";
   const POCKET_KEY = SESSION_KEY + ".active-pocket-prediction.v1";
   const FILE_LIMIT = 8 * 1024 * 1024;
   const TOTAL_FILE_LIMIT = 12 * 1024 * 1024;
@@ -69,11 +69,14 @@
   const preparationProgressElapsed = $("preparation-progress-elapsed");
   const preparationProgressTrack = $("preparation-progress-track");
   const preparationProgressFill = $("preparation-progress-fill");
-  const preparationResultsPanel = $("preparation-results-panel");
-  const preparationResultsTitle = $("preparation-results-title");
-  const preparationResultsNote = $("preparation-results-note");
-  const preparationDownloadList = $("preparation-download-list");
-  const preparationCleanupButton = $("preparation-cleanup-button");
+  const preparationReceptorResultsPanel = $("preparation-receptor-results");
+  const preparationReceptorDownloadList = $("preparation-receptor-download-list");
+  const preparationReceptorCleanupButton = $("preparation-receptor-cleanup-button");
+  const preparationReceptorTransferStatus = $("preparation-receptor-transfer-status");
+  const preparationLigandResultsPanel = $("preparation-ligand-results");
+  const preparationLigandDownloadList = $("preparation-ligand-download-list");
+  const preparationLigandCleanupButton = $("preparation-ligand-cleanup-button");
+  const preparationLigandTransferStatus = $("preparation-ligand-transfer-status");
   const preparationFeedback = $("preparation-feedback");
 
   const pocketApiStatus = $("pocket-api-status");
@@ -117,11 +120,13 @@
   let preparationBusy = false;
   let dockingJobInProgress = false;
   let activePreparationId = null;
+  let activePreparationRole = null;
+  let preparationRecords = { receptor: null, ligand: null };
   let preparationPollTimer = null;
   let preparationPollBusy = false;
   let preparationClockTimer = null;
   let preparationStartedAtMs = null;
-  let preparationDownloadUrls = [];
+  let preparationDownloadUrls = { receptor: [], ligand: [] };
   let pocketSupported = false;
   let pocketBusy = false;
   let pocketJobInProgress = false;
@@ -326,10 +331,10 @@
       operations.has("preparation_status")
     );
     if (preparationSupported) {
-      preparationApiStatus.textContent = "Local structure preparation is available. PDB receptors and SDF/SMILES ligands are processed on this computer.";
+      preparationApiStatus.textContent = "Initial local conversion is available. Protein and ligand outputs are kept separately; this is not a complete structure-validation workflow.";
       preparationApiStatus.dataset.state = "success";
     } else {
-      preparationApiStatus.textContent = "Structure preparation requires BioToolsKit Dock 0.4.4 or newer. Update Dock, restart the service and reconnect.";
+      preparationApiStatus.textContent = "Initial structure conversion requires BioToolsKit Dock 0.5.2 or newer. Update Dock, restart the service and reconnect.";
       preparationApiStatus.dataset.state = "warning";
     }
     updatePreparationControls();
