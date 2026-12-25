@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=prep-toolkit-lettered-milestone">
+  <link rel="stylesheet" href="assets/css/styles.css?v=live-local-preparation-044">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -232,41 +232,41 @@ biotoolskit-dock serve</code></pre>
             <h2>Prepare, inspect and find the binding site</h2>
             <p>The next BioToolsKit Dock milestone will take users from original protein and ligand structures to validated PDBQT files and a justified docking search space — all processed locally on their computer.</p>
           </div>
-          <span class="docking-roadmap-badge">In development</span>
+          <span class="docking-roadmap-badge">Preparation v1 available · pocket discovery in development</span>
         </div>
 
         <div class="docking-roadmap-grid">
           <article class="docking-roadmap-card">
             <div class="docking-roadmap-card-head">
               <span class="docking-roadmap-number">A</span>
-              <span class="docking-roadmap-status">Planned</span>
+              <span class="docking-roadmap-status docking-roadmap-status-current">Basic support available</span>
             </div>
             <h3>Protein preparation</h3>
-            <p class="docking-roadmap-input">Input: PDB or mmCIF</p>
+            <p class="docking-roadmap-input">Input in 0.4.4: PDB only</p>
             <ul>
-              <li>Choose protein chains and review alternate conformations.</li>
-              <li>Inspect missing atoms and residues before preparation.</li>
-              <li>Choose which waters, ions, cofactors and bound molecules to retain or remove.</li>
-              <li>Add and optimize hydrogens, review protonation and prepare receptor PDBQT.</li>
+              <li>Prepare a rigid receptor PDB with Meeko and its RDKit/ProDy parser path.</li>
+              <li>Review the generated parameterization metadata, preparation report and log.</li>
+              <li>Water, ion, cofactor, chain and missing-residue editing are not automated yet.</li>
+              <li>Use the report to identify structure warnings before docking.</li>
             </ul>
-            <div class="docking-roadmap-tools">Planned tools: Reduce2 · Meeko · ProDy</div>
+            <div class="docking-roadmap-tools">Available: Meeko · RDKit · bundled ProDy parser</div>
           </article>
 
           <article class="docking-roadmap-card">
             <div class="docking-roadmap-card-head">
               <span class="docking-roadmap-number">B</span>
-              <span class="docking-roadmap-status">Planned</span>
+              <span class="docking-roadmap-status docking-roadmap-status-current">Basic support available</span>
             </div>
             <h3>Ligand preparation</h3>
-            <p class="docking-roadmap-input">Input: SDF · MOL2 · MOL · SMILES</p>
+            <p class="docking-roadmap-input">Input in 0.4.4: SDF · SMILES</p>
             <ul>
-              <li>Validate connectivity, bond orders, formal charges and stereochemistry.</li>
-              <li>Review protonation states and relevant tautomers.</li>
-              <li>Add hydrogens, generate 3D coordinates and optimize geometry.</li>
-              <li>Calculate AutoDock atom types and charges; identify rotatable bonds and torsions.</li>
-              <li>Generate ligand PDBQT and a preparation report.</li>
+              <li>Validate a single SDF molecule or a SMILES representation with RDKit.</li>
+              <li>Add explicit hydrogens and generate 3D coordinates when needed.</li>
+              <li>Optionally minimize geometry with MMFF94s or UFF.</li>
+              <li>Meeko assigns AutoDock atom types, charges and ligand torsional-tree data.</li>
+              <li>No automatic pH-based protonation or tautomer enumeration yet.</li>
             </ul>
-            <div class="docking-roadmap-tools">Planned tools: RDKit · Meeko</div>
+            <div class="docking-roadmap-tools">Available: RDKit · Meeko · MMFF94s/UFF</div>
           </article>
 
           <article class="docking-roadmap-card">
@@ -300,6 +300,132 @@ biotoolskit-dock serve</code></pre>
             <div class="docking-roadmap-tools">Available now: BioToolsKit Dock · AutoDock Vina 1.2.7</div>
           </article>
         </div>
+
+
+        <section class="docking-preparation-live-panel" id="preparation-live" aria-labelledby="preparation-live-title">
+          <div class="docking-preparation-live-heading">
+            <div>
+              <div class="eyebrow eyebrow-muted">LOCAL PREPARATION · DOCK 0.4.4</div>
+              <h3 id="preparation-live-title">Prepare structures on this computer</h3>
+              <p>Select the original input structure. BioToolsKit Dock prepares it locally and returns PDBQT plus a report and log.</p>
+            </div>
+            <span class="docking-roadmap-status docking-roadmap-status-current">Local execution</span>
+          </div>
+
+          <p class="docking-preparation-api-status" id="preparation-api-status" role="status" aria-live="polite">
+            Connect a BioToolsKit Dock 0.4.4 or newer installation to enable structure preparation.
+          </p>
+          <p class="runner-feedback" id="preparation-feedback" role="status" aria-live="polite">
+            Preparation tasks run locally on your paired computer.
+          </p>
+
+          <div class="docking-live-preparation-grid">
+            <form id="preparation-receptor-form" class="docking-live-preparation-card">
+              <fieldset id="preparation-receptor-fields" disabled>
+                <div class="docking-live-preparation-card-head">
+                  <span class="docking-roadmap-number">A</span>
+                  <div>
+                    <h4>Prepare protein receptor</h4>
+                    <p>Rigid receptor PDB → PDBQT</p>
+                  </div>
+                </div>
+                <label class="docking-file-field" for="preparation-receptor-file">Protein structure (.pdb)
+                  <input class="docking-file-input" id="preparation-receptor-file" type="file" accept=".pdb">
+                  <span class="docking-file-control" aria-hidden="true">
+                    <span class="docking-file-button">Browse PDB</span>
+                    <span class="docking-file-name" id="preparation-receptor-filename">No file selected</span>
+                  </span>
+                  <small>Maximum 8 MiB. mmCIF is not supported in this release.</small>
+                </label>
+                <label class="docking-preparation-select-label" for="preparation-receptor-parser">Meeko PDB parser
+                  <select id="preparation-receptor-parser">
+                    <option value="auto" selected>Automatic (RDKit, then bundled ProDy)</option>
+                    <option value="rdkit">RDKit parser</option>
+                    <option value="prody">Bundled ProDy parser</option>
+                  </select>
+                </label>
+                <button class="button button-primary" id="preparation-receptor-submit" type="submit">Prepare receptor locally</button>
+              </fieldset>
+            </form>
+
+            <form id="preparation-ligand-form" class="docking-live-preparation-card">
+              <fieldset id="preparation-ligand-fields" disabled>
+                <div class="docking-live-preparation-card-head">
+                  <span class="docking-roadmap-number">B</span>
+                  <div>
+                    <h4>Prepare ligand</h4>
+                    <p>One SDF molecule or SMILES → PDBQT</p>
+                  </div>
+                </div>
+                <label class="docking-preparation-select-label" for="preparation-ligand-mode">Ligand input type
+                  <select id="preparation-ligand-mode">
+                    <option value="sdf" selected>SDF file</option>
+                    <option value="smiles">SMILES string</option>
+                  </select>
+                </label>
+                <div id="preparation-ligand-sdf-group">
+                  <label class="docking-file-field" for="preparation-ligand-file">Ligand structure (.sdf)
+                    <input class="docking-file-input" id="preparation-ligand-file" type="file" accept=".sdf">
+                    <span class="docking-file-control" aria-hidden="true">
+                      <span class="docking-file-button">Browse SDF</span>
+                      <span class="docking-file-name" id="preparation-ligand-filename">No file selected</span>
+                    </span>
+                    <small>Maximum 8 MiB. Exactly one molecule per SDF file.</small>
+                  </label>
+                </div>
+                <div id="preparation-ligand-smiles-group" hidden>
+                  <label class="docking-preparation-select-label" for="preparation-ligand-smiles">SMILES
+                    <textarea id="preparation-ligand-smiles" rows="2" maxlength="8192" placeholder="Example: CCO"></textarea>
+                  </label>
+                  <label class="docking-preparation-select-label" for="preparation-ligand-name">Ligand name
+                    <input id="preparation-ligand-name" type="text" maxlength="100" value="ligand" placeholder="Ligand name">
+                  </label>
+                </div>
+                <div class="docking-preparation-ligand-options">
+                  <label for="preparation-ligand-seed">Conformer seed
+                    <input id="preparation-ligand-seed" type="number" min="1" max="2147483647" step="1" value="2026">
+                  </label>
+                  <label class="docking-preparation-checkbox" for="preparation-ligand-optimize">
+                    <input id="preparation-ligand-optimize" type="checkbox" checked>
+                    Optimize geometry (MMFF94s/UFF)
+                  </label>
+                </div>
+                <button class="button button-primary" id="preparation-ligand-submit" type="submit">Prepare ligand locally</button>
+              </fieldset>
+            </form>
+          </div>
+
+          <div class="docking-preparation-progress" id="preparation-progress-panel" hidden>
+            <div class="docking-preparation-progress-head">
+              <div>
+                <strong id="preparation-progress-title">Structure preparation queued</strong>
+                <p id="preparation-progress-detail">The local Dock service is preparing your structure.</p>
+              </div>
+              <span id="preparation-progress-elapsed">00:00</span>
+            </div>
+            <div class="docking-progress-track" id="preparation-progress-track">
+              <div class="docking-progress-fill" id="preparation-progress-fill" role="progressbar"
+                aria-label="Structure preparation activity" aria-valuemin="0" aria-valuemax="100"
+                aria-valuetext="Waiting for local preparation"></div>
+            </div>
+          </div>
+
+          <div class="docking-preparation-results" id="preparation-results-panel" hidden>
+            <div class="docking-preparation-results-head">
+              <div>
+                <h4 id="preparation-results-title">Prepared files</h4>
+                <p id="preparation-results-note">Download your output or transfer a prepared PDBQT directly into the docking form.</p>
+              </div>
+              <button class="button button-quiet" id="preparation-cleanup-button" type="button">Delete preparation files</button>
+            </div>
+            <div id="preparation-download-list" class="docking-download-list" role="list"></div>
+          </div>
+
+          <div class="docking-preparation-limit-note">
+            <strong>Preparation scope in Dock 0.4.4</strong>
+            <p>Protein preparation currently converts PDB to rigid-receptor PDBQT and reports Meeko warnings; it does not yet edit chains, remove waters/cofactors, repair missing loops or accept mmCIF. Ligand preparation supports one SDF molecule or SMILES, adds hydrogens, generates 3D coordinates as needed, optionally minimizes geometry and uses Meeko to create torsions. pH-based protonation and tautomer enumeration are not automatic.</p>
+          </div>
+        </section>
 
         <section class="docking-prep-install-panel" id="preparation-toolkit-install">
           <div class="docking-prep-install-heading">
@@ -352,7 +478,7 @@ biotoolskit-dock serve</code></pre>
 
         <div class="docking-roadmap-note">
           <strong>What works today?</strong>
-          <p>The current live docking form below accepts prepared PDBQT files. Automated protein preparation, ligand preparation, P2Rank pocket prediction and blind-docking box generation are the next development steps; the cards above describe the intended workflow and are not active controls yet.</p>
+          <p>Local PDB receptor and SDF/SMILES ligand preparation are now available when connected to Dock 0.4.4 or newer. Advanced structure repair, chain/water/cofactor editing, mmCIF, P2Rank pocket prediction and blind-docking box generation remain future milestones. The live docking form below accepts the prepared PDBQT outputs.</p>
         </div>
         <div class="docking-roadmap-action">
           <a class="button button-primary" href="#docking-workflow">Continue with prepared PDBQT files <span aria-hidden="true">↓</span></a>
@@ -531,6 +657,6 @@ biotoolskit-dock serve</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page"></script>
-  <script src="assets/js/docking-page.js?v=platform-setup-copy"></script>
+  <script src="assets/js/docking-page.js?v=live-local-preparation-044"></script>
 </body>
 </html>

@@ -107,6 +107,36 @@ installation. Do not install the extra tools into a separate base environment
 yet: the upcoming Dock installer update will put them into the correct
 environment and expose version checks to the local API.
 
+
+## Local structure preparation in Molecular Docking Studio
+
+The website preparation panel is available when paired with **BioToolsKit Dock
+0.4.4 or newer**. Processing runs locally through the paired loopback API;
+the website does not send structures to a remote preparation service.
+
+Supported operations in 0.4.4:
+
+- Receptor: upload one PDB file (maximum 8 MiB) and prepare a rigid-receptor
+  PDBQT with Meeko. Parser mode can be automatic (RDKit, then Meeko's bundled
+  ProDy parser), RDKit only, or bundled ProDy only.
+- Ligand: upload one SDF molecule (maximum 8 MiB) or enter a SMILES string.
+  RDKit adds explicit hydrogens, generates 3D coordinates when absent, and
+  optionally optimizes the geometry with MMFF94s or UFF. Meeko then generates
+  ligand PDBQT and torsional-tree parameters. The conformer seed is exposed
+  for reproducibility.
+
+Each preparation creates a separate local folder beneath the BioToolsKit
+preparations data directory. The API returns queued/running/completed/failed
+status, report/log files and generated structures. Prepared PDBQT files can
+be loaded directly into the existing docking form. Completed preparation
+folders can be deleted from the page.
+
+Limitations: PDBFixer repair, mmCIF input, explicit chain/water/ion/cofactor
+editing, automatic pH-based protonation/tautomer enumeration, P2Rank pocket
+prediction and blind-docking box generation are not included in this release.
+PDB receptor preparation is currently rigid; users should inspect Meeko's
+report and log before docking. Ligand input is limited to one molecule per SDF.
+
 ## Structure preparation and binding-site workflow
 
 The Molecular Docking Studio page now describes the planned preparation pipeline:
