@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=preparation-workflow-052d">
+  <link rel="stylesheet" href="assets/css/styles.css?v=collapsible-pocket-060a">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -369,15 +369,18 @@ biotoolskit-dock serve</code></pre>
         </section>
 
         <section class="docking-pocket-panel" id="pocket-discovery-panel" aria-labelledby="pocket-discovery-title">
-          <div class="docking-pocket-heading">
-            <div>
-              <div class="eyebrow eyebrow-muted">BINDING-SITE DISCOVERY · LOCAL P2RANK 2.5.1</div>
-              <h3 id="pocket-discovery-title">Find and rank protein binding pockets</h3>
-              <p>Predict candidate ligand-binding pockets on your computer. Review the pocket score, probability, nearby residues and a suggested AutoDock Vina search box.</p>
-            </div>
-            <span class="docking-roadmap-status">Optional local tool</span>
-          </div>
-
+          <details class="docking-pocket-disclosure">
+            <summary class="docking-pocket-disclosure-summary">
+              <div class="docking-pocket-heading">
+                <div>
+                  <div class="eyebrow eyebrow-muted">BINDING-SITE DISCOVERY · LOCAL P2RANK 2.5.1</div>
+                  <h3 id="pocket-discovery-title">Find and rank protein binding pockets</h3>
+                  <p>Predict candidate ligand-binding pockets on your computer. Review the pocket score, probability, nearby residues and a suggested AutoDock Vina search box.</p>
+                </div>
+                <span class="docking-roadmap-status">Optional local tool</span>
+              </div>
+            </summary>
+            <div class="docking-pocket-disclosure-content">
           
 
           <div class="docking-pocket-install-note" id="pocket-install-instructions">
@@ -475,6 +478,8 @@ biotoolskit-dock check --pocket</code></pre>
             <h5 class="docking-pocket-download-heading">Prediction files</h5>
             <div id="pocket-download-list" class="docking-download-list" role="list"></div>
           </div>
+            </div>
+          </details>
 
         </section>
 
@@ -542,7 +547,7 @@ biotoolskit-dock check --pocket</code></pre>
               <p class="docking-form-hint docking-placeholder-warning">The displayed coordinates and dimensions are placeholders. Replace them with values appropriate for your receptor.</p>
             </div>
 
-            <details class="docking-advanced" open>
+            <details class="docking-advanced">
               <summary>3. Advanced AutoDock Vina settings</summary>
               <div class="docking-number-grid docking-advanced-grid">
                 <label for="docking-cpu">CPU threads
