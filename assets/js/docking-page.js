@@ -58,6 +58,7 @@
 
   const setConnectionState = (state, title, detail, version = "") => {
     connectionStatus.dataset.state = state;
+    connectionIcon.textContent = state === "connected" ? "✓" : state === "checking" ? "…" : "!";
     connectionTitle.textContent = title;
     connectionDetail.textContent = detail;
     connectionVersion.textContent = version;
@@ -393,13 +394,13 @@
       };
 
       [
-        { direction: 1, glyph: "⌃", label: "Increase " + fieldName },
-        { direction: -1, glyph: "⌄", label: "Decrease " + fieldName }
+        { direction: 1, label: "Increase " + fieldName },
+        { direction: -1, label: "Decrease " + fieldName }
       ].forEach(control => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "docking-number-step";
-        button.textContent = control.glyph;
+        button.dataset.direction = control.direction > 0 ? "up" : "down";
         button.setAttribute("aria-label", control.label);
         button.title = control.label;
         button.addEventListener("click", () => adjust(control.direction));
