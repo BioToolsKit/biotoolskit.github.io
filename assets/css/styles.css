@@ -5041,3 +5041,35 @@ main .join-inner .button { font-size: 16px; }
   border-color: #c0efa0;
   background: linear-gradient(135deg, #c0efa0 0%, #91d977 100%);
 }
+
+
+/* Keep custom file pickers dark even while the preparation/pocket fieldsets
+   are disabled (for example before pairing or while another local job runs).
+   Match the disabled-state treatment already used by the Step 03 Vina form. */
+.docking-page-body .docking-preparation-live-panel fieldset:disabled .docking-file-field,
+.docking-page-body .docking-pocket-form fieldset:disabled .docking-file-field {
+  color: #e7f3df;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.docking-page-body .docking-preparation-live-panel fieldset:disabled .docking-file-control,
+.docking-page-body .docking-pocket-form fieldset:disabled .docking-file-control {
+  border-color: #527c56;
+  background: linear-gradient(115deg, #123523, #19462e);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .22);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.docking-page-body .docking-preparation-live-panel fieldset:disabled .docking-file-button,
+.docking-page-body .docking-pocket-form fieldset:disabled .docking-file-button {
+  border-color: #8abd70;
+  background: linear-gradient(135deg, #b8e98f, #83cf68);
+  color: #143a25;
+  opacity: 1;
+}
+.docking-page-body .docking-preparation-live-panel fieldset:disabled .docking-file-name,
+.docking-page-body .docking-pocket-form fieldset:disabled .docking-file-name {
+  color: #eff8e9;
+  -webkit-text-fill-color: #eff8e9;
+  opacity: 1;
+}
