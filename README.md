@@ -4,9 +4,14 @@ Official website for **BioToolsKit — Open Bioinformatics Toolkit**.
 
 ## Molecular Docking Studio
 
-The website includes a Molecular Docking Studio that submits prepared receptor
-and ligand PDBQT files to the user's paired BioToolsKit Local Runner on the
-same computer.
+The homepage's **Molecular Docking** card and feature banner link to a
+dedicated `molecular-docking.html` page. The complete docking workflow lives
+on this one page: local-runner connection, receptor/ligand selection, Vina
+settings, job progress, results, downloads and cleanup. It uses inline
+sections rather than nested modal pop-ups.
+
+The page submits prepared receptor and ligand PDBQT files to the user's
+paired BioToolsKit Local Runner on the same computer.
 
 ### Requirements
 
@@ -21,30 +26,32 @@ same computer.
 Pairing codes expire after ten minutes in Local Runner 0.4.1 and later. They
 remain one-time codes, with the existing five-attempt limit.
 
-### Use the local docking interface
+### Use the local docking page
 
-1. Prepare and inspect the receptor PDBQT and ligand PDBQT files. This
+1. Open **Molecular Docking Studio** from the Molecular Docking card or
+   feature banner on the homepage.
+2. Start the Local Runner. On the same page, enter the exact local URL and
+   one-time pairing code printed in CMD. The inline **Connect / verify runner**
+   control reuses a valid saved browser session when possible.
+3. Prepare and inspect the receptor PDBQT and ligand PDBQT files. This
    website workflow does not prepare PDB/SDF/SMILES structures.
-2. Start the Local Runner and use **Connect local runner** to pair this browser
-   tab with the terminal URL and one-time code.
-3. Open **Molecular Docking Studio**, verify the local runner, select the two
-   PDBQT files, and enter a justified docking-box center and size.
-4. The studio reads the local runner's CPU capability response. It displays
-   the detected logical CPU count and sets the CPU-thread input maximum to the
+4. Select the two PDBQT files and enter a justified docking-box center and
+   size.
+5. The page reads the local runner's CPU capability response. It displays
+   the detected logical CPU count and sets the CPU-thread maximum to the
    runner's effective limit (up to eight threads, and never above the detected
-   CPU count). The runner revalidates this limit when it receives the job.
-5. Configure exhaustiveness, output modes and optional Vina settings.
-6. Submit the job. The interface polls the local runner for queued/running/
+   CPU count). The runner revalidates this limit on job submission.
+6. Configure exhaustiveness, output modes and optional Vina settings.
+7. Submit the job. The page polls the local runner for queued/running/
    completed/failed/cancelled state. A running job can be cancelled.
-7. When the job reaches a terminal state, download docked poses, Vina logs,
-   runner logs and the JSON report. Use **Delete local job files** after saving
-   the files you need.
+8. When the job reaches a terminal state, download docked poses, Vina logs,
+   runner logs and the JSON report. Use **Delete local job files** after
+   saving the files you need.
 
 ### Structure file inputs
 
 The upload controls use BioToolsKit's Montserrat typography and display the
-selected filenames and sizes. The browser's default file-picker button text
-is replaced with a styled **Browse files** control.
+selected filenames and sizes using a branded **Browse files** control.
 
 ### Random seed
 
@@ -86,9 +93,9 @@ analysis are future milestones.
 
 ## Local preview
 
-Open `index.html` in a browser or serve this folder with any static HTTP
-server. For browser-to-runner tests, use HTTPS Pages or a localhost origin
-explicitly allowed by the runner.
+Open `index.html` to preview the homepage or `molecular-docking.html` to
+preview the docking workspace. For browser-to-runner tests, use HTTPS Pages or
+a localhost origin explicitly allowed by the runner.
 
 ## Deployment
 

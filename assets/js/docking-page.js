@@ -1,0 +1,784 @@
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const SESSION_KEY = "biotoolskit.local-runner.session.v1";
+  const JOB_KEY = SESSION_KEY + ".active-job.v1";
+  const FILE_LIMIT = 8 * 1024 * 1024;
+  const TOTAL_FILE_LIMIT = 12 * 1024 * 1024;
+  const ALLOWED_FILES = new Set([
+    "docked_poses.pdbqt", "vina.log", "runner.log", "run.json"
+  ]);
+
+  const connectionStatus = $("runner-connection-status");
+  const connectionIcon = $("runner-connection-icon");
+  const connectionTitle = $("runner-connection-title");
+  const connectionDetail = $("runner-connection-detail");
+  const connectionVersion = $("runner-connection-version");
+  const runnerUrlInput = $("runner-url");
+  const runnerCodeInput = $("runner-pairing-code");
+  const runnerConnectButton = $("runner-connect-button");
+  const runnerClearButton = $("runner-clear-button");
+  const runnerFeedback = $("runner-feedback");
+
+  const dockingForm = $("docking-form");
+  const dockingFormFields = $("docking-form-fields");
+  const dockingSubmitButton = $("docking-submit-button");
+  const dockingFeedback = $("docking-feedback");
+  const dockingResults = $("docking-results");
+  const dockingJobTitle = $("docking-job-title");
+  const dockingJobDetail = $("docking-job-detail");
+  const dockingJobState = $("docking-job-state");
+  const dockingCancelButton = $("docking-cancel-button");
+  const dockingCleanupButton = $("docking-cleanup-button");
+  const dockingAffinityResults = $("docking-affinity-results");
+  const dockingAffinityBody = $("docking-affinity-body");
+  const dockingDownloads = $("docking-downloads");
+  const dockingDownloadList = $("docking-download-list");
+
+  let runnerSession = null;
+  let runnerBusy = false;
+  let dockingBusy = false;
+  let activeJobId = null;
+  let pollTimer = null;
+  let pollBusy = false;
+  let downloadUrls = [];
+
+  const setRunnerFeedback = (message, type = "") => {
+    runnerFeedback.textContent = message;
+    runnerFeedback.classList.remove("is-error", "is-success");
+    if (type) runnerFeedback.classList.add(type === "error" ? "is-error" : "is-success");
+  };
+
+  const setDockingFeedback = (message, type = "") => {
+    dockingFeedback.textContent = message;
+    dockingFeedback.classList.remove("is-error", "is-success");
+    if (type) dockingFeedback.classList.add(type === "error" ? "is-error" : "is-success");
+  };
+
+  const setConnectionState = (state, title, detail, version = "") => {
+    connectionStatus.dataset.state = state;
+    connectionTitle.textContent = title;
+    connectionDetail.textContent = detail;
+    connectionVersion.textContent = version;
+  };
+
+  const normaliseRunnerOrigin = value => {
+    let parsed;
+    try {
+      parsed = new URL(value.trim());
+    } catch {
+      throw new Error("Enter the complete local URL printed in CMD, for example http://127.0.0.1:54321.");
+    }
+    if (
+      parsed.protocol !== "http:" ||
+      parsed.hostname !== "127.0.0.1" ||
+      !parsed.port ||
+      parsed.username ||
+      parsed.password ||
+      parsed.pathname !== "/" ||
+      parsed.search ||
+      parsed.hash
+    ) {
+      throw new Error("For security, use http://127.0.0.1 with an explicit port and no extra path.");
+    }
+    return parsed.origin;
+  };
+
+  const fetchRunnerJson = async (origin, path, options = {}, token = null) => {
+    const headers = { ...(options.headers || {}) };
+    if (token) headers.Authorization = "Bearer " + token;
+
+    const response = await fetch(origin + path, {
+      mode: "cors",
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+      ...options,
+      headers
+    });
+
+    let payload;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("The local runner returned an unreadable response. Check that CMD is still running the runner.");
+    }
+
+    if (!response.ok) {
+      const message = payload && typeof payload.message === "string"
+        ? payload.message
+        : "";
+      const errors = {
+        401: "The saved session or pairing code was not accepted.",
+        403: "The runner rejected this website origin. Start it with the default BioToolsKit website origin.",
+        409: "The runner is already paired. Verify the saved session or restart the runner for a new pairing code.",
+        410: "The pairing code expired. Restart the runner and use its new code.",
+        413: "The runner rejected an oversized request.",
+        429: "The five pairing attempts have been used. Restart the runner for a new code."
+      };
+      throw new Error(message || errors[response.status] || ("The local runner returned HTTP " + response.status + "."));
+    }
+    return payload;
+  };
+
+  const readSavedSession = () => {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const session = JSON.parse(raw);
+      if (
+        session &&
+        typeof session.origin === "string" &&
+        typeof session.token === "string" &&
+        /^[A-Za-z0-9_-]{40,}$/.test(session.token)
+      ) return session;
+    } catch {
+      // sessionStorage can be unavailable in restricted browsing modes.
+    }
+    return null;
+  };
+
+  const saveSession = session => {
+    runnerSession = session;
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } catch {
+      setRunnerFeedback("Connected for this page only. Browser session storage is unavailable, so the token will not survive a reload.", "success");
+    }
+  };
+
+  const forgetSession = () => {
+    runnerSession = null;
+    try { sessionStorage.removeItem(SESSION_KEY); } catch { /* Storage is optional. */ }
+    setConnectionState(
+      "disconnected",
+      "Runner not verified",
+      "Enter the URL and fresh one-time pairing code from CMD to connect again.",
+      "Not connected"
+    );
+    runnerClearButton.hidden = true;
+    runnerConnectButton.textContent = "Connect / verify runner →";
+    dockingSessionReset();
+  };
+
+  let dockingSession = null;
+
+  const dockingSessionReset = () => {
+    dockingSession = null;
+    dockingFormFields.disabled = true;
+    setDockingFeedback("Connect and verify your local runner before configuring a docking job.", "error");
+  };
+
+  const validateCapabilities = capabilities => {
+    if (
+      !capabilities ||
+      capabilities.api_version !== 1 ||
+      capabilities.stage !== "job_execution_v1" ||
+      capabilities.job_submission_enabled !== true
+    ) {
+      throw new Error("This runner does not support docking jobs. Update BioToolsKit Local Runner to version 0.4.2 or newer.");
+    }
+
+    const resources = capabilities.resources || {};
+    const logicalCpus = Number(resources.logical_cpu_count);
+    const maxJobCpu = Number(resources.max_job_cpu);
+    if (
+      !Number.isInteger(logicalCpus) || logicalCpus < 1 ||
+      !Number.isInteger(maxJobCpu) || maxJobCpu < 1 ||
+      maxJobCpu > Math.min(8, logicalCpus)
+    ) {
+      throw new Error("The runner did not provide a valid CPU capability. Update Local Runner to version 0.4.2 or newer.");
+    }
+    return { capabilities, logicalCpus, maxJobCpu };
+  };
+
+  const configureCpuLimit = (logicalCpus, maxJobCpu) => {
+    const input = $("docking-cpu");
+    const note = $("docking-cpu-limit-note");
+    input.max = String(maxJobCpu);
+    const current = Number(input.value);
+    if (!Number.isInteger(current) || current < 1) {
+      input.value = String(Math.min(4, maxJobCpu));
+    } else if (current > maxJobCpu) {
+      input.value = String(maxJobCpu);
+    }
+    note.textContent =
+      "Detected " + logicalCpus + " logical CPU cores. This runner allows up to " +
+      maxJobCpu + " threads for one docking job.";
+  };
+
+  const setRunnerBusy = busy => {
+    runnerBusy = busy;
+    runnerConnectButton.disabled = busy;
+    runnerClearButton.disabled = busy;
+    runnerConnectButton.textContent = busy ? "Connecting…" : "Connect / verify runner →";
+  };
+
+  const setRunnerConnected = (origin, token, resources, capabilities) => {
+    runnerSession = { origin, token };
+    dockingSession = { origin, token };
+    configureCpuLimit(resources.logicalCpus, resources.maxJobCpu);
+    setConnectionState(
+      "connected",
+      "BioToolsKit Local Runner connected",
+      "Secure local connection verified. Docking jobs will run on this computer.",
+      "Version " + capabilities.runner_version
+    );
+    runnerConnectButton.textContent = "Verify connection again";
+    runnerClearButton.hidden = false;
+    runnerCodeInput.value = "";
+    dockingFormFields.disabled = false;
+    setRunnerFeedback(
+      "Connected successfully. CPU capacity was detected from this computer and applied to the docking settings.",
+      "success"
+    );
+    setDockingFeedback(
+      "Local runner ready. Select prepared PDBQT files and configure the scientifically justified binding-site box.",
+      "success"
+    );
+    restoreSavedJob(origin);
+  };
+
+  const verifySavedSession = async (origin, saved) => {
+    const capabilities = await fetchRunnerJson(
+      origin, "/v1/capabilities", { method: "GET" }, saved.token
+    );
+    const resources = validateCapabilities(capabilities);
+    setRunnerConnected(origin, saved.token, resources, capabilities);
+  };
+
+  runnerConnectButton.addEventListener("click", async () => {
+    if (runnerBusy) return;
+
+    let origin;
+    try {
+      origin = normaliseRunnerOrigin(runnerUrlInput.value);
+    } catch (error) {
+      setRunnerFeedback(error.message, "error");
+      runnerUrlInput.focus();
+      return;
+    }
+
+    const code = runnerCodeInput.value.trim();
+    const saved = runnerSession || readSavedSession();
+
+    setRunnerBusy(true);
+    setRunnerFeedback("Checking the local runner and any saved browser session…");
+    setConnectionState("checking", "Checking local runner…", "Contacting the loopback service after your action.", "Checking");
+
+    try {
+      if (saved && saved.origin === origin) {
+        try {
+          await verifySavedSession(origin, saved);
+          return;
+        } catch (error) {
+          if (!/saved session or pairing code was not accepted/i.test(error.message)) {
+            throw error;
+          }
+          try { sessionStorage.removeItem(SESSION_KEY); } catch { /* Storage is optional. */ }
+          runnerSession = null;
+          dockingSession = null;
+        }
+      }
+
+      const health = await fetchRunnerJson(origin, "/v1/health");
+      if (
+        health.service !== "BioToolsKit Local Runner" ||
+        health.api_version !== 1
+      ) {
+        throw new Error("The service at this address is not a supported BioToolsKit Local Runner API.");
+      }
+      if (health.paired) {
+        throw new Error("This runner is already paired but this browser has no valid saved token. Restart the runner to generate a fresh code.");
+      }
+      if (!code) {
+        throw new Error("Paste the current one-time pairing code printed in CMD. It is valid for ten minutes.");
+      }
+
+      setRunnerFeedback("Pairing this browser with your local computer…");
+      const paired = await fetchRunnerJson(origin, "/v1/pair", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code })
+      });
+      if (paired.paired !== true || typeof paired.token !== "string" || paired.token.length < 40) {
+        throw new Error("The runner returned an invalid pairing response.");
+      }
+
+      saveSession({ origin, token: paired.token });
+      const capabilities = await fetchRunnerJson(
+        origin,
+        "/v1/capabilities",
+        { method: "GET" },
+        paired.token
+      );
+      const resources = validateCapabilities(capabilities);
+      setRunnerConnected(origin, paired.token, resources, capabilities);
+    } catch (error) {
+      const isNetwork = error && (
+        error.name === "TypeError" ||
+        /failed to fetch|networkerror|load failed/i.test(error.message)
+      );
+      setConnectionState(
+        "disconnected",
+        "Runner connection not completed",
+        isNetwork
+          ? "The browser could not reach the local runner. Confirm CMD is running and allow Loopback / Local Network Access if prompted."
+          : error.message,
+        "Not connected"
+      );
+      setRunnerFeedback(error.message, "error");
+      dockingSessionReset();
+    } finally {
+      setRunnerBusy(false);
+    }
+  });
+
+  runnerClearButton.addEventListener("click", () => {
+    forgetSession();
+    runnerUrlInput.value = "";
+    runnerCodeInput.value = "";
+    setRunnerFeedback("The saved session was removed from this browser tab.", "success");
+  });
+
+  const savedAtLoad = readSavedSession();
+  if (savedAtLoad) {
+    runnerUrlInput.value = savedAtLoad.origin;
+    setConnectionState(
+      "saved",
+      "Saved runner session found",
+      "Select Connect / verify runner to check the saved token. No local request is made until you click the button.",
+      "Awaiting verification"
+    );
+    setRunnerFeedback("A saved session is available in this tab. Click Connect / verify runner to confirm the runner is still active.");
+  }
+
+  const formatFileSize = bytes => {
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + " MiB";
+    if (bytes >= 1024) return (bytes / 1024).toFixed(1) + " KiB";
+    return bytes + " bytes";
+  };
+
+  [
+    ["docking-receptor-file", "docking-receptor-filename"],
+    ["docking-ligand-file", "docking-ligand-filename"]
+  ].forEach(([inputId, labelId]) => {
+    const input = $(inputId);
+    const label = $(labelId);
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      label.textContent = file ? file.name + " · " + formatFileSize(file.size) : "No file selected";
+      label.title = file ? file.name : "";
+      label.classList.toggle("has-file", Boolean(file));
+    });
+  });
+
+  const setFormDisabled = disabled => {
+    dockingFormFields.disabled = disabled;
+    dockingSubmitButton.textContent = disabled ? "Docking job active…" : "Run docking locally →";
+  };
+
+  const setDockingJobUi = (job, restored = false) => {
+    dockingResults.hidden = false;
+    dockingJobState.textContent = String(job.status || "unknown").toUpperCase();
+
+    if (job.status === "queued") {
+      dockingJobTitle.textContent = "Docking job queued";
+      dockingJobDetail.textContent = "The local runner accepted the structures and is preparing to start AutoDock Vina.";
+      dockingCancelButton.hidden = false;
+      dockingCleanupButton.hidden = true;
+      setFormDisabled(true);
+      return;
+    }
+
+    if (job.status === "running") {
+      dockingJobTitle.textContent = "Docking in progress";
+      dockingJobDetail.textContent = "AutoDock Vina is running on this computer. You can continue on this page or return to it in this browser tab.";
+      dockingCancelButton.hidden = false;
+      dockingCleanupButton.hidden = true;
+      setFormDisabled(true);
+      return;
+    }
+
+    dockingCancelButton.hidden = true;
+    dockingCleanupButton.hidden = false;
+    setFormDisabled(true);
+
+    if (job.status === "completed") {
+      dockingJobTitle.textContent = "Docking completed";
+      dockingJobDetail.textContent = "AutoDock Vina finished in " +
+        (Number.isFinite(job.elapsed_seconds) ? job.elapsed_seconds.toFixed(2) + " seconds." : "this session.");
+      setDockingFeedback("Docking completed on your computer. Review the affinity table and download the output files.", "success");
+      showAffinities(job.affinities);
+    } else if (job.status === "cancelled") {
+      dockingJobTitle.textContent = "Docking cancelled";
+      dockingJobDetail.textContent = "The local runner stopped the Vina process.";
+      setDockingFeedback("Docking was cancelled. Diagnostic files may still be available for download.", "error");
+      showAffinities(job.affinities);
+    } else {
+      dockingJobTitle.textContent = "Docking failed";
+      dockingJobDetail.textContent = job.error || "AutoDock Vina could not complete this job.";
+      setDockingFeedback(job.error || "The docking job failed. Check the available logs.", "error");
+      showAffinities(job.affinities);
+    }
+
+    showJobFiles(job.files);
+    if (restored) {
+      setDockingFeedback("Restored the previous job status from this browser tab.", "success");
+    }
+  };
+
+  const getSavedJob = () => {
+    try {
+      const raw = sessionStorage.getItem(JOB_KEY);
+      if (!raw) return null;
+      const saved = JSON.parse(raw);
+      if (
+        saved &&
+        typeof saved.origin === "string" &&
+        typeof saved.job_id === "string" &&
+        /^[0-9a-f]{32}$/.test(saved.job_id)
+      ) return saved;
+    } catch {
+      // sessionStorage is optional.
+    }
+    return null;
+  };
+
+  const saveJobId = jobId => {
+    activeJobId = jobId;
+    try {
+      sessionStorage.setItem(
+        JOB_KEY,
+        JSON.stringify({ origin: dockingSession.origin, job_id: jobId })
+      );
+    } catch {
+      // The current page can still monitor the job.
+    }
+  };
+
+  const forgetJobId = () => {
+    activeJobId = null;
+    try { sessionStorage.removeItem(JOB_KEY); } catch { /* Storage is optional. */ }
+  };
+
+  const showAffinities = affinities => {
+    dockingAffinityBody.replaceChildren();
+    if (!Array.isArray(affinities) || !affinities.length) {
+      dockingAffinityResults.hidden = true;
+      return;
+    }
+
+    affinities.forEach(item => {
+      const row = document.createElement("tr");
+      [
+        item.mode,
+        Number.isFinite(item.affinity_kcal_mol) ? item.affinity_kcal_mol.toFixed(2) : "—",
+        Number.isFinite(item.rmsd_lb) ? item.rmsd_lb.toFixed(3) : "—",
+        Number.isFinite(item.rmsd_ub) ? item.rmsd_ub.toFixed(3) : "—"
+      ].forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = String(value);
+        row.appendChild(cell);
+      });
+      dockingAffinityBody.appendChild(row);
+    });
+    dockingAffinityResults.hidden = false;
+  };
+
+  const clearDownloadLinks = () => {
+    downloadUrls.forEach(url => URL.revokeObjectURL(url));
+    downloadUrls = [];
+    dockingDownloadList.replaceChildren();
+    dockingDownloads.hidden = true;
+  };
+
+  const downloadArtifact = async filename => {
+    if (!ALLOWED_FILES.has(filename) || !activeJobId || !dockingSession) return;
+    const response = await fetch(
+      dockingSession.origin + "/v1/jobs/" + activeJobId + "/files/" + encodeURIComponent(filename),
+      {
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "error",
+        headers: { Authorization: "Bearer " + dockingSession.token }
+      }
+    );
+    if (!response.ok) {
+      let message = "Could not download " + filename + ".";
+      try {
+        const payload = await response.json();
+        if (payload && payload.message) message = payload.message;
+      } catch { /* Keep generic error. */ }
+      throw new Error(message);
+    }
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    downloadUrls.push(url);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.className = "docking-download-link";
+    link.textContent = "Download " + filename;
+    dockingDownloadList.appendChild(link);
+    dockingDownloads.hidden = false;
+  };
+
+  const showJobFiles = filenames => {
+    clearDownloadLinks();
+    if (!Array.isArray(filenames)) return;
+    filenames.filter(name => ALLOWED_FILES.has(name)).forEach(filename => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "docking-download-link";
+      button.textContent = "Prepare download: " + filename;
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          await downloadArtifact(filename);
+          button.remove();
+        } catch (error) {
+          setDockingFeedback(error.message, "error");
+          button.disabled = false;
+        }
+      });
+      dockingDownloadList.appendChild(button);
+    });
+    dockingDownloads.hidden = dockingDownloadList.childElementCount === 0;
+  };
+
+  const fetchJobJson = async (path, options = {}) => {
+    if (!dockingSession) throw new Error("Connect the local runner before managing a docking job.");
+    return fetchRunnerJson(dockingSession.origin, path, options, dockingSession.token);
+  };
+
+  const stopPolling = () => {
+    if (pollTimer !== null) {
+      window.clearTimeout(pollTimer);
+      pollTimer = null;
+    }
+  };
+
+  const pollJob = async () => {
+    if (!activeJobId || pollBusy || !dockingSession) return;
+    pollBusy = true;
+    try {
+      const job = await fetchJobJson("/v1/jobs/" + activeJobId);
+      setDockingJobUi(job);
+      if (["completed", "failed", "cancelled"].includes(job.status)) {
+        stopPolling();
+      } else {
+        pollTimer = window.setTimeout(pollJob, 1500);
+      }
+    } catch (error) {
+      if (/not found in this runner session|job was not found/i.test(error.message)) {
+        stopPolling();
+        forgetJobId();
+        dockingJobState.textContent = "UNAVAILABLE";
+        dockingJobTitle.textContent = "Job record unavailable";
+        dockingJobDetail.textContent = "The runner was restarted or its in-memory job list no longer contains this job. Check the BioToolsKit jobs folder for files from the earlier run.";
+        dockingCancelButton.hidden = true;
+        dockingCleanupButton.hidden = true;
+        setFormDisabled(false);
+        setDockingFeedback(dockingJobDetail.textContent, "error");
+      } else {
+        dockingJobDetail.textContent = error.message + " Retrying status check…";
+        pollTimer = window.setTimeout(pollJob, 3000);
+      }
+    } finally {
+      pollBusy = false;
+    }
+  };
+
+  const restoreSavedJob = origin => {
+    const saved = getSavedJob();
+    if (!saved || saved.origin !== origin) return;
+
+    activeJobId = saved.job_id;
+    dockingResults.hidden = false;
+    dockingJobTitle.textContent = "Restoring previous docking job…";
+    dockingJobDetail.textContent = "Checking the saved job ID against the local runner.";
+    dockingJobState.textContent = "RESTORING";
+    setFormDisabled(true);
+    document.getElementById("docking-results").scrollIntoView({ behavior: "smooth", block: "start" });
+    pollJob();
+  };
+
+  const fileToBase64 = async file => {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const chunks = [];
+    const chunkSize = 32768;
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+      chunks.push(String.fromCharCode.apply(
+        null,
+        bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length))
+      ));
+    }
+    return btoa(chunks.join(""));
+  };
+
+  const numericValue = id => {
+    const field = $(id);
+    const value = Number(field.value);
+    if (!Number.isFinite(value)) {
+      throw new Error((field.labels && field.labels[0] ? field.labels[0].textContent.trim() : id) + " must be a finite number.");
+    }
+    return value;
+  };
+
+  const collectSettings = () => {
+    const settings = {
+      center_x: numericValue("docking-center-x"),
+      center_y: numericValue("docking-center-y"),
+      center_z: numericValue("docking-center-z"),
+      size_x: numericValue("docking-size-x"),
+      size_y: numericValue("docking-size-y"),
+      size_z: numericValue("docking-size-z"),
+      cpu: numericValue("docking-cpu"),
+      exhaustiveness: numericValue("docking-exhaustiveness"),
+      num_modes: numericValue("docking-num-modes"),
+      energy_range: numericValue("docking-energy-range"),
+      min_rmsd: numericValue("docking-min-rmsd")
+    };
+    ["cpu", "exhaustiveness", "num_modes"].forEach(key => {
+      if (!Number.isInteger(settings[key])) {
+        throw new Error(key.replaceAll("_", " ") + " must be a whole number.");
+      }
+    });
+
+    const seedText = $("docking-seed").value.trim();
+    if (seedText) {
+      const seed = Number(seedText);
+      if (!Number.isSafeInteger(seed) || seed < 1 || seed > 2147483647) {
+        throw new Error("Random seed must be a whole number from 1 to 2147483647.");
+      }
+      settings.seed = seed;
+    }
+    return settings;
+  };
+
+  dockingForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (dockingBusy) return;
+    if (!runnerSession || !dockingSession) {
+      setDockingFeedback("Connect and verify the local runner before submitting a docking job.", "error");
+      return;
+    }
+
+    const receptor = $("docking-receptor-file").files[0];
+    const ligand = $("docking-ligand-file").files[0];
+    if (!receptor || !ligand) {
+      setDockingFeedback("Select both a receptor PDBQT and a ligand PDBQT file.", "error");
+      return;
+    }
+    if (!receptor.name.toLowerCase().endsWith(".pdbqt") || !ligand.name.toLowerCase().endsWith(".pdbqt")) {
+      setDockingFeedback("Both structure files must have the .pdbqt extension.", "error");
+      return;
+    }
+    if (!receptor.size || !ligand.size) {
+      setDockingFeedback("The selected structure files cannot be empty.", "error");
+      return;
+    }
+    if (receptor.size > FILE_LIMIT || ligand.size > FILE_LIMIT) {
+      setDockingFeedback("Each PDBQT file must be 8 MiB or smaller.", "error");
+      return;
+    }
+    if (receptor.size + ligand.size > TOTAL_FILE_LIMIT) {
+      setDockingFeedback("The combined receptor and ligand files must be 12 MiB or smaller.", "error");
+      return;
+    }
+
+    let settings;
+    try {
+      settings = collectSettings();
+    } catch (error) {
+      setDockingFeedback(error.message, "error");
+      return;
+    }
+
+    dockingBusy = true;
+    setFormDisabled(true);
+    setDockingFeedback("Reading the PDBQT files and sending them to the paired local runner…");
+    try {
+      const payload = {
+        receptor_base64: await fileToBase64(receptor),
+        ligand_base64: await fileToBase64(ligand),
+        settings
+      };
+      const response = await fetchJobJson("/v1/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const job = response.job;
+      if (!job || typeof job.job_id !== "string" || !/^[0-9a-f]{32}$/.test(job.job_id)) {
+        throw new Error("The local runner did not return a valid docking job ID.");
+      }
+
+      saveJobId(job.job_id);
+      dockingResults.hidden = false;
+      setDockingJobUi(job);
+      setDockingFeedback("The docking job was submitted to your computer.", "success");
+      dockingResults.scrollIntoView({ behavior: "smooth", block: "start" });
+      pollJob();
+    } catch (error) {
+      setFormDisabled(false);
+      setDockingFeedback(error.message, "error");
+    } finally {
+      dockingBusy = false;
+    }
+  });
+
+  dockingCancelButton.addEventListener("click", async () => {
+    if (!activeJobId || !dockingSession) return;
+    dockingCancelButton.disabled = true;
+    setDockingFeedback("Sending the cancellation request to the local runner…");
+    try {
+      await fetchJobJson("/v1/jobs/" + activeJobId + "/cancel", { method: "POST" });
+      dockingJobDetail.textContent = "Cancellation requested. Waiting for the Vina process to stop…";
+      stopPolling();
+      pollJob();
+    } catch (error) {
+      setDockingFeedback(error.message, "error");
+    } finally {
+      dockingCancelButton.disabled = false;
+    }
+  });
+
+  dockingCleanupButton.addEventListener("click", async () => {
+    if (!activeJobId || !dockingSession) return;
+    dockingCleanupButton.disabled = true;
+    try {
+      await fetchJobJson("/v1/jobs/" + activeJobId + "/cleanup", { method: "POST" });
+      stopPolling();
+      forgetJobId();
+      clearDownloadLinks();
+      dockingAffinityBody.replaceChildren();
+      dockingAffinityResults.hidden = true;
+      dockingResults.hidden = true;
+      dockingCancelButton.hidden = false;
+      dockingCleanupButton.hidden = true;
+      setFormDisabled(false);
+      dockingForm.reset();
+      $("docking-receptor-filename").textContent = "No file selected";
+      $("docking-ligand-filename").textContent = "No file selected";
+      $("docking-receptor-filename").classList.remove("has-file");
+      $("docking-ligand-filename").classList.remove("has-file");
+      setDockingFeedback("The local job folder was deleted. You can submit another docking job.", "success");
+      document.getElementById("docking-workflow").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      setDockingFeedback(error.message, "error");
+    } finally {
+      dockingCleanupButton.disabled = false;
+    }
+  });
+
+  dockingFormFields.disabled = true;
+  const savedSession = readSavedSession();
+  if (savedSession) {
+    runnerUrlInput.value = savedSession.origin;
+  }
+})();

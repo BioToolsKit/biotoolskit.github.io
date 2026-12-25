@@ -15,8 +15,10 @@ jobs:
         with:
           node-version: "22"
       - name: Check JavaScript syntax
-        run: node --check assets/js/main.js
-      - name: Check local links, assets, and unique IDs
+        run: |
+          node --check assets/js/main.js
+          node --check assets/js/docking-page.js
+      - name: Check pages, internal links, assets, and unique IDs
         run: |
           python - <<'PY'
           from collections import Counter
@@ -25,19 +27,28 @@ jobs:
           from urllib.parse import urlsplit
 
           ROOT = Path(".")
-          ids = []
-          anchors = []
-          local_assets = []
+          PAGES = ("index.html", "molecular-docking.html")
+          all_local_assets = set()
+          failures = []
 
           class AuditParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.anchors = []
+                  self.local_assets = []
+                  self.dialog_count = 0
+
               def handle_starttag(self, tag, attrs):
                   values = dict(attrs)
                   element_id = values.get("id")
                   if element_id:
-                      ids.append(element_id)
+                      self.ids.append(element_id)
+                  if tag == "dialog":
+                      self.dialog_count += 1
                   href = values.get("href", "")
                   if tag == "a" and href.startswith("#") and len(href) > 1:
-                      anchors.append(href[1:])
+                      self.anchors.append(href[1:])
                   for attr in ("src", "href"):
                       value = values.get(attr, "")
                       if not value or value.startswith(("#", "//")):
@@ -45,36 +56,58 @@ jobs:
                       parsed = urlsplit(value)
                       if parsed.scheme or parsed.netloc:
                           continue
-                      path = parsed.path
-                      if path:
-                          local_assets.append(path)
+                      if parsed.path:
+                          self.local_assets.append(parsed.path)
 
-          html = (ROOT / "index.html").read_text(encoding="utf-8")
-          parser = AuditParser()
-          parser.feed(html)
-          parser.close()
+          for page in PAGES:
+              source = ROOT / page
+              if not source.is_file():
+                  failures.append(f"Missing page: {page}")
+                  continue
+              parser = AuditParser()
+              parser.feed(source.read_text(encoding="utf-8"))
+              parser.close()
 
-          duplicates = sorted(key for key, count in Counter(ids).items() if count > 1)
-          missing_anchors = sorted(set(anchors) - set(ids))
-          missing_assets = sorted(path for path in set(local_assets) if not (ROOT / path).is_file())
-
-          required_ids = {
-              "runner-dialog", "runner-url", "runner-pairing-code",
-              "runner-connect-button", "runner-verify-button", "runner-feedback",
-              "docking-dialog", "docking-form", "docking-receptor-file",
-              "docking-ligand-file", "docking-submit-button", "docking-feedback",
-              "docking-job-panel", "docking-cancel-button", "docking-cleanup-button",
-              "docking-connect-runner", "docking-receptor-filename",
-              "docking-ligand-filename", "docking-cpu-limit-note", "docking-seed"
-          }
-          missing_required = sorted(required_ids - set(ids))
-
-          if duplicates or missing_anchors or missing_assets or missing_required:
-              raise SystemExit(
-                  f"Duplicate IDs: {duplicates}\n"
-                  f"Missing anchor targets: {missing_anchors}\n"
-                  f"Missing local assets: {missing_assets}\n"
-                  f"Missing runner dialog elements: {missing_required}"
+              duplicates = sorted(
+                  key for key, count in Counter(parser.ids).items() if count > 1
               )
-          print("Website markup, internal anchors, local assets, and runner dialog IDs look valid.")
+              missing_anchors = sorted(set(parser.anchors) - set(parser.ids))
+              all_local_assets.update(parser.local_assets)
+
+              if duplicates:
+                  failures.append(f"{page}: duplicate IDs: {duplicates}")
+              if missing_anchors:
+                  failures.append(f"{page}: missing anchor targets: {missing_anchors}")
+
+              required = {
+                  "index.html": {"main", "tools"},
+                  "molecular-docking.html": {
+                      "main", "site-nav", "runner-url", "runner-pairing-code",
+                      "runner-connect-button", "runner-feedback",
+                      "docking-form", "docking-form-fields",
+                      "docking-receptor-file", "docking-ligand-file",
+                      "docking-submit-button", "docking-feedback",
+                      "docking-cpu-limit-note", "docking-results",
+                      "docking-cancel-button", "docking-cleanup-button",
+                  },
+              }[page]
+              missing_required = sorted(required - set(parser.ids))
+              if missing_required:
+                  failures.append(f"{page}: missing required IDs: {missing_required}")
+              if page == "molecular-docking.html" and parser.dialog_count:
+                  failures.append("molecular-docking.html: workflow must not use modal dialogs")
+
+          missing_assets = sorted(
+              path for path in all_local_assets if not (ROOT / path).is_file()
+          )
+          if missing_assets:
+              failures.append(f"Missing local assets: {missing_assets}")
+
+          home_html = (ROOT / "index.html").read_text(encoding="utf-8")
+          if 'href="molecular-docking.html"' not in home_html:
+              failures.append("index.html: Molecular Docking card does not link to molecular-docking.html")
+
+          if failures:
+              raise SystemExit("\\n".join(failures))
+          print("Homepage and dedicated docking page, internal links, assets, IDs, and no-modal workflow validated.")
           PY
