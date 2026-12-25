@@ -11,13 +11,19 @@ settings, job progress, results, downloads and cleanup. It uses inline
 sections rather than nested modal pop-ups.
 
 The page submits prepared receptor and ligand PDBQT files to the user's
-paired BioToolsKit Local Runner on the same computer.
+paired BioToolsKit Dock on the same computer.
+
+### Windows setup commands
+
+The Windows setup panel near the top of the page provides a copyable fresh-install command block. It clones the existing GitHub repository into a local folder named `biotoolskit-dock`, runs `setup_windows.bat` to create the Python environment and install Vina, then starts `biotoolskit-dock serve` to print the pairing URL and code.
+
+The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` remains available as a compatibility alias for existing scripts. The GitHub repository URL remains `BioToolsKit/local-runner` so existing clones and links continue to work.
 
 ### Requirements
 
-- BioToolsKit Local Runner 0.4.2 or newer, with chemistry dependencies and
+- BioToolsKit Dock 0.4.3 or newer, with chemistry dependencies and
   AutoDock Vina installed.
-- The runner started with `biotoolskit-runner serve` and paired with this
+- The runner started with `biotoolskit-dock serve` and paired with this
   website.
 - Prepared receptor and ligand PDBQT files.
 - A scientifically justified Vina binding-site box, with center and dimensions
