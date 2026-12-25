@@ -201,4 +201,282 @@
 
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
+
+  // BioToolsKit Local Runner pairing. Localhost is contacted only after an
+  // explicit user action so browsers can request Loopback Network Access.
+  const runnerDialog = document.getElementById("runner-dialog");
+  if (runnerDialog) {
+    const runnerUrlInput = document.getElementById("runner-url");
+    const runnerCodeInput = document.getElementById("runner-pairing-code");
+    const runnerConnectButton = document.getElementById("runner-connect-button");
+    const runnerVerifyButton = document.getElementById("runner-verify-button");
+    const runnerCloseButton = document.getElementById("runner-dialog-close");
+    const runnerFeedback = document.getElementById("runner-feedback");
+    const runnerConnectedPanel = document.getElementById("runner-connected-panel");
+    const runnerConnectedTitle = document.getElementById("runner-connected-title");
+    const runnerConnectedDetail = document.getElementById("runner-connected-detail");
+    const runnerSessionKey = "biotoolskit.local-runner.session.v1";
+    let runnerSession = null;
+    let runnerBusy = false;
+
+    const setRunnerFeedback = (message, kind = "") => {
+      runnerFeedback.textContent = message;
+      runnerFeedback.classList.remove("is-error", "is-success");
+      if (kind) runnerFeedback.classList.add(kind === "error" ? "is-error" : "is-success");
+    };
+
+    const setRunnerBusy = busy => {
+      runnerBusy = busy;
+      runnerConnectButton.disabled = busy;
+      runnerVerifyButton.disabled = busy;
+      runnerConnectButton.textContent = busy ? "Connecting…" : "Connect and pair →";
+      runnerVerifyButton.textContent = busy ? "Verifying…" : "Verify saved connection";
+    };
+
+    const setRunnerConnected = capabilities => {
+      const version = typeof capabilities.runner_version === "string"
+        ? capabilities.runner_version : "version unavailable";
+      runnerConnectedTitle.textContent = `Connected to BioToolsKit Local Runner ${version}`;
+      runnerConnectedDetail.textContent = "Pairing is successful. This API milestone reports connectivity only; scientific job submission is not enabled yet.";
+      runnerConnectedPanel.hidden = false;
+      runnerConnectButton.hidden = true;
+      runnerVerifyButton.hidden = false;
+      setRunnerFeedback("Secure local pairing is active for this browser tab.", "success");
+    };
+
+    const clearRunnerConnected = () => {
+      runnerConnectedPanel.hidden = true;
+      runnerConnectButton.hidden = false;
+      runnerVerifyButton.hidden = true;
+      runnerSession = null;
+    };
+
+    const normaliseRunnerOrigin = value => {
+      let parsed;
+      try {
+        parsed = new URL(value.trim());
+      } catch {
+        throw new Error("Enter the full local URL printed by the runner, for example http://127.0.0.1:54321.");
+      }
+      if (
+        parsed.protocol !== "http:" ||
+        parsed.hostname !== "127.0.0.1" ||
+        !parsed.port ||
+        parsed.username ||
+        parsed.password ||
+        parsed.pathname !== "/" ||
+        parsed.search ||
+        parsed.hash
+      ) {
+        throw new Error("For security, the runner URL must be http://127.0.0.1 with an explicit port and no extra path.");
+      }
+      return parsed.origin;
+    };
+
+    const fetchRunnerJson = async (origin, path, options = {}) => {
+      const response = await fetch(origin + path, {
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "error",
+        ...options
+      });
+      let payload = null;
+      try {
+        payload = await response.json();
+      } catch {
+        throw new Error("The local service returned an unreadable response. Check that the URL belongs to BioToolsKit Local Runner.");
+      }
+      if (!response.ok) {
+        const messages = {
+          401: "The pairing code or saved session was not accepted.",
+          403: "The runner rejected this website origin. Start it with its default BioToolsKit website origin.",
+          409: "This runner process is already paired. Verify the saved session or restart the runner to generate a new code.",
+          410: "The pairing code has expired. Restart the runner and use its new code.",
+          413: "The local service rejected an oversized request.",
+          429: "The five pairing attempts have been used. Restart the runner to generate a new code."
+        };
+        throw new Error(messages[response.status] || `The local runner returned HTTP ${response.status}.`);
+      }
+      return payload;
+    };
+
+    const explainConnectionError = error => {
+      if (error && error.message) {
+        if (error.name === "TypeError" || /failed to fetch|networkerror|load failed/i.test(error.message)) {
+          return "The browser could not reach the local runner. Confirm it is running, check the exact port printed in the terminal, and allow this site's Loopback/Local Network Access permission if your browser asks.";
+        }
+        return error.message;
+      }
+      return "The local connection could not be completed. Confirm that the runner is running and try again.";
+    };
+
+    const readSavedRunnerSession = () => {
+      try {
+        const raw = sessionStorage.getItem(runnerSessionKey);
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved.origin === "string" && typeof saved.token === "string" && /^[A-Za-z0-9_-]{40,}$/.test(saved.token)) return saved;
+      } catch {
+        // Storage may be unavailable in private or restricted browsing modes.
+      }
+      return null;
+    };
+
+    const saveRunnerSession = session => {
+      runnerSession = session;
+      try {
+        sessionStorage.setItem(runnerSessionKey, JSON.stringify(session));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    const forgetRunnerSession = () => {
+      runnerSession = null;
+      try { sessionStorage.removeItem(runnerSessionKey); } catch { /* Storage is optional. */ }
+      clearRunnerConnected();
+    };
+
+    const openRunnerDialog = event => {
+      if (event) event.preventDefault();
+      const saved = readSavedRunnerSession() || runnerSession;
+      runnerConnectedPanel.hidden = true;
+      if (saved) {
+        try {
+          const origin = normaliseRunnerOrigin(saved.origin);
+          runnerSession = { origin, token: saved.token };
+          runnerUrlInput.value = origin;
+          runnerConnectButton.hidden = true;
+          runnerVerifyButton.hidden = false;
+          setRunnerFeedback("A session token is saved for this browser tab. Select Verify saved connection to check that the runner is still running.");
+        } catch {
+          forgetRunnerSession();
+          setRunnerFeedback("The saved local connection was invalid and has been cleared.", "error");
+        }
+      } else {
+        clearRunnerConnected();
+        setRunnerFeedback("The website only contacts your computer after you select Connect and pair.");
+      }
+
+      if (typeof runnerDialog.showModal === "function") runnerDialog.showModal();
+      else runnerDialog.setAttribute("open", "");
+    };
+
+    document.querySelectorAll("[data-open-runner-dialog]").forEach(trigger => {
+      trigger.addEventListener("click", openRunnerDialog);
+    });
+    runnerCloseButton.addEventListener("click", () => {
+      if (typeof runnerDialog.close === "function") runnerDialog.close();
+      else runnerDialog.removeAttribute("open");
+    });
+
+    runnerConnectButton.addEventListener("click", async () => {
+      if (runnerBusy) return;
+      let origin;
+      try {
+        origin = normaliseRunnerOrigin(runnerUrlInput.value);
+      } catch (error) {
+        setRunnerFeedback(error.message, "error");
+        runnerUrlInput.focus();
+        return;
+      }
+      const code = runnerCodeInput.value.trim();
+      if (!code) {
+        setRunnerFeedback("Paste the one-time pairing code shown in the runner terminal.", "error");
+        runnerCodeInput.focus();
+        return;
+      }
+
+      setRunnerBusy(true);
+      setRunnerFeedback("Checking the local runner and requesting a secure pairing…");
+      try {
+        const health = await fetchRunnerJson(origin, "/v1/health");
+        if (health.service !== "BioToolsKit Local Runner" || health.api_version !== 1) {
+          throw new Error("The service at this address is not a supported BioToolsKit Local Runner API.");
+        }
+        if (health.paired) {
+          throw new Error("This runner is already paired to a session. Use Verify saved connection, or restart the runner to create a new pairing code.");
+        }
+
+        const paired = await fetchRunnerJson(origin, "/v1/pair", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code })
+        });
+        if (paired.paired !== true || typeof paired.token !== "string" || paired.token.length < 40) {
+          throw new Error("The runner response did not contain a valid pairing session.");
+        }
+
+        const saved = saveRunnerSession({ origin, token: paired.token });
+        runnerCodeInput.value = "";
+        const capabilities = await fetchRunnerJson(origin, "/v1/capabilities", {
+          method: "GET",
+          headers: { "Authorization": `Bearer ${paired.token}` }
+        });
+        if (capabilities.api_version !== 1 || capabilities.stage !== "connectivity_only" || capabilities.job_submission_enabled !== false) {
+          throw new Error("The runner returned an unknown capability stage. The session was saved, but could not be verified.");
+        }
+        setRunnerConnected(capabilities);
+        if (!saved) {
+          setRunnerFeedback("Connected for this page session. Browser storage is unavailable, so the connection will not survive a reload.", "success");
+        }
+      } catch (error) {
+        if (runnerSession && typeof runnerSession.token === "string") {
+          runnerConnectButton.hidden = true;
+          runnerVerifyButton.hidden = false;
+          runnerCodeInput.value = "";
+          setRunnerFeedback("The runner accepted pairing, but capability verification did not finish. Select Verify saved connection to retry without consuming another pairing attempt.", "error");
+        } else {
+          setRunnerFeedback(explainConnectionError(error), "error");
+        }
+      } finally {
+        setRunnerBusy(false);
+      }
+    });
+
+    runnerVerifyButton.addEventListener("click", async () => {
+      if (runnerBusy) return;
+      const saved = runnerSession || readSavedRunnerSession();
+      if (!saved) {
+        forgetRunnerSession();
+        setRunnerFeedback("No saved session was found. Start the runner and pair again.", "error");
+        return;
+      }
+      let origin;
+      try {
+        origin = normaliseRunnerOrigin(saved.origin);
+      } catch (error) {
+        forgetRunnerSession();
+        setRunnerFeedback(error.message, "error");
+        return;
+      }
+
+      setRunnerBusy(true);
+      setRunnerFeedback("Verifying the saved local session…");
+      try {
+        const capabilities = await fetchRunnerJson(origin, "/v1/capabilities", {
+          method: "GET",
+          headers: { "Authorization": `Bearer ${saved.token}` }
+        });
+        if (capabilities.api_version !== 1 || capabilities.stage !== "connectivity_only" || capabilities.job_submission_enabled !== false) {
+          throw new Error("The runner returned an unknown capability stage.");
+        }
+        runnerSession = { origin, token: saved.token };
+        setRunnerConnected(capabilities);
+      } catch (error) {
+        if (error && /pairing code or saved session/i.test(error.message)) {
+          forgetRunnerSession();
+          runnerUrlInput.value = "";
+          setRunnerFeedback("This runner session has expired or the runner was restarted. Start it again and pair using its newly displayed code.", "error");
+        } else {
+          setRunnerFeedback(explainConnectionError(error), "error");
+        }
+      } finally {
+        setRunnerBusy(false);
+      }
+    });
+  }
+
 })();
