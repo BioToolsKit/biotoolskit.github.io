@@ -64,7 +64,8 @@ jobs:
               "docking-dialog", "docking-form", "docking-receptor-file",
               "docking-ligand-file", "docking-submit-button", "docking-feedback",
               "docking-job-panel", "docking-cancel-button", "docking-cleanup-button",
-              "docking-connect-runner"
+              "docking-connect-runner", "docking-receptor-filename",
+              "docking-ligand-filename", "docking-cpu-limit-note", "docking-seed"
           }
           missing_required = sorted(required_ids - set(ids))
 
