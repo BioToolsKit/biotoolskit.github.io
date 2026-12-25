@@ -1010,20 +1010,38 @@
     "prepared_ligand.normalized.sdf"
   ]);
 
-  const savePreparationId = preparationId => {
-    activePreparationId = preparationId;
+  const savePreparationRecords = () => {
+    if (!dockingSession) return;
     try {
-      sessionStorage.setItem(
-        PREPARATION_KEY,
-        JSON.stringify({ origin: dockingSession.origin, preparation_id: preparationId })
-      );
-    } catch { /* The current page can still monitor the local task. */ }
+      sessionStorage.setItem(PREPARATION_KEY, JSON.stringify({
+        origin: dockingSession.origin,
+        receptor: preparationRecords.receptor?.id || null,
+        ligand: preparationRecords.ligand?.id || null
+      }));
+    } catch { /* The current page can still monitor local tasks. */ }
   };
 
-  const forgetPreparationId = () => {
-    activePreparationId = null;
-    try { sessionStorage.removeItem(PREPARATION_KEY); } catch { /* Storage is optional. */ }
+  const forgetPreparationRecord = role => {
+    if (role !== "receptor" && role !== "ligand") return;
+    preparationRecords[role] = null;
+    savePreparationRecords();
   };
+
+  const preparationResultPanel = role => (
+    role === "receptor" ? preparationReceptorResultsPanel : preparationLigandResultsPanel
+  );
+
+  const preparationResultList = role => (
+    role === "receptor" ? preparationReceptorDownloadList : preparationLigandDownloadList
+  );
+
+  const preparationCleanupControl = role => (
+    role === "receptor" ? preparationReceptorCleanupButton : preparationLigandCleanupButton
+  );
+
+  const preparationTransferControl = role => (
+    role === "receptor" ? preparationReceptorTransferStatus : preparationLigandTransferStatus
+  );
 
   const stopPreparationPolling = () => {
     if (preparationPollTimer !== null) {
