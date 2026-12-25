@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id);
   const SESSION_KEY = "biotoolskit.local-runner.session.v1";
   const JOB_KEY = SESSION_KEY + ".active-job.v1";
+  const PREPARATION_KEY = SESSION_KEY + ".active-preparation.v1";
   const FILE_LIMIT = 8 * 1024 * 1024;
   const TOTAL_FILE_LIMIT = 12 * 1024 * 1024;
   const ALLOWED_FILES = new Set([
@@ -42,6 +43,38 @@
   const dockingDownloads = $("docking-downloads");
   const dockingDownloadList = $("docking-download-list");
 
+  const preparationApiStatus = $("preparation-api-status");
+  const preparationReceptorForm = $("preparation-receptor-form");
+  const preparationReceptorFields = $("preparation-receptor-fields");
+  const preparationReceptorFile = $("preparation-receptor-file");
+  const preparationReceptorParser = $("preparation-receptor-parser");
+  const preparationReceptorSubmit = $("preparation-receptor-submit");
+  const preparationReceptorFilename = $("preparation-receptor-filename");
+  const preparationLigandForm = $("preparation-ligand-form");
+  const preparationLigandFields = $("preparation-ligand-fields");
+  const preparationLigandMode = $("preparation-ligand-mode");
+  const preparationLigandSdfGroup = $("preparation-ligand-sdf-group");
+  const preparationLigandSmilesGroup = $("preparation-ligand-smiles-group");
+  const preparationLigandFile = $("preparation-ligand-file");
+  const preparationLigandFilename = $("preparation-ligand-filename");
+  const preparationLigandSmiles = $("preparation-ligand-smiles");
+  const preparationLigandName = $("preparation-ligand-name");
+  const preparationLigandSeed = $("preparation-ligand-seed");
+  const preparationLigandOptimize = $("preparation-ligand-optimize");
+  const preparationLigandSubmit = $("preparation-ligand-submit");
+  const preparationProgressPanel = $("preparation-progress-panel");
+  const preparationProgressTitle = $("preparation-progress-title");
+  const preparationProgressDetail = $("preparation-progress-detail");
+  const preparationProgressElapsed = $("preparation-progress-elapsed");
+  const preparationProgressTrack = $("preparation-progress-track");
+  const preparationProgressFill = $("preparation-progress-fill");
+  const preparationResultsPanel = $("preparation-results-panel");
+  const preparationResultsTitle = $("preparation-results-title");
+  const preparationResultsNote = $("preparation-results-note");
+  const preparationDownloadList = $("preparation-download-list");
+  const preparationCleanupButton = $("preparation-cleanup-button");
+  const preparationFeedback = $("preparation-feedback");
+
   let runnerSession = null;
   let runnerBusy = false;
   let dockingBusy = false;
@@ -52,6 +85,15 @@
   let progressStartedAtMs = null;
   let progressStartedAtKey = null;
   let downloadUrls = [];
+  let preparationSupported = false;
+  let preparationBusy = false;
+  let dockingJobInProgress = false;
+  let activePreparationId = null;
+  let preparationPollTimer = null;
+  let preparationPollBusy = false;
+  let preparationClockTimer = null;
+  let preparationStartedAtMs = null;
+  let preparationDownloadUrls = [];
 
   const setRunnerFeedback = (message, type = "") => {
     runnerFeedback.textContent = message;
@@ -174,10 +216,38 @@
 
   let dockingSession = null;
 
+  const updatePreparationControls = () => {
+    const disabled = !preparationSupported || preparationBusy || dockingJobInProgress || !dockingSession;
+    preparationReceptorFields.disabled = disabled;
+    preparationLigandFields.disabled = disabled;
+  };
+
+  const setPreparationAvailability = capabilities => {
+    const operations = new Set(
+      capabilities && Array.isArray(capabilities.operations) ? capabilities.operations : []
+    );
+    preparationSupported = Boolean(
+      capabilities &&
+      capabilities.preparation_submission_enabled === true &&
+      operations.has("prepare_receptor") &&
+      operations.has("prepare_ligand") &&
+      operations.has("preparation_status")
+    );
+    if (preparationSupported) {
+      preparationApiStatus.textContent = "Local structure preparation is available. PDB receptors and SDF/SMILES ligands are processed on this computer.";
+      preparationApiStatus.dataset.state = "success";
+    } else {
+      preparationApiStatus.textContent = "Structure preparation requires BioToolsKit Dock 0.4.4 or newer. Update Dock, restart the service and reconnect.";
+      preparationApiStatus.dataset.state = "warning";
+    }
+    updatePreparationControls();
+  };
+
   const dockingSessionReset = () => {
     dockingSession = null;
     dockingFormFields.disabled = true;
-    setDockingFeedback("Connect and verify your local runner before configuring a docking job.", "error");
+    setPreparationAvailability(null);
+    setDockingFeedback("Connect and verify your local Dock before configuring a docking job.", "error");
   };
 
   const validateCapabilities = capabilities => {
@@ -229,6 +299,7 @@
     runnerSession = { origin, token };
     dockingSession = { origin, token };
     configureCpuLimit(resources.logicalCpus, resources.maxJobCpu);
+    setPreparationAvailability(capabilities);
     setConnectionState(
       "connected",
       "BioToolsKit Dock connected",
@@ -248,6 +319,7 @@
       "success"
     );
     restoreSavedJob(origin);
+    restoreSavedPreparation(origin);
   };
 
   const verifySavedSession = async (origin, saved) => {
@@ -445,6 +517,7 @@
   const setFormDisabled = disabled => {
     dockingFormFields.disabled = disabled;
     dockingSubmitButton.textContent = disabled ? "Docking job active…" : "Run docking locally →";
+    updatePreparationControls();
   };
 
   const formatElapsed = totalSeconds => {
@@ -544,6 +617,8 @@
     dockingJobState.textContent = String(job.status || "unknown").toUpperCase();
 
     if (job.status === "queued") {
+      dockingJobInProgress = true;
+      updatePreparationControls();
       dockingJobTitle.textContent = "Docking job queued";
       dockingJobDetail.textContent = "The local runner accepted the structures and is preparing to start AutoDock Vina.";
       dockingCancelButton.hidden = false;
@@ -553,6 +628,8 @@
     }
 
     if (job.status === "running") {
+      dockingJobInProgress = true;
+      updatePreparationControls();
       dockingJobTitle.textContent = "Docking in progress";
       dockingJobDetail.textContent = "AutoDock Vina is running on this computer. You can continue on this page or return to it in this browser tab.";
       dockingCancelButton.hidden = false;
@@ -561,6 +638,8 @@
       return;
     }
 
+    dockingJobInProgress = false;
+    updatePreparationControls();
     dockingCancelButton.hidden = true;
     dockingCleanupButton.hidden = false;
     setFormDisabled(true);
@@ -817,6 +896,446 @@
     }
     return btoa(chunks.join(""));
   };
+
+  const PREPARATION_FILE_SET = new Set([
+    "prepared_receptor.pdbqt",
+    "prepared_receptor.prepare.json",
+    "prepared_receptor.prepare.log",
+    "prepared_receptor.meeko.json",
+    "prepared_ligand.pdbqt",
+    "prepared_ligand.prepare.json",
+    "prepared_ligand.prepare.log",
+    "prepared_ligand.normalized.sdf"
+  ]);
+
+  const savePreparationId = preparationId => {
+    activePreparationId = preparationId;
+    try {
+      sessionStorage.setItem(
+        PREPARATION_KEY,
+        JSON.stringify({ origin: dockingSession.origin, preparation_id: preparationId })
+      );
+    } catch { /* The current page can still monitor the local task. */ }
+  };
+
+  const forgetPreparationId = () => {
+    activePreparationId = null;
+    try { sessionStorage.removeItem(PREPARATION_KEY); } catch { /* Storage is optional. */ }
+  };
+
+  const stopPreparationPolling = () => {
+    if (preparationPollTimer !== null) {
+      window.clearTimeout(preparationPollTimer);
+      preparationPollTimer = null;
+    }
+  };
+
+  const stopPreparationClock = (seconds = null, fallback = "00:00") => {
+    if (preparationClockTimer !== null) {
+      window.clearInterval(preparationClockTimer);
+      preparationClockTimer = null;
+    }
+    preparationStartedAtMs = null;
+    preparationProgressElapsed.textContent = seconds === null ? fallback : formatElapsed(seconds);
+  };
+
+  const updatePreparationClock = () => {
+    if (!Number.isFinite(preparationStartedAtMs)) return;
+    preparationProgressElapsed.textContent = formatElapsed(
+      Math.max(0, Math.floor((Date.now() - preparationStartedAtMs) / 1000))
+    );
+  };
+
+  const startPreparationClock = startedAt => {
+    const parsed = Date.parse(startedAt || "");
+    preparationStartedAtMs = Number.isFinite(parsed) ? parsed : Date.now();
+    updatePreparationClock();
+    if (preparationClockTimer !== null) window.clearInterval(preparationClockTimer);
+    preparationClockTimer = window.setInterval(updatePreparationClock, 1000);
+  };
+
+  const setPreparationBusy = busy => {
+    preparationBusy = busy;
+    preparationReceptorSubmit.textContent = busy ? "Preparation active…" : "Prepare receptor locally";
+    preparationLigandSubmit.textContent = busy ? "Preparation active…" : "Prepare ligand locally";
+    setFormDisabled(busy || dockingJobInProgress);
+    updatePreparationControls();
+  };
+
+  const clearPreparationDownloads = () => {
+    preparationDownloadUrls.forEach(url => URL.revokeObjectURL(url));
+    preparationDownloadUrls = [];
+    preparationDownloadList.replaceChildren();
+  };
+
+  const fetchPreparationFile = async filename => {
+    if (!PREPARATION_FILE_SET.has(filename) || !activePreparationId || !dockingSession) {
+      throw new Error("That preparation file is not available.");
+    }
+    const response = await fetch(
+      dockingSession.origin + "/v1/preparations/" + activePreparationId +
+        "/files/" + encodeURIComponent(filename),
+      {
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "error",
+        headers: { Authorization: "Bearer " + dockingSession.token }
+      }
+    );
+    if (!response.ok) {
+      let message = "Could not retrieve " + filename + ".";
+      try {
+        const payload = await response.json();
+        if (payload && payload.message) message = payload.message;
+      } catch { /* Keep generic error. */ }
+      throw new Error(message);
+    }
+    return response.blob();
+  };
+
+  const assignPreparedPdbqt = async (filename, role) => {
+    const blob = await fetchPreparationFile(filename);
+    const file = new File([blob], filename, { type: "application/octet-stream" });
+    const input = role === "receptor" ? $("docking-receptor-file") : $("docking-ligand-file");
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    $("docking-workflow").scrollIntoView({ behavior: "smooth", block: "start" });
+    setDockingFeedback(
+      (role === "receptor" ? "Prepared receptor" : "Prepared ligand") +
+      " loaded into the docking form. Review the binding-site box and settings before running Vina.",
+      "success"
+    );
+  };
+
+  const showPreparationFiles = files => {
+    clearPreparationDownloads();
+    const names = Array.isArray(files) ? files.filter(name => PREPARATION_FILE_SET.has(name)) : [];
+    names.forEach(filename => {
+      const row = document.createElement("div");
+      row.className = "docking-download-row";
+      row.setAttribute("role", "listitem");
+      const info = document.createElement("div");
+      info.className = "docking-download-info";
+      const name = document.createElement("strong");
+      name.className = "docking-download-filename";
+      name.textContent = filename;
+      const description = document.createElement("small");
+      description.className = "docking-download-filetype";
+      description.textContent = filename.endsWith(".pdbqt")
+        ? "Prepared AutoDock structure"
+        : filename.endsWith(".json")
+          ? "Preparation metadata and report"
+          : filename.endsWith(".sdf")
+            ? "Hydrogenated and optimized ligand"
+            : "Preparation diagnostic log";
+      info.appendChild(name);
+      info.appendChild(description);
+
+      const actions = document.createElement("div");
+      actions.className = "docking-preparation-file-actions";
+      const download = document.createElement("button");
+      download.type = "button";
+      download.className = "docking-download-action";
+      download.textContent = "Download";
+      download.addEventListener("click", async () => {
+        download.disabled = true;
+        download.textContent = "Preparing…";
+        try {
+          const blob = await fetchPreparationFile(filename);
+          const url = URL.createObjectURL(blob);
+          preparationDownloadUrls.push(url);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          link.style.display = "none";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => {
+            URL.revokeObjectURL(url);
+            preparationDownloadUrls = preparationDownloadUrls.filter(item => item !== url);
+          }, 60000);
+          download.textContent = "Download again";
+        } catch (error) {
+          preparationFeedback.textContent = error.message;
+          preparationFeedback.dataset.state = "error";
+          download.textContent = "Retry download";
+        } finally {
+          download.disabled = false;
+        }
+      });
+      actions.appendChild(download);
+
+      if (filename === "prepared_receptor.pdbqt" || filename === "prepared_ligand.pdbqt") {
+        const use = document.createElement("button");
+        use.type = "button";
+        use.className = "docking-preparation-use-button";
+        use.textContent = "Use for Docking";
+        use.addEventListener("click", async () => {
+          use.disabled = true;
+          try {
+            await assignPreparedPdbqt(filename, filename.includes("receptor") ? "receptor" : "ligand");
+          } catch (error) {
+            preparationFeedback.textContent = error.message;
+            preparationFeedback.dataset.state = "error";
+          } finally {
+            use.disabled = false;
+          }
+        });
+        actions.appendChild(use);
+      }
+      row.appendChild(info);
+      row.appendChild(actions);
+      preparationDownloadList.appendChild(row);
+    });
+  };
+
+  const setPreparationJobUi = job => {
+    preparationProgressPanel.hidden = false;
+    preparationProgressTrack.classList.remove("is-queued", "is-complete", "is-stopped");
+    preparationProgressFill.removeAttribute("aria-valuenow");
+
+    if (job.status === "queued") {
+      stopPreparationClock(null, "Queued");
+      preparationProgressTrack.classList.add("is-queued");
+      preparationProgressTitle.textContent = "Structure preparation queued";
+      preparationProgressDetail.textContent = "Waiting for the local Dock preparation worker.";
+      return;
+    }
+    if (job.status === "running") {
+      preparationProgressTitle.textContent = job.structure_type === "receptor"
+        ? "Preparing the protein receptor with Meeko"
+        : "Preparing the ligand with RDKit and Meeko";
+      preparationProgressDetail.textContent = "Local preparation is running. The elapsed timer reports real time; no estimated percentage is shown.";
+      startPreparationClock(job.started_at);
+      preparationProgressFill.setAttribute("aria-valuetext", "Local structure preparation is running.");
+      return;
+    }
+    stopPreparationClock(job.elapsed_seconds);
+    if (job.status === "completed") {
+      preparationProgressTrack.classList.add("is-complete");
+      preparationProgressFill.setAttribute("aria-valuenow", "100");
+      preparationProgressFill.setAttribute("aria-valuetext", "Structure preparation completed");
+      preparationProgressTitle.textContent = "Structure preparation completed";
+      preparationProgressDetail.textContent = "PDBQT, report and diagnostic files were saved in the local BioToolsKit jobs folder.";
+      preparationResultsPanel.hidden = false;
+      preparationResultsTitle.textContent = job.structure_type === "receptor" ? "Prepared receptor files" : "Prepared ligand files";
+      preparationResultsNote.textContent = "Download the files or use the prepared PDBQT directly in the docking form.";
+      showPreparationFiles(job.files);
+      preparationCleanupButton.hidden = false;
+      preparationFeedback.textContent = "Preparation completed locally. Inspect the report before docking.";
+      preparationFeedback.dataset.state = "success";
+    } else {
+      preparationProgressTrack.classList.add("is-stopped");
+      preparationProgressFill.setAttribute("aria-valuetext", "Structure preparation failed");
+      preparationProgressTitle.textContent = "Structure preparation failed";
+      preparationProgressDetail.textContent = job.error || "The local preparation task failed. Inspect any diagnostic log below.";
+      preparationResultsPanel.hidden = job.files.length === 0;
+      preparationResultsTitle.textContent = "Preparation diagnostics";
+      preparationResultsNote.textContent = "Review the available preparation log and report before trying again.";
+      showPreparationFiles(job.files);
+      preparationCleanupButton.hidden = false;
+      preparationFeedback.textContent = job.error || "Preparation failed. Check the diagnostic files.";
+      preparationFeedback.dataset.state = "error";
+    }
+    setPreparationBusy(false);
+  };
+
+  const pollPreparation = async () => {
+    if (!activePreparationId || preparationPollBusy || !dockingSession) return;
+    preparationPollBusy = true;
+    try {
+      const job = await fetchJobJson("/v1/preparations/" + activePreparationId);
+      setPreparationJobUi(job);
+      if (["completed", "failed"].includes(job.status)) {
+        stopPreparationPolling();
+      } else {
+        preparationPollTimer = window.setTimeout(pollPreparation, 1400);
+      }
+    } catch (error) {
+      if (/preparation task was not found/i.test(error.message)) {
+        stopPreparationPolling();
+        forgetPreparationId();
+        stopPreparationClock(null, "Unavailable");
+        preparationProgressPanel.hidden = false;
+        preparationProgressTrack.classList.add("is-stopped");
+        preparationProgressTitle.textContent = "Preparation record unavailable";
+        preparationProgressDetail.textContent = "Dock was restarted and no longer has this in-memory task record. Check the local preparations folder for files from the earlier run.";
+        setPreparationBusy(false);
+      } else {
+        preparationProgressDetail.textContent = error.message + " Retrying status check…";
+        preparationPollTimer = window.setTimeout(pollPreparation, 3000);
+      }
+    } finally {
+      preparationPollBusy = false;
+    }
+  };
+
+  const restoreSavedPreparation = origin => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(PREPARATION_KEY) || "null");
+      if (!saved || saved.origin !== origin || !/^[0-9a-f]{32}$/.test(saved.preparation_id || "")) return;
+      activePreparationId = saved.preparation_id;
+      setPreparationBusy(true);
+      preparationProgressPanel.hidden = false;
+      preparationProgressTitle.textContent = "Restoring previous preparation…";
+      preparationProgressDetail.textContent = "Checking the saved local preparation task.";
+      pollPreparation();
+    } catch { /* Browser session storage is optional. */ }
+  };
+
+  const submitPreparation = async (payload, structureType) => {
+    if (!dockingSession || !preparationSupported) {
+      preparationFeedback.textContent = "Connect BioToolsKit Dock 0.4.4 or newer to prepare structures.";
+      preparationFeedback.dataset.state = "error";
+      return;
+    }
+    preparationBusy = true;
+    setPreparationBusy(true);
+    preparationResultsPanel.hidden = true;
+    preparationProgressPanel.hidden = false;
+    preparationProgressTrack.classList.remove("is-complete", "is-stopped", "is-queued");
+    preparationProgressTrack.classList.add("is-queued");
+    preparationProgressTitle.textContent = "Submitting local preparation…";
+    preparationProgressDetail.textContent = "The selected structure will be sent only to the paired Dock service on this computer.";
+    stopPreparationClock(null, "Queued");
+    clearPreparationDownloads();
+    preparationFeedback.textContent = "Preparing " + structureType + " locally…";
+    preparationFeedback.dataset.state = "";
+    try {
+      const response = await fetchJobJson("/v1/preparations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const job = response.preparation;
+      if (!job || typeof job.preparation_id !== "string" || !/^[0-9a-f]{32}$/.test(job.preparation_id)) {
+        throw new Error("The local Dock service did not return a valid preparation ID.");
+      }
+      activePreparationId = job.preparation_id;
+      savePreparationId(activePreparationId);
+      setPreparationJobUi(job);
+      if (!["completed", "failed"].includes(job.status)) {
+        preparationPollTimer = window.setTimeout(pollPreparation, 800);
+      }
+      preparationProgressPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (error) {
+      preparationBusy = false;
+      setPreparationBusy(false);
+      preparationProgressPanel.hidden = true;
+      preparationFeedback.textContent = error.message;
+      preparationFeedback.dataset.state = "error";
+    }
+  };
+
+  preparationReceptorFile.addEventListener("change", () => {
+    const file = preparationReceptorFile.files && preparationReceptorFile.files[0];
+    preparationReceptorFilename.textContent = file ? file.name + " · " + formatFileSize(file.size) : "No file selected";
+    preparationReceptorFilename.classList.toggle("has-file", Boolean(file));
+  });
+  preparationLigandFile.addEventListener("change", () => {
+    const file = preparationLigandFile.files && preparationLigandFile.files[0];
+    preparationLigandFilename.textContent = file ? file.name + " · " + formatFileSize(file.size) : "No file selected";
+    preparationLigandFilename.classList.toggle("has-file", Boolean(file));
+  });
+  preparationLigandMode.addEventListener("change", () => {
+    const useSdf = preparationLigandMode.value === "sdf";
+    preparationLigandSdfGroup.hidden = !useSdf;
+    preparationLigandSmilesGroup.hidden = useSdf;
+  });
+
+  preparationReceptorForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const file = preparationReceptorFile.files && preparationReceptorFile.files[0];
+    if (!file) {
+      preparationFeedback.textContent = "Choose a receptor PDB file first.";
+      preparationFeedback.dataset.state = "error";
+      return;
+    }
+    if (!file.name.toLowerCase().endsWith(".pdb") || !file.size || file.size > FILE_LIMIT) {
+      preparationFeedback.textContent = "Choose a non-empty PDB file no larger than 8 MiB. mmCIF is not supported yet.";
+      preparationFeedback.dataset.state = "error";
+      return;
+    }
+    try {
+      await submitPreparation({
+        structure_type: "receptor",
+        input_format: "pdb",
+        file_base64: await fileToBase64(file),
+        parser: preparationReceptorParser.value
+      }, "protein receptor");
+    } catch (error) {
+      preparationFeedback.textContent = error.message;
+      preparationFeedback.dataset.state = "error";
+    }
+  });
+
+  preparationLigandForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const mode = preparationLigandMode.value;
+    const seed = Number(preparationLigandSeed.value);
+    if (!Number.isSafeInteger(seed) || seed < 1 || seed > 2147483647) {
+      preparationFeedback.textContent = "Conformer seed must be a whole number from 1 to 2147483647.";
+      preparationFeedback.dataset.state = "error";
+      return;
+    }
+    const optimize = preparationLigandOptimize.checked;
+    try {
+      if (mode === "sdf") {
+        const file = preparationLigandFile.files && preparationLigandFile.files[0];
+        if (!file || !file.name.toLowerCase().endsWith(".sdf") || !file.size || file.size > FILE_LIMIT) {
+          throw new Error("Choose one non-empty SDF file no larger than 8 MiB.");
+        }
+        await submitPreparation({
+          structure_type: "ligand",
+          input_format: "sdf",
+          file_base64: await fileToBase64(file),
+          seed,
+          optimize
+        }, "ligand");
+      } else {
+        const smiles = preparationLigandSmiles.value.trim();
+        const name = preparationLigandName.value.trim() || "ligand";
+        if (!smiles) throw new Error("Enter a SMILES string.");
+        await submitPreparation({
+          structure_type: "ligand",
+          input_format: "smiles",
+          smiles,
+          name,
+          seed,
+          optimize
+        }, "ligand");
+      }
+    } catch (error) {
+      preparationFeedback.textContent = error.message;
+      preparationFeedback.dataset.state = "error";
+    }
+  });
+
+  preparationCleanupButton.addEventListener("click", async () => {
+    if (!activePreparationId || !dockingSession) return;
+    preparationCleanupButton.disabled = true;
+    try {
+      await fetchJobJson("/v1/preparations/" + activePreparationId + "/cleanup", { method: "POST" });
+      stopPreparationPolling();
+      stopPreparationClock(null, "00:00");
+      forgetPreparationId();
+      clearPreparationDownloads();
+      preparationResultsPanel.hidden = true;
+      preparationProgressPanel.hidden = true;
+      preparationCleanupButton.hidden = true;
+      preparationFeedback.textContent = "Local preparation files were deleted. You can prepare another structure.";
+      preparationFeedback.dataset.state = "success";
+    } catch (error) {
+      preparationFeedback.textContent = error.message;
+      preparationFeedback.dataset.state = "error";
+    } finally {
+      preparationCleanupButton.disabled = false;
+    }
+  });
 
   const numericValue = id => {
     const field = $(id);
