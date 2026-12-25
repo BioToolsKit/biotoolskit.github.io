@@ -2927,7 +2927,7 @@ main .join-inner .button { font-size: 16px; }
 #docking-form-fields > .docking-form-section:first-child {
   border-bottom: 0;
   padding-bottom: 8px;
-  margin-bottom: 0;
+  margin-bottom: 10px;
 }
 
 /* Replace browser-native black number spinners with BioToolsKit steppers. */
