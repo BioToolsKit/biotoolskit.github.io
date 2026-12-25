@@ -1743,3 +1743,14 @@ main .join-inner .button { font-size: 16px; }
   .runner-dialog-close,
   .runner-fields input { transition: none !important; }
 }
+.runner-steps small a {
+  color: var(--forest);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.runner-dialog-actions .button:disabled {
+  cursor: wait;
+  opacity: .68;
+  transform: none;
+}
