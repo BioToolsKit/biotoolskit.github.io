@@ -298,12 +298,12 @@
       pocketInstallInstructions.hidden = false;
     } else if (capabilities) {
       pocketApiStatus.textContent =
-        "Local pocket discovery requires BioToolsKit Dock 0.5.0 or newer. Update Dock, restart the service and reconnect.";
+        "Local pocket discovery requires BioToolsKit Dock 0.5.2 or newer. Update Dock, restart the service and reconnect.";
       pocketApiStatus.dataset.state = "warning";
       pocketInstallInstructions.hidden = false;
     } else {
       pocketApiStatus.textContent =
-        "Connect BioToolsKit Dock 0.5.0 or newer. P2Rank must be installed separately with the optional local installer.";
+        "Connect BioToolsKit Dock 0.5.2 or newer. P2Rank must be installed separately with the optional local installer.";
       pocketApiStatus.dataset.state = "warning";
       pocketInstallInstructions.hidden = false;
     }
@@ -413,7 +413,7 @@
       "success"
     );
     setDockingFeedback(
-      "Local runner ready. Select prepared PDBQT files and configure the scientifically justified binding-site box.",
+      "Local runner ready. Add the Step 02 outputs or choose compatible PDBQT inputs, then configure the scientifically justified binding-site box.",
       "success"
     );
     restoreSavedJob(origin);
@@ -1417,6 +1417,10 @@
       if (!job || typeof job.preparation_id !== "string" || !/^[0-9a-f]{32}$/.test(job.preparation_id)) {
         throw new Error("The local Dock service did not return a valid preparation ID.");
       }
+      preparationResultPanel(role).hidden = true;
+      preparationCleanupControl(role).hidden = true;
+      clearPreparationDownloads(role);
+      preparationTransferControl(role).textContent = "";
       activePreparationId = job.preparation_id;
       preparationRecords[role] = {
         id: activePreparationId,
@@ -1937,7 +1941,7 @@
 
   const submitPocketPrediction = async payload => {
     if (!dockingSession || !pocketSupported) {
-      pocketFeedback.textContent = "Connect BioToolsKit Dock 0.5.0 and install P2Rank before predicting pockets.";
+      pocketFeedback.textContent = "Connect BioToolsKit Dock 0.5.2 or newer and install P2Rank before predicting pockets.";
       pocketFeedback.dataset.state = "error";
       return;
     }
