@@ -1430,6 +1430,529 @@
     }
   });
 
+  const POCKET_FILE_LIMIT = 12 * 1024 * 1024;
+  const POCKET_ARTIFACTS = new Set(["pockets.csv", "points.csv", "residues.csv", "run.log"]);
+
+  const savePocketPredictionId = pocketId => {
+    activePocketPredictionId = pocketId;
+    try {
+      sessionStorage.setItem(
+        POCKET_KEY,
+        JSON.stringify({ origin: dockingSession.origin, pocket_prediction_id: pocketId })
+      );
+    } catch { /* The current page can still monitor the local task. */ }
+  };
+
+  const forgetPocketPredictionId = () => {
+    activePocketPredictionId = null;
+    try { sessionStorage.removeItem(POCKET_KEY); } catch { /* Storage is optional. */ }
+  };
+
+  const stopPocketPolling = () => {
+    if (pocketPollTimer !== null) {
+      window.clearTimeout(pocketPollTimer);
+      pocketPollTimer = null;
+    }
+  };
+
+  const stopPocketClock = (seconds = null, fallback = "00:00") => {
+    if (pocketClockTimer !== null) {
+      window.clearInterval(pocketClockTimer);
+      pocketClockTimer = null;
+    }
+    pocketStartedAtMs = null;
+    pocketProgressElapsed.textContent = seconds === null ? fallback : formatElapsed(seconds);
+  };
+
+  const updatePocketClock = () => {
+    if (!Number.isFinite(pocketStartedAtMs)) return;
+    pocketProgressElapsed.textContent = formatElapsed(
+      Math.max(0, Math.floor((Date.now() - pocketStartedAtMs) / 1000))
+    );
+  };
+
+  const startPocketClock = startedAt => {
+    const parsed = Date.parse(startedAt || "");
+    pocketStartedAtMs = Number.isFinite(parsed) ? parsed : Date.now();
+    updatePocketClock();
+    if (pocketClockTimer !== null) window.clearInterval(pocketClockTimer);
+    pocketClockTimer = window.setInterval(updatePocketClock, 1000);
+  };
+
+  const setPocketBusy = busy => {
+    pocketBusy = busy;
+    pocketJobInProgress = busy;
+    pocketSubmitButton.textContent = busy ? "Pocket prediction active…" : "Predict binding pockets locally";
+    setFormDisabled(busy || preparationBusy || dockingJobInProgress);
+    updatePreparationControls();
+    updatePocketControls();
+  };
+
+  const clearPocketDownloads = () => {
+    pocketDownloadUrls.forEach(url => URL.revokeObjectURL(url));
+    pocketDownloadUrls = [];
+    pocketDownloadList.replaceChildren();
+  };
+
+  const fetchPocketFile = async filename => {
+    if (!POCKET_ARTIFACTS.has(filename) || !activePocketPredictionId || !dockingSession) {
+      throw new Error("That pocket-prediction file is not available.");
+    }
+    const response = await fetch(
+      dockingSession.origin + "/v1/pockets/" + activePocketPredictionId +
+        "/files/" + encodeURIComponent(filename),
+      {
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "error",
+        headers: { Authorization: "Bearer " + dockingSession.token }
+      }
+    );
+    if (!response.ok) {
+      let message = "Could not retrieve " + filename + ".";
+      try {
+        const payload = await response.json();
+        if (payload && payload.message) message = payload.message;
+      } catch { /* Keep the generic error. */ }
+      throw new Error(message);
+    }
+    return response.blob();
+  };
+
+  const downloadPocketFile = async (filename, button) => {
+    button.disabled = true;
+    button.textContent = "Preparing…";
+    try {
+      const blob = await fetchPocketFile(filename);
+      const url = URL.createObjectURL(blob);
+      pocketDownloadUrls.push(url);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => {
+        URL.revokeObjectURL(url);
+        pocketDownloadUrls = pocketDownloadUrls.filter(item => item !== url);
+      }, 60000);
+      button.textContent = "Download again";
+    } catch (error) {
+      pocketFeedback.textContent = error.message;
+      pocketFeedback.dataset.state = "error";
+      button.textContent = "Retry download";
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  const showPocketDownloads = files => {
+    clearPocketDownloads();
+    const names = Array.isArray(files) ? files.filter(name => POCKET_ARTIFACTS.has(name)) : [];
+    names.forEach(filename => {
+      const row = document.createElement("div");
+      row.className = "docking-download-row";
+      row.setAttribute("role", "listitem");
+      const info = document.createElement("div");
+      info.className = "docking-download-info";
+      const name = document.createElement("strong");
+      name.className = "docking-download-filename";
+      name.textContent = filename;
+      const description = document.createElement("small");
+      description.className = "docking-download-filetype";
+      description.textContent = filename === "pockets.csv"
+        ? "Ranked pockets, scores and residue identifiers"
+        : filename === "points.csv"
+          ? "Pocket surface-point coordinates used for box calculation"
+          : filename === "residues.csv"
+            ? "P2Rank residue-level output"
+            : "P2Rank execution log";
+      info.appendChild(name);
+      info.appendChild(description);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "docking-download-action";
+      button.textContent = "Download";
+      button.addEventListener("click", () => downloadPocketFile(filename, button));
+      row.appendChild(info);
+      row.appendChild(button);
+      pocketDownloadList.appendChild(row);
+    });
+  };
+
+  const applyPocketBox = (box, pocketName) => {
+    if (!box || box.valid_for_vina !== true) {
+      throw new Error("This pocket does not have a search box that fits the current Vina limits.");
+    }
+    const values = {
+      "docking-center-x": box.center_x,
+      "docking-center-y": box.center_y,
+      "docking-center-z": box.center_z,
+      "docking-size-x": box.size_x,
+      "docking-size-y": box.size_y,
+      "docking-size-z": box.size_z
+    };
+    Object.entries(values).forEach(([id, value]) => {
+      const input = $(id);
+      input.value = Number(value).toFixed(3).replace(/\.0+$|(?<=\.[0-9]*?)0+$/g, "");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    $("docking-workflow").scrollIntoView({ behavior: "smooth", block: "start" });
+    setDockingFeedback(
+      "Search box for " + pocketName + " applied. Confirm the receptor, ligand and box dimensions before running Vina.",
+      "success"
+    );
+  };
+
+  const showPocketResults = pockets => {
+    pocketResultsList.replaceChildren();
+    const rows = Array.isArray(pockets) ? pockets : [];
+    rows.forEach(pocket => {
+      const card = document.createElement("article");
+      card.className = "docking-pocket-result-card";
+      card.setAttribute("role", "listitem");
+
+      const head = document.createElement("div");
+      head.className = "docking-pocket-result-head";
+      const title = document.createElement("div");
+      const name = document.createElement("h5");
+      name.textContent = "Pocket " + pocket.rank + " · " + (pocket.name || "predicted site");
+      const score = document.createElement("small");
+      score.textContent = "P2Rank score: " +
+        (Number.isFinite(Number(pocket.score)) ? Number(pocket.score).toFixed(3) : "not reported");
+      title.appendChild(name);
+      title.appendChild(score);
+      const badge = document.createElement("span");
+      badge.className = "docking-pocket-rank-badge";
+      const probability = Number(pocket.probability);
+      badge.textContent = Number.isFinite(probability)
+        ? Math.round(probability * 100) + "% probability"
+        : "Probability n/a";
+      head.appendChild(title);
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      const residues = document.createElement("p");
+      residues.className = "docking-pocket-residues";
+      const residueList = Array.isArray(pocket.residues) ? pocket.residues : [];
+      residues.textContent = "Nearby residues: " +
+        (residueList.length ? residueList.slice(0, 14).join(", ") : "not reported") +
+        (residueList.length > 14 ? " …" : "");
+      card.appendChild(residues);
+
+      const box = pocket.box;
+      if (box) {
+        const dimensions = document.createElement("div");
+        dimensions.className = "docking-pocket-box-summary";
+        dimensions.textContent =
+          "Suggested Vina box: " +
+          [box.size_x, box.size_y, box.size_z].map(value => Number(value).toFixed(1)).join(" × ") +
+          " Å · Center " +
+          [box.center_x, box.center_y, box.center_z].map(value => Number(value).toFixed(2)).join(", ");
+        card.appendChild(dimensions);
+
+        const margin = document.createElement("small");
+        margin.className = "docking-pocket-margin";
+        margin.textContent = "Box margin: " + Number(box.margin_angstrom).toFixed(1) + " Å" +
+          (box.margin_source === "half_ligand_longest_dimension"
+            ? " (ligand-aware)"
+            : " (user default)");
+        card.appendChild(margin);
+
+        if (box.valid_for_vina === true) {
+          const apply = document.createElement("button");
+          apply.type = "button";
+          apply.className = "button button-primary docking-pocket-apply";
+          apply.textContent = "Use This Box";
+          apply.addEventListener("click", () => {
+            try {
+              applyPocketBox(box, "Pocket " + pocket.rank);
+            } catch (error) {
+              pocketFeedback.textContent = error.message;
+              pocketFeedback.dataset.state = "error";
+            }
+          });
+          card.appendChild(apply);
+        } else {
+          const warning = document.createElement("p");
+          warning.className = "docking-pocket-box-warning";
+          warning.textContent = box.reason || "This search box is outside the current Vina size limits.";
+          card.appendChild(warning);
+        }
+      } else {
+        const warning = document.createElement("p");
+        warning.className = "docking-pocket-box-warning";
+        warning.textContent = "P2Rank did not export surface points for this pocket, so a Vina box could not be derived.";
+        card.appendChild(warning);
+      }
+      pocketResultsList.appendChild(card);
+    });
+    if (!rows.length) {
+      const empty = document.createElement("p");
+      empty.className = "docking-pocket-empty";
+      empty.textContent = "P2Rank did not return any candidate pockets for this structure.";
+      pocketResultsList.appendChild(empty);
+    }
+  };
+
+  const setPocketJobUi = job => {
+    pocketProgressPanel.hidden = false;
+    pocketProgressTrack.classList.remove("is-queued", "is-complete", "is-stopped");
+    pocketProgressFill.removeAttribute("aria-valuenow");
+    if (job.status === "queued") {
+      stopPocketClock(null, "Queued");
+      pocketProgressTrack.classList.add("is-queued");
+      pocketProgressTitle.textContent = "Pocket prediction queued";
+      pocketProgressDetail.textContent = "Waiting for the local P2Rank worker.";
+      setPocketBusy(true);
+      return;
+    }
+    if (job.status === "running") {
+      pocketProgressTitle.textContent = "Predicting and ranking binding pockets";
+      pocketProgressDetail.textContent =
+        "P2Rank is analysing the protein locally. The elapsed timer reports real time; no estimated percentage is shown.";
+      startPocketClock(job.started_at);
+      pocketProgressFill.setAttribute("aria-valuetext", "Local pocket prediction is running.");
+      setPocketBusy(true);
+      return;
+    }
+
+    stopPocketClock(job.elapsed_seconds);
+    setPocketBusy(false);
+    if (job.status === "completed") {
+      pocketProgressTrack.classList.add("is-complete");
+      pocketProgressFill.setAttribute("aria-valuenow", "100");
+      pocketProgressFill.setAttribute("aria-valuetext", "Pocket prediction completed");
+      pocketProgressTitle.textContent = "Pocket prediction completed";
+      pocketProgressDetail.textContent =
+        (Array.isArray(job.pockets) ? job.pockets.length : 0) +
+        " candidate pockets were ranked. Review the residues and suggested boxes before docking.";
+      pocketResultsPanel.hidden = false;
+      pocketResultsTitle.textContent = "Ranked binding pockets";
+      showPocketResults(job.pockets);
+      showPocketDownloads(job.files);
+      pocketFeedback.textContent =
+        "P2Rank completed locally. Pocket probability is not a docking affinity; inspect the predicted residues and structural context.";
+      pocketFeedback.dataset.state = "success";
+    } else {
+      pocketProgressTrack.classList.add("is-stopped");
+      pocketProgressFill.setAttribute("aria-valuetext", "Pocket prediction failed");
+      pocketProgressTitle.textContent = "Pocket prediction failed";
+      pocketProgressDetail.textContent = job.error || "P2Rank failed. Inspect the execution log if available.";
+      pocketResultsPanel.hidden = !Array.isArray(job.files) || job.files.length === 0;
+      pocketResultsTitle.textContent = "Pocket prediction diagnostics";
+      pocketResultsList.replaceChildren();
+      showPocketDownloads(job.files);
+      pocketFeedback.textContent = job.error || "P2Rank failed. Check the diagnostic log.";
+      pocketFeedback.dataset.state = "error";
+    }
+  };
+
+  const pollPocketPrediction = async () => {
+    if (!activePocketPredictionId || pocketPollBusy || !dockingSession) return;
+    pocketPollBusy = true;
+    try {
+      const job = await fetchJobJson("/v1/pockets/" + activePocketPredictionId);
+      setPocketJobUi(job);
+      if (["completed", "failed"].includes(job.status)) {
+        stopPocketPolling();
+      } else {
+        pocketPollTimer = window.setTimeout(pollPocketPrediction, 1600);
+      }
+    } catch (error) {
+      if (/pocket-prediction task was not found|pocket prediction task was not found/i.test(error.message)) {
+        stopPocketPolling();
+        forgetPocketPredictionId();
+        stopPocketClock(null, "Unavailable");
+        pocketProgressPanel.hidden = false;
+        pocketProgressTrack.classList.add("is-stopped");
+        pocketProgressTitle.textContent = "Pocket prediction record unavailable";
+        pocketProgressDetail.textContent =
+          "Dock was restarted and no longer has this in-memory task record. Existing local pocket files may still be in the BioToolsKit jobs folder.";
+        setPocketBusy(false);
+      } else {
+        pocketProgressDetail.textContent = error.message + " Retrying status check…";
+        pocketPollTimer = window.setTimeout(pollPocketPrediction, 3000);
+      }
+    } finally {
+      pocketPollBusy = false;
+    }
+  };
+
+  const restoreSavedPocketPrediction = origin => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(POCKET_KEY) || "null");
+      if (!saved || saved.origin !== origin ||
+        !/^[0-9a-f]{32}$/.test(saved.pocket_prediction_id || "")) return;
+      activePocketPredictionId = saved.pocket_prediction_id;
+      setPocketBusy(true);
+      pocketProgressPanel.hidden = false;
+      pocketProgressTitle.textContent = "Restoring previous pocket prediction…";
+      pocketProgressDetail.textContent = "Checking the saved local P2Rank task.";
+      pollPocketPrediction();
+    } catch { /* Browser session storage is optional. */ }
+  };
+
+  const submitPocketPrediction = async payload => {
+    if (!dockingSession || !pocketSupported) {
+      pocketFeedback.textContent = "Connect BioToolsKit Dock 0.5.0 and install P2Rank before predicting pockets.";
+      pocketFeedback.dataset.state = "error";
+      return;
+    }
+    setPocketBusy(true);
+    pocketResultsPanel.hidden = true;
+    pocketProgressPanel.hidden = false;
+    pocketProgressTrack.classList.remove("is-complete", "is-stopped", "is-queued");
+    pocketProgressTrack.classList.add("is-queued");
+    pocketProgressTitle.textContent = "Submitting local pocket prediction…";
+    pocketProgressDetail.textContent = "The selected protein and optional prepared ligand are sent only to your paired local Dock service.";
+    stopPocketClock(null, "Queued");
+    clearPocketDownloads();
+    pocketResultsList.replaceChildren();
+    pocketFeedback.textContent = "Submitting protein to local P2Rank…";
+    pocketFeedback.dataset.state = "";
+    try {
+      const response = await fetchJobJson("/v1/pockets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const job = response.pocket_prediction;
+      if (!job || typeof job.pocket_prediction_id !== "string" ||
+        !/^[0-9a-f]{32}$/.test(job.pocket_prediction_id)) {
+        throw new Error("The local Dock service did not return a valid pocket-prediction ID.");
+      }
+      activePocketPredictionId = job.pocket_prediction_id;
+      savePocketPredictionId(activePocketPredictionId);
+      setPocketJobUi(job);
+      if (!["completed", "failed"].includes(job.status)) {
+        pocketPollTimer = window.setTimeout(pollPocketPrediction, 900);
+      }
+      pocketProgressPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (error) {
+      setPocketBusy(false);
+      pocketProgressPanel.hidden = true;
+      pocketFeedback.textContent = error.message;
+      pocketFeedback.dataset.state = "error";
+    }
+  };
+
+  const updatePocketLigandNote = () => {
+    const ligand = $("docking-ligand-file").files && $("docking-ligand-file").files[0];
+    const validLigand = Boolean(
+      ligand && ligand.name.toLowerCase().endsWith(".pdbqt") &&
+      ligand.size > 0 && ligand.size <= FILE_LIMIT
+    );
+    pocketUseDockingLigand.disabled = !validLigand;
+    if (!validLigand) pocketUseDockingLigand.checked = false;
+    pocketLigandNote.textContent = validLigand
+      ? "A prepared ligand is selected in the Docking Workflow. Its longest coordinate dimension will set a ligand-aware minimum margin."
+      : "Select a prepared ligand PDBQT in the Docking Workflow to use a ligand-aware margin. Without one, the default margin above is used.";
+  };
+
+  pocketProteinFile.addEventListener("change", () => {
+    const file = pocketProteinFile.files && pocketProteinFile.files[0];
+    pocketProteinFilename.textContent = file
+      ? file.name + " · " + formatFileSize(file.size)
+      : "No file selected";
+    pocketProteinFilename.classList.toggle("has-file", Boolean(file));
+  });
+
+  pocketUsePreparationProtein.addEventListener("click", () => {
+    const source = preparationReceptorFile.files && preparationReceptorFile.files[0];
+    if (!source) {
+      pocketFeedback.textContent = "Choose a protein PDB in Step A first.";
+      pocketFeedback.dataset.state = "error";
+      return;
+    }
+    const transfer = new DataTransfer();
+    transfer.items.add(source);
+    pocketProteinFile.files = transfer.files;
+    pocketProteinFile.dispatchEvent(new Event("change", { bubbles: true }));
+    pocketFeedback.textContent = "The original PDB selected in Protein Preparation is ready for pocket prediction.";
+    pocketFeedback.dataset.state = "success";
+  });
+
+  $("docking-ligand-file").addEventListener("change", updatePocketLigandNote);
+  updatePocketLigandNote();
+
+  pocketForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const file = pocketProteinFile.files && pocketProteinFile.files[0];
+    if (!file || !file.size || file.size > POCKET_FILE_LIMIT) {
+      pocketFeedback.textContent = "Choose a non-empty PDB or mmCIF file no larger than 12 MiB.";
+      pocketFeedback.dataset.state = "error";
+      return;
+    }
+    const suffix = file.name.toLowerCase().split(".").pop();
+    if (!["pdb", "cif"].includes(suffix)) {
+      pocketFeedback.textContent = "Pocket prediction accepts PDB or mmCIF files only.";
+      pocketFeedback.dataset.state = "error";
+      return;
+    }
+    const maxPockets = Number(pocketMaxPockets.value);
+    if (!Number.isSafeInteger(maxPockets) || maxPockets < 1 || maxPockets > 25) {
+      pocketFeedback.textContent = "Maximum pockets must be a whole number from 1 to 25.";
+      pocketFeedback.dataset.state = "error";
+      return;
+    }
+    const margin = Number(pocketMargin.value);
+    if (!Number.isFinite(margin) || margin < 2 || margin > 15) {
+      pocketFeedback.textContent = "Search-box margin must be between 2 and 15 Å.";
+      pocketFeedback.dataset.state = "error";
+      return;
+    }
+    try {
+      const payload = {
+        input_format: suffix === "cif" ? "cif" : "pdb",
+        file_base64: await fileToBase64(file),
+        profile: pocketProfile.value,
+        chains: pocketChains.value.trim() || null,
+        max_pockets: maxPockets,
+        margin
+      };
+      const ligand = $("docking-ligand-file").files && $("docking-ligand-file").files[0];
+      if (pocketUseDockingLigand.checked && ligand) {
+        if (!ligand.name.toLowerCase().endsWith(".pdbqt") ||
+          !ligand.size || ligand.size > FILE_LIMIT) {
+          throw new Error("The selected docking ligand must be a PDBQT file no larger than 8 MiB.");
+        }
+        payload.ligand_pdbqt_base64 = await fileToBase64(ligand);
+      }
+      await submitPocketPrediction(payload);
+    } catch (error) {
+      pocketFeedback.textContent = error.message;
+      pocketFeedback.dataset.state = "error";
+    }
+  });
+
+  pocketCleanupButton.addEventListener("click", async () => {
+    if (!activePocketPredictionId || !dockingSession) return;
+    pocketCleanupButton.disabled = true;
+    try {
+      await fetchJobJson(
+        "/v1/pockets/" + activePocketPredictionId + "/cleanup",
+        { method: "POST" }
+      );
+      stopPocketPolling();
+      stopPocketClock(null, "00:00");
+      forgetPocketPredictionId();
+      clearPocketDownloads();
+      pocketResultsPanel.hidden = true;
+      pocketProgressPanel.hidden = true;
+      pocketFeedback.textContent = "Local pocket-prediction files were deleted. You can run another prediction.";
+      pocketFeedback.dataset.state = "success";
+    } catch (error) {
+      pocketFeedback.textContent = error.message;
+      pocketFeedback.dataset.state = "error";
+    } finally {
+      pocketCleanupButton.disabled = false;
+    }
+  });
+
   const numericValue = id => {
     const field = $(id);
     const value = Number(field.value);
