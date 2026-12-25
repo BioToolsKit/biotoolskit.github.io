@@ -229,10 +229,9 @@ biotoolskit-dock serve</code></pre>
           <div class="docking-step-number">02</div>
           <div>
             <div class="eyebrow eyebrow-muted">STRUCTURE WORKFLOW · LOCAL</div>
-            <h2>Basic preparation and pocket discovery</h2>
+            <h2>Basic preparation and Pocket discovery</h2>
             <p>Run an initial protein or ligand conversion, inspect its reports, and use optional P2Rank to suggest a candidate binding site. This is an early preparation workflow, not a complete or fully validated structure-preparation pipeline.</p>
           </div>
-          <span class="docking-roadmap-badge">Basic preparation + P2Rank</span>
         </div>
 
         <section class="docking-preparation-live-panel" id="preparation-live" aria-labelledby="preparation-live-title">
@@ -245,9 +244,7 @@ biotoolskit-dock serve</code></pre>
             <span class="docking-roadmap-status docking-roadmap-status-current">Local execution</span>
           </div>
 
-          <p class="docking-preparation-api-status" id="preparation-api-status" role="status" aria-live="polite">
-            Connect BioToolsKit Dock 0.5.2 or newer to enable local structure conversion.
-          </p>
+          
           <p class="runner-feedback" id="preparation-feedback" role="status" aria-live="polite">
             Choose the original PDB for receptor conversion, or one SDF molecule / a SMILES string for ligand conversion.
           </p>
@@ -369,10 +366,6 @@ biotoolskit-dock serve</code></pre>
             </div>
           </div>
 
-          <div class="docking-preparation-limit-note">
-            <strong>Important: this is initial preparation, not full structure validation</strong>
-            <p>Receptor support currently performs an initial Meeko PDB-to-rigid-PDBQT conversion. Ligand support adds hydrogens, generates 3D coordinates when needed, optionally minimizes geometry with MMFF94s/UFF, and runs Meeko conversion. BioToolsKit does not yet validate the completeness or correctness of atom typing, partial charges or the ligand torsion tree, and it does not provide guided protonation/tautomer selection, missing-residue repair, or chain, water, ion and cofactor editing. These outputs are preliminary inputs, not a claim of fully validated protein or ligand preparation. Inspect the reports, metadata, logs and structures before scientific use.</p>
-          </div>
         </section>
 
         <section class="docking-pocket-panel" id="pocket-discovery-panel" aria-labelledby="pocket-discovery-title">
@@ -385,9 +378,7 @@ biotoolskit-dock serve</code></pre>
             <span class="docking-roadmap-status">Optional local tool</span>
           </div>
 
-          <p class="docking-pocket-api-status" id="pocket-api-status" role="status" aria-live="polite">
-            Connect BioToolsKit Dock 0.5.2 or newer and install the optional P2Rank runtime to enable pocket prediction.
-          </p>
+          
 
           <div class="docking-pocket-install-note" id="pocket-install-instructions">
             <div>
@@ -656,6 +647,6 @@ biotoolskit-dock check --pocket</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page"></script>
-  <script src="assets/js/docking-page.js?v=preparation-workflow-052b"></script>
+  <script src="assets/js/docking-page.js?v=preparation-cleanup-052d"></script>
 </body>
 </html>
