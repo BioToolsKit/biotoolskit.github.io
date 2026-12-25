@@ -249,12 +249,12 @@ biotoolskit-dock serve</code></pre>
             Connect BioToolsKit Dock 0.5.2 or newer to enable local structure conversion.
           </p>
           <p class="runner-feedback" id="preparation-feedback" role="status" aria-live="polite">
-            Preparation tasks run locally on your paired computer.
+            Choose the original PDB for receptor conversion, or one SDF molecule / a SMILES string for ligand conversion.
           </p>
 
           <div class="docking-live-preparation-grid">
             <div class="docking-live-preparation-column">
-            <form id="preparation-receptor-form" class="docking-live-preparation-card">
+            <form id="preparation-receptor-form" class="docking-live-preparation-card" data-preparation-role="receptor">
               <fieldset id="preparation-receptor-fields" disabled>
                 <div class="docking-live-preparation-card-head">
                   <span class="docking-roadmap-number">A</span>
@@ -295,7 +295,7 @@ biotoolskit-dock serve</code></pre>
             </div>
 
             <div class="docking-live-preparation-column">
-            <form id="preparation-ligand-form" class="docking-live-preparation-card">
+            <form id="preparation-ligand-form" class="docking-live-preparation-card" data-preparation-role="ligand">
               <fieldset id="preparation-ligand-fields" disabled>
                 <div class="docking-live-preparation-card-head">
                   <span class="docking-roadmap-number">B</span>
@@ -415,8 +415,8 @@ biotoolskit-dock check --pocket</code></pre>
                   <small>Maximum 12 MiB. Use the original protein structure, not receptor PDBQT.</small>
                 </label>
                 <div class="docking-pocket-reference">
-                  <button class="button button-quiet" id="pocket-use-preparation-protein" type="button">Use selected protein from Step A</button>
-                  <p>Copies the original PDB already selected in Protein Preparation into this prediction form.</p>
+                  <button class="button button-quiet" id="pocket-use-preparation-protein" type="button">Use selected protein from Step 02</button>
+                  <p>Copies the original PDB selected in the protein-conversion form above.</p>
                 </div>
               </div>
 
@@ -485,10 +485,6 @@ biotoolskit-dock check --pocket</code></pre>
             <div id="pocket-download-list" class="docking-download-list" role="list"></div>
           </div>
 
-          <div class="docking-pocket-limit-note">
-            <strong>Scientific note</strong>
-            <p>P2Rank ranks likely ligand-binding pockets; its probability is not a binding affinity. Inspect the predicted residues and the protein context before accepting a pocket. This release does not yet provide co-crystal-ligand box mapping, automatic blind docking or overlapping whole-protein search regions. A box larger than 50 Å on any axis cannot be sent to the current Vina runner.</p>
-          </div>
         </section>
 
       </div>
