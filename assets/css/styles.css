@@ -3646,3 +3646,16 @@ main .join-inner .button { font-size: 16px; }
   .docking-page-body .docking-download-filetype { font-size: 10px; }
   .docking-page-body .docking-download-action { min-width: 94px; min-height: 36px; font-size: 11px; }
 }
+
+.docking-setup-existing {
+  margin-top: 19px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(177, 222, 154, .16);
+}
+.docking-setup-existing .docking-setup-intro { padding-top: 17px; }
+.docking-setup-existing .docking-setup-intro code {
+  color: #d9f1ce;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: .95em;
+}
+.docking-setup-existing .docking-setup-actions { margin-top: 11px; }
