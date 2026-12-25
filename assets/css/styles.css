@@ -2891,3 +2891,125 @@ main .join-inner .button { font-size: 16px; }
   .docking-job-header p { font-size: 13px; }
   .docking-science-note p { font-size: 12px; }
 }
+
+
+/* Softer mint work surfaces: keep controls distinct without large white slabs. */
+.docking-connection-card,
+.docking-form,
+.docking-results-section .docking-job-panel {
+  border-color: rgba(69, 126, 73, .20);
+  background:
+    radial-gradient(ellipse at 4% 0%, rgba(185, 220, 166, .28), transparent 38%),
+    linear-gradient(128deg, #e7f2e3 0%, #eff7ec 48%, #e3efdf 100%);
+  box-shadow:
+    0 18px 46px rgba(20, 76, 43, .075),
+    inset 0 1px 0 rgba(255,255,255,.55);
+}
+.docking-connection-card { padding: 29px; }
+.docking-form { padding: 30px; }
+.docking-results-section .docking-job-panel { padding: 29px; }
+.docking-runner-status {
+  background: linear-gradient(115deg, rgba(255,255,255,.72), rgba(239,248,234,.86));
+}
+.docking-notice {
+  background: linear-gradient(112deg, #dcefd5 0%, #e9f5e4 54%, #f2f8ef 100%);
+}
+.docking-file-control {
+  background: linear-gradient(115deg, #fbfef9, #f0f7ed);
+  border-color: #bfd8b9;
+}
+.docking-number-grid input,
+.docking-connection-fields input {
+  background: linear-gradient(115deg, #fcfefb, #f4f9f1);
+}
+
+/* Remove the divider above "2. Binding-site box (Å)". */
+#docking-form-fields > .docking-form-section:first-child {
+  border-bottom: 0;
+  padding-bottom: 8px;
+  margin-bottom: 0;
+}
+
+/* Replace browser-native black number spinners with BioToolsKit steppers. */
+.docking-number-control {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 7px;
+}
+.docking-number-control > input[type="number"] {
+  width: 100%;
+  margin-top: 0;
+  padding-right: 52px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.docking-number-control > input[type="number"]::-webkit-inner-spin-button,
+.docking-number-control > input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.docking-number-steppers {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  bottom: 5px;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  width: 32px;
+  overflow: hidden;
+  border: 1px solid #bfd9b9;
+  border-radius: 8px;
+  background: linear-gradient(150deg, #f8fcf5, #e2f0dc);
+}
+.docking-number-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #2d7040;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease;
+}
+.docking-number-step + .docking-number-step {
+  border-top: 1px solid rgba(77, 139, 75, .22);
+}
+.docking-number-step:hover {
+  background: #d8ebd0;
+  color: #174c2d;
+}
+.docking-number-step:active { background: #c9e2be; }
+.docking-number-step:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid #4c9b4d;
+  outline-offset: -2px;
+}
+.docking-number-step:disabled {
+  color: #a4b7a0;
+  cursor: not-allowed;
+  background: #edf4e9;
+}
+.docking-number-control:focus-within > input[type="number"] {
+  border-color: #6ca65b;
+  box-shadow: 0 0 0 4px rgba(105, 171, 70, .13);
+}
+@media (max-width: 760px) {
+  .docking-connection-card,
+  .docking-form,
+  .docking-results-section .docking-job-panel {
+    padding: 19px;
+  }
+  .docking-number-steppers { width: 30px; }
+  .docking-number-control > input[type="number"] { padding-right: 48px; }
+}
