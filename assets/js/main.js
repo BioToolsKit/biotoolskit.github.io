@@ -341,7 +341,7 @@
 
     const openRunnerDialog = event => {
       if (event) event.preventDefault();
-      const saved = readSavedRunnerSession();
+      const saved = readSavedRunnerSession() || runnerSession;
       runnerConnectedPanel.hidden = true;
       if (saved) {
         try {
