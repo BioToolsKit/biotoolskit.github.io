@@ -1417,6 +1417,8 @@
     }
 
     dockingBusy = true;
+    dockingJobInProgress = true;
+    updatePreparationControls();
     setFormDisabled(true);
     setDockingFeedback("Reading the PDBQT files and sending them to the paired local runner…");
     try {
@@ -1442,10 +1444,12 @@
       dockingResults.scrollIntoView({ behavior: "smooth", block: "start" });
       pollJob();
     } catch (error) {
+      dockingJobInProgress = false;
       setFormDisabled(false);
       setDockingFeedback(error.message, "error");
     } finally {
       dockingBusy = false;
+      updatePreparationControls();
     }
   });
 
