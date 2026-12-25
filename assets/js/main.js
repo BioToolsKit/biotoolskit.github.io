@@ -426,7 +426,14 @@
           setRunnerFeedback("Connected for this page session. Browser storage is unavailable, so the connection will not survive a reload.", "success");
         }
       } catch (error) {
-        setRunnerFeedback(explainConnectionError(error), "error");
+        if (runnerSession && typeof runnerSession.token === "string") {
+          runnerConnectButton.hidden = true;
+          runnerVerifyButton.hidden = false;
+          runnerCodeInput.value = "";
+          setRunnerFeedback("The runner accepted pairing, but capability verification did not finish. Select Verify saved connection to retry without consuming another pairing attempt.", "error");
+        } else {
+          setRunnerFeedback(explainConnectionError(error), "error");
+        }
       } finally {
         setRunnerBusy(false);
       }
