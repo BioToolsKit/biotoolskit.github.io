@@ -237,7 +237,9 @@
       const version = typeof capabilities.runner_version === "string"
         ? capabilities.runner_version : "version unavailable";
       runnerConnectedTitle.textContent = `Connected to BioToolsKit Local Runner ${version}`;
-      runnerConnectedDetail.textContent = "Pairing is successful. This API milestone reports connectivity only; scientific job submission is not enabled yet.";
+      runnerConnectedDetail.textContent = capabilities.stage === "job_execution_v1"
+        ? "Pairing is successful. This runner supports bounded local docking jobs using prepared PDBQT files. Website job-submission controls are being added separately."
+        : "Pairing is successful. This runner currently verifies connectivity only; upgrade the Local Runner to enable local docking jobs.";
       runnerConnectedPanel.hidden = false;
       runnerConnectButton.hidden = true;
       runnerVerifyButton.hidden = false;
@@ -302,10 +304,15 @@
     };
 
     const validateRunnerCapabilities = capabilities => {
+      const connectivityOnly =
+        capabilities.stage === "connectivity_only" &&
+        capabilities.job_submission_enabled === false;
+      const localJobsAvailable =
+        capabilities.stage === "job_execution_v1" &&
+        capabilities.job_submission_enabled === true;
       if (
         capabilities.api_version !== 1 ||
-        capabilities.stage !== "connectivity_only" ||
-        capabilities.job_submission_enabled !== false
+        (!connectivityOnly && !localJobsAvailable)
       ) {
         throw new Error("The runner returned an unknown capability stage.");
       }
