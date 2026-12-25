@@ -3447,3 +3447,215 @@ main .join-inner .button { font-size: 16px; }
   .docking-progress-heading p { font-size: 11.5px; }
   .docking-progress-elapsed { min-width: 70px; font-size: 12px; }
 }
+
+
+/* Windows setup command panel in the Docking Studio hero. */
+.docking-setup-details {
+  width: min(100%, 900px);
+  margin-top: 30px;
+  border: 1px solid rgba(178, 229, 150, .28);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(20, 68, 42, .78), rgba(9, 37, 24, .84));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .17), inset 0 1px 0 rgba(226, 246, 208, .07);
+  overflow: hidden;
+}
+.docking-setup-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 12px 17px;
+  color: #edf8e7;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+}
+.docking-setup-details > summary::-webkit-details-marker { display: none; }
+.docking-setup-summary-icon {
+  display: grid;
+  flex: 0 0 31px;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border: 1px solid rgba(177, 230, 143, .3);
+  border-radius: 9px;
+  background: rgba(168, 225, 127, .12);
+  color: #bce992;
+  font-size: 18px;
+}
+.docking-setup-summary-hint {
+  margin-left: auto;
+  color: #a9c9a7;
+  font-size: 11px;
+  font-weight: 600;
+}
+.docking-setup-chevron {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  margin-left: 5px;
+  border-right: 2px solid #bce992;
+  border-bottom: 2px solid #bce992;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform .18s ease;
+}
+.docking-setup-details[open] .docking-setup-chevron {
+  transform: rotate(225deg) translate(-2px, -1px);
+}
+.docking-setup-details > summary:hover {
+  background: rgba(165, 220, 131, .08);
+  color: #fff;
+}
+.docking-setup-content {
+  padding: 0 17px 18px;
+  border-top: 1px solid rgba(177, 222, 154, .16);
+}
+.docking-setup-intro { padding: 15px 0 12px; }
+.docking-setup-intro strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #ecf8e5;
+  font-size: 13px;
+}
+.docking-setup-intro p {
+  margin: 0;
+  color: #c0d9be;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.docking-command-block {
+  margin: 0;
+  padding: 15px 16px;
+  overflow-x: auto;
+  border: 1px solid rgba(172, 221, 143, .23);
+  border-radius: 11px;
+  background: #071b12;
+  color: #d9f1ce;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  tab-size: 2;
+}
+.docking-command-block code {
+  color: inherit;
+  font-family: inherit;
+  white-space: pre;
+}
+.docking-setup-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 13px;
+}
+.docking-setup-actions .button {
+  min-height: 40px;
+  padding: 8px 15px;
+  font-size: 12px;
+}
+.docking-setup-actions .button:disabled { opacity: .65; cursor: wait; }
+.docking-setup-copy-status {
+  color: #bed6bc;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.docking-setup-copy-status[data-state="success"] { color: #c7f2a7; }
+.docking-setup-copy-status[data-state="error"] { color: #ffcfb8; }
+
+/* One clean download row per artifact, under a single Downloads heading. */
+.docking-page-body .docking-downloads h4 {
+  margin-bottom: 12px;
+  color: #e8f4e2;
+  font-size: 16px;
+}
+.docking-page-body .docking-download-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.docking-page-body .docking-download-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 62px;
+  padding: 9px 12px 9px 15px;
+  border: 1px solid rgba(145, 193, 118, .24);
+  border-radius: 11px;
+  background: linear-gradient(110deg, rgba(7, 31, 20, .44), rgba(24, 69, 43, .54));
+}
+.docking-page-body .docking-download-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.docking-page-body .docking-download-filename {
+  overflow-wrap: anywhere;
+  color: #eff8e9;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 750;
+}
+.docking-page-body .docking-download-filetype {
+  color: #bdd4bd;
+  font-family: var(--font);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.docking-page-body .docking-download-action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 116px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid #86bf69;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #b5e88e, #7bc85e);
+  color: #143b25;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.docking-page-body .docking-download-action:hover {
+  border-color: #b9e99b;
+  background: linear-gradient(135deg, #c4f0a0, #91d978);
+  color: #10331f;
+  transform: translateY(-1px);
+}
+.docking-page-body .docking-download-action:disabled {
+  opacity: .62;
+  cursor: wait;
+  transform: none;
+}
+@media (max-width: 760px) {
+  .docking-setup-details { margin-top: 22px; }
+  .docking-setup-details > summary { gap: 9px; padding-inline: 12px; font-size: 12px; }
+  .docking-setup-summary-hint { font-size: 10px; }
+  .docking-setup-content { padding-inline: 12px; }
+  .docking-command-block { font-size: 11px; }
+  .docking-setup-actions { align-items: flex-start; flex-direction: column; }
+  .docking-page-body .docking-download-row { gap: 10px; padding: 9px 10px; }
+  .docking-page-body .docking-download-filename { font-size: 12px; }
+  .docking-page-body .docking-download-filetype { font-size: 10px; }
+  .docking-page-body .docking-download-action { min-width: 94px; min-height: 36px; font-size: 11px; }
+}
+
+.docking-setup-existing {
+  margin-top: 19px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(177, 222, 154, .16);
+}
+.docking-setup-existing .docking-setup-intro { padding-top: 17px; }
+.docking-setup-existing .docking-setup-intro code {
+  color: #d9f1ce;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: .95em;
+}
+.docking-setup-existing .docking-setup-actions { margin-top: 11px; }

@@ -187,7 +187,7 @@
       capabilities.stage !== "job_execution_v1" ||
       capabilities.job_submission_enabled !== true
     ) {
-      throw new Error("This runner does not support docking jobs. Update BioToolsKit Local Runner to version 0.4.2 or newer.");
+      throw new Error("This Dock service does not support docking jobs. Install BioToolsKit Dock 0.4.3 or newer.");
     }
 
     const resources = capabilities.resources || {};
@@ -198,7 +198,7 @@
       !Number.isInteger(maxJobCpu) || maxJobCpu < 1 ||
       maxJobCpu > Math.min(8, logicalCpus)
     ) {
-      throw new Error("The runner did not provide a valid CPU capability. Update Local Runner to version 0.4.2 or newer.");
+      throw new Error("BioToolsKit Dock did not provide a valid CPU capability. Install version 0.4.3 or newer.");
     }
     return { capabilities, logicalCpus, maxJobCpu };
   };
@@ -231,7 +231,7 @@
     configureCpuLimit(resources.logicalCpus, resources.maxJobCpu);
     setConnectionState(
       "connected",
-      "BioToolsKit Local Runner connected",
+      "BioToolsKit Dock connected",
       "Secure local connection verified. Docking jobs will run on this computer.",
       "Version " + capabilities.runner_version
     );
@@ -294,10 +294,10 @@
 
       const health = await fetchRunnerJson(origin, "/v1/health");
       if (
-        health.service !== "BioToolsKit Local Runner" ||
+        !["BioToolsKit Dock", "BioToolsKit Local Runner"].includes(health.service) ||
         health.api_version !== 1
       ) {
-        throw new Error("The service at this address is not a supported BioToolsKit Local Runner API.");
+        throw new Error("The service at this address is not a supported BioToolsKit Dock API.");
       }
       if (health.paired) {
         throw new Error("This runner is already paired but this browser has no valid saved token. Restart the runner to generate a fresh code.");
@@ -681,31 +681,63 @@
     const link = document.createElement("a");
     link.href = url;
     link.download = filename;
-    link.className = "docking-download-link";
-    link.textContent = "Download " + filename;
-    dockingDownloadList.appendChild(link);
-    dockingDownloads.hidden = false;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+      downloadUrls = downloadUrls.filter(item => item !== url);
+    }, 60000);
   };
 
   const showJobFiles = filenames => {
     clearDownloadLinks();
     if (!Array.isArray(filenames)) return;
     filenames.filter(name => ALLOWED_FILES.has(name)).forEach(filename => {
+      const row = document.createElement("div");
+      row.className = "docking-download-row";
+      row.setAttribute("role", "listitem");
+
+      const info = document.createElement("div");
+      info.className = "docking-download-info";
+
+      const fileName = document.createElement("strong");
+      fileName.className = "docking-download-filename";
+      fileName.textContent = filename;
+
+      const fileType = document.createElement("small");
+      fileType.className = "docking-download-filetype";
+      fileType.textContent = filename.endsWith(".pdbqt")
+        ? "Docked molecular poses"
+        : filename.endsWith(".json")
+          ? "Structured job report"
+          : "Execution log";
+
+      info.appendChild(fileName);
+      info.appendChild(fileType);
+
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "docking-download-link";
-      button.textContent = "Prepare download: " + filename;
+      button.className = "docking-download-action";
+      button.textContent = "Download";
       button.addEventListener("click", async () => {
         button.disabled = true;
+        button.textContent = "Preparing…";
         try {
           await downloadArtifact(filename);
-          button.remove();
+          button.textContent = "Download again";
         } catch (error) {
           setDockingFeedback(error.message, "error");
+          button.textContent = "Retry download";
+        } finally {
           button.disabled = false;
         }
       });
-      dockingDownloadList.appendChild(button);
+
+      row.appendChild(info);
+      row.appendChild(button);
+      dockingDownloadList.appendChild(row);
     });
     dockingDownloads.hidden = dockingDownloadList.childElementCount === 0;
   };
@@ -948,6 +980,55 @@
   });
 
   dockingFormFields.disabled = true;
+  const copyCommandSets = [
+    {
+      button: $("windows-setup-copy"),
+      status: $("windows-setup-copy-status"),
+      source: $("windows-setup-command-text"),
+      copiedLabel: "Copied ✓"
+    },
+    {
+      button: $("windows-update-copy"),
+      status: $("windows-update-copy-status"),
+      source: $("windows-update-command-text"),
+      copiedLabel: "Copied ✓"
+    }
+  ];
+
+  copyCommandSets.forEach(({ button, status, source, copiedLabel }) => {
+    if (!button || !status || !source) return;
+    const defaultLabel = button.textContent.trim();
+    button.addEventListener("click", async () => {
+      const commands = source.textContent.trim();
+      button.disabled = true;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(commands);
+        } else {
+          const temporary = document.createElement("textarea");
+          temporary.value = commands;
+          temporary.setAttribute("readonly", "");
+          temporary.style.position = "fixed";
+          temporary.style.opacity = "0";
+          document.body.appendChild(temporary);
+          temporary.select();
+          const copied = document.execCommand("copy");
+          temporary.remove();
+          if (!copied) throw new Error("Clipboard access is unavailable. Select and copy the commands manually.");
+        }
+        status.textContent = "Commands copied. Paste them into Windows CMD.";
+        status.dataset.state = "success";
+        button.textContent = copiedLabel;
+      } catch (error) {
+        status.textContent = error.message || "Could not copy automatically. Select and copy the command block manually.";
+        status.dataset.state = "error";
+      } finally {
+        button.disabled = false;
+        window.setTimeout(() => { button.textContent = defaultLabel; }, 2200);
+      }
+    });
+  });
+
   const savedSession = readSavedSession();
   if (savedSession) {
     runnerUrlInput.value = savedSession.origin;

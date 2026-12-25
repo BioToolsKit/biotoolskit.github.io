@@ -6,18 +6,24 @@ Official website for **BioToolsKit — Open Bioinformatics Toolkit**.
 
 The homepage's **Molecular Docking** card and feature banner link to a
 dedicated `molecular-docking.html` page. The complete docking workflow lives
-on this one page: local-runner connection, receptor/ligand selection, Vina
+on this one page: BioToolsKit Dock connection, receptor/ligand selection, Vina
 settings, job progress, results, downloads and cleanup. It uses inline
 sections rather than nested modal pop-ups.
 
 The page submits prepared receptor and ligand PDBQT files to the user's
-paired BioToolsKit Local Runner on the same computer.
+paired BioToolsKit Dock on the same computer.
+
+### Windows setup commands
+
+The Windows setup panel near the top of the page provides copyable commands for both a fresh installation and an existing checkout. The fresh-install option clones the GitHub repository into a local folder named `biotoolskit-dock`, runs `setup_windows.bat` to create the Python environment and install Vina, then starts `biotoolskit-dock serve` to print the pairing URL and code. The existing-checkout option pulls the latest `main` branch, updates the chemistry dependencies, and starts Dock in the existing `local-runner` folder.
+
+The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` remains available as a compatibility alias for existing scripts. The GitHub repository URL remains `BioToolsKit/local-runner` so existing clones and links continue to work.
 
 ### Requirements
 
-- BioToolsKit Local Runner 0.4.2 or newer, with chemistry dependencies and
+- BioToolsKit Dock 0.4.3 or newer, with chemistry dependencies and
   AutoDock Vina installed.
-- The runner started with `biotoolskit-runner serve` and paired with this
+- The runner started with `biotoolskit-dock serve` and paired with this
   website.
 - Prepared receptor and ligand PDBQT files.
 - A scientifically justified Vina binding-site box, with center and dimensions
@@ -37,17 +43,17 @@ remain one-time codes, with the existing five-attempt limit.
    website workflow does not prepare PDB/SDF/SMILES structures.
 4. Select the two PDBQT files and enter a justified docking-box center and
    size.
-5. The page reads the local runner's CPU capability response. It displays
+5. The page reads the Dock service's CPU capability response. It displays
    the detected logical CPU count and sets the CPU-thread maximum to the
    runner's effective limit (up to eight threads, and never above the detected
    CPU count). The runner revalidates this limit on job submission.
 6. Configure exhaustiveness, output modes and optional Vina settings.
-7. Submit the job. The page polls the local runner for queued/running/
+7. Submit the job. The page polls the BioToolsKit Dock for queued/running/
    completed/failed/cancelled state. During execution, an animated activity
    bar and elapsed-time counter are shown; the elapsed clock uses the runner's
    reported start time and resumes if the page is refreshed in the same tab.
    AutoDock Vina does not expose a reliable completion percentage through this
-   runner API, so the animated bar indicates activity rather than a fabricated
+   Dock API, so the animated bar indicates activity rather than a fabricated
    percentage. A running job can be cancelled.
 8. When the job reaches a terminal state, download docked poses, Vina logs,
    runner logs and the JSON report. Use **Delete local job files** after
@@ -77,7 +83,7 @@ make runs more reproducible. Leave it blank to let Vina choose automatically.
 - Runtime: maximum one hour per job.
 - Only one queued or running docking job is accepted by a runner process.
 
-The local runner stores each job in its own generated per-user folder. The
+The BioToolsKit Dock stores each job in its own generated per-user folder. The
 website sends file contents only to the paired `127.0.0.1` service. It does
 not send structures to GitHub Pages or another BioToolsKit server. The API
 does not accept filesystem paths, shell commands or executable paths.

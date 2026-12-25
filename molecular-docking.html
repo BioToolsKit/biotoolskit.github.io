@@ -7,7 +7,7 @@
   <meta name="description" content="Run AutoDock Vina locally with BioToolsKit Molecular Docking Studio. Prepare PDBQT inputs, configure docking, and inspect results on your own computer.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Molecular Docking Studio — BioToolsKit">
-  <meta property="og:description" content="A local molecular docking workspace powered by BioToolsKit Local Runner and AutoDock Vina.">
+  <meta property="og:description" content="A local molecular docking workspace powered by BioToolsKit Dock and AutoDock Vina.">
   <title>Molecular Docking Studio — BioToolsKit</title>
   <link rel="icon" href="assets/biotoolskit-favicon.svg?v=original-mark-20261225" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@
         <a href="index.html#tools">All tools</a>
         <a href="#runner-connection">Connect computer</a>
         <a href="#docking-workflow">Docking workflow</a>
-        <a href="https://github.com/BioToolsKit/local-runner" target="_blank" rel="noreferrer">Runner documentation ↗</a>
+        <a href="https://github.com/BioToolsKit/local-runner" target="_blank" rel="noreferrer">Dock documentation ↗</a>
       </nav>
     </div>
   </header>
@@ -56,6 +56,51 @@
           <span>Local execution</span>
           <span>Reproducible settings</span>
         </div>
+
+        <details class="docking-setup-details" id="windows-setup">
+          <summary>
+            <span class="docking-setup-summary-icon" aria-hidden="true">⌘</span>
+            <span>Windows setup commands</span>
+            <span class="docking-setup-summary-hint">CMD · fresh installation</span>
+            <span class="docking-setup-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="docking-setup-content">
+            <div class="docking-setup-intro">
+              <strong>Install BioToolsKit Dock and start the local API</strong>
+              <p>Run these commands in Windows Command Prompt (CMD), not PowerShell. Requires Git and 64-bit Python 3.11 with the Python Launcher. The setup script installs chemistry dependencies and AutoDock Vina, then prints your local URL and one-time pairing code.</p>
+            </div>
+            <pre class="docking-command-block"><code id="windows-setup-command-text">cd /d %USERPROFILE%
+git clone https://github.com/BioToolsKit/local-runner.git biotoolskit-dock
+cd /d %USERPROFILE%\biotoolskit-dock
+call setup_windows.bat
+biotoolskit-dock --version
+biotoolskit-dock check --chemistry
+biotoolskit-dock serve</code></pre>
+            <div class="docking-setup-actions">
+              <button class="button button-primary" id="windows-setup-copy" type="button">Copy fresh-install commands <span aria-hidden="true">↗</span></button>
+              <span class="docking-setup-copy-status" id="windows-setup-copy-status" role="status" aria-live="polite">The last command starts Dock and prints your pairing URL and code.</span>
+            </div>
+
+            <div class="docking-setup-existing">
+              <div class="docking-setup-intro">
+                <strong>Already cloned the repository?</strong>
+                <p>Use this shorter update sequence in CMD to update the existing checkout and start BioToolsKit Dock. It assumes your current folder is <code>%USERPROFILE%\local-runner</code> and its <code>.venv</code> is already set up.</p>
+              </div>
+              <pre class="docking-command-block"><code id="windows-update-command-text">cd /d %USERPROFILE%\local-runner
+git switch main
+git pull origin main
+call .venv\Scripts\activate.bat
+python -m pip install -e ".[chemistry]"
+biotoolskit-dock --version
+biotoolskit-dock check --chemistry
+biotoolskit-dock serve</code></pre>
+              <div class="docking-setup-actions">
+                <button class="button button-quiet" id="windows-update-copy" type="button">Copy update commands</button>
+                <span class="docking-setup-copy-status" id="windows-update-copy-status" role="status" aria-live="polite">Use this if you already have the local-runner folder.</span>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -65,8 +110,8 @@
           <div class="docking-step-number">01</div>
           <div>
             <div class="eyebrow eyebrow-muted">YOUR COMPUTER</div>
-            <h2>Connect your local runner</h2>
-            <p>Pair this browser with BioToolsKit Local Runner. The connection remains on your computer.</p>
+            <h2>Connect BioToolsKit Dock</h2>
+            <p>Pair this browser with BioToolsKit Dock. The connection remains on your computer.</p>
           </div>
         </div>
 
@@ -75,7 +120,7 @@
             <span class="docking-runner-status-icon" id="runner-connection-icon" aria-hidden="true">!</span>
             <div>
               <strong id="runner-connection-title">Runner not verified</strong>
-              <p id="runner-connection-detail">Start BioToolsKit Local Runner in CMD, then enter the local URL and pairing code printed in the terminal.</p>
+              <p id="runner-connection-detail">Start BioToolsKit Dock in CMD, then enter the local URL and pairing code printed in the terminal.</p>
             </div>
             <span class="docking-runner-version" id="runner-connection-version">Not connected</span>
           </div>
@@ -246,8 +291,8 @@
             </div>
           </div>
           <div id="docking-downloads" class="docking-downloads" hidden>
-            <h4>Job files</h4>
-            <div id="docking-download-list"></div>
+            <h4>Downloads</h4>
+            <div id="docking-download-list" class="docking-download-list" role="list"></div>
           </div>
         </section>
       </div>
@@ -270,6 +315,6 @@
   </footer>
 
   <script src="assets/js/main.js?v=docking-page"></script>
-  <script src="assets/js/docking-page.js?v=docking-progress-hover-fix"></script>
+  <script src="assets/js/docking-page.js?v=dock-setup-downloads"></script>
 </body>
 </html>
