@@ -278,10 +278,10 @@ biotoolskit-dock serve</code></pre>
             <p class="docking-roadmap-input">Choose a pocket-finding strategy</p>
             <ul>
               <li><strong>Co-crystal ligand:</strong> derive a search box from the known ligand position.</li>
-              <li><strong>Predicted pockets:</strong> run local P2Rank and rank candidate sites by pocket score and nearby residues.</li>
-              <li><strong>Blind docking:</strong> calculate the whole-protein bounds and search across the protein surface.</li>
+              <li><strong>Predicted pockets:</strong> run local P2Rank, review pocket scores and nearby residues, then derive a Vina box from the pocket extent with a ligand-aware margin.</li>
+              <li><strong>Blind docking:</strong> calculate the whole-protein search volume. For large proteins, split the search into overlapping regions rather than silently using one oversized box.</li>
             </ul>
-            <div class="docking-roadmap-tools">Planned tools: P2Rank · coordinate-based box generation</div>
+            <div class="docking-roadmap-tools">Planned tools: P2Rank · coordinate-based box generation · overlapping search regions</div>
           </article>
 
           <article class="docking-roadmap-card docking-roadmap-card-current">
