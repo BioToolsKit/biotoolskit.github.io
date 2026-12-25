@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=disabled-dark-two-column-downloads">
+  <link rel="stylesheet" href="assets/css/styles.css?v=platform-setup-layout">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,47 +57,125 @@
           <span>Reproducible settings</span>
         </div>
 
-        <details class="docking-setup-details" id="windows-setup">
+        <details class="docking-setup-details" id="dock-setup">
           <summary>
             <span class="docking-setup-summary-icon" aria-hidden="true">⌘</span>
-            <span>Windows setup commands</span>
-            <span class="docking-setup-summary-hint">CMD · fresh installation</span>
+            <span>Install &amp; run BioToolsKit Dock</span>
+            <span class="docking-setup-summary-hint">Windows · Linux · macOS</span>
             <span class="docking-setup-chevron" aria-hidden="true"></span>
           </summary>
           <div class="docking-setup-content">
-            <div class="docking-setup-intro">
-              <strong>Install BioToolsKit Dock and start the local API</strong>
-              <p>Run these commands in Windows Command Prompt (CMD), not PowerShell. Requires Git and 64-bit Python 3.11 with the Python Launcher. The setup script installs chemistry dependencies and AutoDock Vina, then prints your local URL and one-time pairing code.</p>
+            <div class="docking-setup-intro docking-first-install-note">
+              <strong>First-time installation — run this once for your computer</strong>
+              <p>Choose your operating system below. The installation commands clone BioToolsKit Dock, create its environment, install the chemistry dependencies and verify AutoDock Vina. You do not need to repeat these steps every time you use the website.</p>
             </div>
-            <pre class="docking-command-block"><code id="windows-setup-command-text">cd /d %USERPROFILE%
+
+            <details class="docking-platform-details" open>
+              <summary>Windows · Command Prompt (CMD)</summary>
+              <div class="docking-platform-content">
+                <div class="docking-setup-intro">
+                  <p>Requires Git and 64-bit Python 3.11 with the Windows Python Launcher. Run in CMD, not PowerShell. The setup script installs RDKit, Meeko and the managed AutoDock Vina 1.2.7 executable.</p>
+                </div>
+                <pre class="docking-command-block"><code id="windows-install-command-text">cd /d %USERPROFILE%
 git clone https://github.com/BioToolsKit/local-runner.git biotoolskit-dock
 cd /d %USERPROFILE%\biotoolskit-dock
 call setup_windows.bat
 biotoolskit-dock --version
-biotoolskit-dock check --chemistry
-biotoolskit-dock serve</code></pre>
-            <div class="docking-setup-actions">
-              <button class="button button-primary" id="windows-setup-copy" type="button">Copy fresh-install commands <span aria-hidden="true">↗</span></button>
-              <span class="docking-setup-copy-status" id="windows-setup-copy-status" role="status" aria-live="polite">The last command starts Dock and prints your pairing URL and code.</span>
-            </div>
+biotoolskit-dock check --chemistry</code></pre>
+                <div class="docking-setup-actions">
+                  <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Windows install commands</button>
+                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Run once, after installing Git and Python 3.11.</span>
+                </div>
 
-            <div class="docking-setup-existing">
-              <div class="docking-setup-intro">
-                <strong>Already cloned the repository?</strong>
-                <p>Use this shorter update sequence in CMD to update the existing checkout and start BioToolsKit Dock. It assumes your current folder is <code>%USERPROFILE%\local-runner</code> and its <code>.venv</code> is already set up.</p>
-              </div>
-              <pre class="docking-command-block"><code id="windows-update-command-text">cd /d %USERPROFILE%\local-runner
-git switch main
-git pull origin main
+                <div class="docking-serve-block">
+                  <div class="docking-setup-intro">
+                    <strong>Start Dock / reconnect</strong>
+                    <p>Use this separate command block whenever you need to start the Dock service again. Keep the CMD window open. It prints the local URL and a fresh one-time pairing code.</p>
+                  </div>
+                  <pre class="docking-command-block"><code id="windows-serve-command-text">cd /d %USERPROFILE%\biotoolskit-dock
 call .venv\Scripts\activate.bat
-python -m pip install -e ".[chemistry]"
-biotoolskit-dock --version
-biotoolskit-dock check --chemistry
 biotoolskit-dock serve</code></pre>
-              <div class="docking-setup-actions">
-                <button class="button button-quiet" id="windows-update-copy" type="button">Copy update commands</button>
-                <span class="docking-setup-copy-status" id="windows-update-copy-status" role="status" aria-live="polite">Use this if you already have the local-runner folder.</span>
+                  <div class="docking-setup-actions">
+                    <button class="button button-quiet" type="button" data-copy-source="windows-serve-command-text" data-copy-status="windows-serve-copy-status">Copy Windows start commands</button>
+                    <span class="docking-setup-copy-status" id="windows-serve-copy-status" role="status" aria-live="polite">For later sessions, you only need this start block — not the installation block.</span>
+                  </div>
+                </div>
               </div>
+            </details>
+
+            <details class="docking-platform-details">
+              <summary>Linux · Bash / terminal</summary>
+              <div class="docking-platform-content">
+                <div class="docking-setup-intro">
+                  <p>Requires Git and Conda (or Miniforge/Mamba) with shell activation configured. The environment file installs Python 3.11, RDKit, Meeko and the supporting chemistry packages; Vina 1.2.7 is installed from conda-forge.</p>
+                </div>
+                <pre class="docking-command-block"><code id="linux-install-command-text">git clone https://github.com/BioToolsKit/local-runner.git biotoolskit-dock
+cd "$HOME/biotoolskit-dock"
+conda env create -f environment.yml
+conda activate biotoolskit-dock
+conda install -c conda-forge "vina=1.2.7"
+python -m pip install -e .
+biotoolskit-dock --version
+biotoolskit-dock check --chemistry</code></pre>
+                <div class="docking-setup-actions">
+                  <button class="button button-primary" type="button" data-copy-source="linux-install-command-text" data-copy-status="linux-install-copy-status">Copy Linux install commands</button>
+                  <span class="docking-setup-copy-status" id="linux-install-copy-status" role="status" aria-live="polite">Run once. Requires Git and Conda/Miniforge.</span>
+                </div>
+
+                <div class="docking-serve-block">
+                  <div class="docking-setup-intro">
+                    <strong>Start Dock / reconnect</strong>
+                    <p>Run this after installation whenever you start a new Dock session. Keep the terminal open to retain the local API and pairing code.</p>
+                  </div>
+                  <pre class="docking-command-block"><code id="linux-serve-command-text">cd "$HOME/biotoolskit-dock"
+conda activate biotoolskit-dock
+biotoolskit-dock serve</code></pre>
+                  <div class="docking-setup-actions">
+                    <button class="button button-quiet" type="button" data-copy-source="linux-serve-command-text" data-copy-status="linux-serve-copy-status">Copy Linux start commands</button>
+                    <span class="docking-setup-copy-status" id="linux-serve-copy-status" role="status" aria-live="polite">For later sessions, run this block only.</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <details class="docking-platform-details">
+              <summary>macOS · Terminal</summary>
+              <div class="docking-platform-content">
+                <div class="docking-setup-intro">
+                  <p>Requires Git and Conda (or Miniforge/Mamba) with shell activation configured. The same conda-forge environment supports both Apple silicon and Intel macOS installations.</p>
+                </div>
+                <pre class="docking-command-block"><code id="macos-install-command-text">git clone https://github.com/BioToolsKit/local-runner.git biotoolskit-dock
+cd "$HOME/biotoolskit-dock"
+conda env create -f environment.yml
+conda activate biotoolskit-dock
+conda install -c conda-forge "vina=1.2.7"
+python -m pip install -e .
+biotoolskit-dock --version
+biotoolskit-dock check --chemistry</code></pre>
+                <div class="docking-setup-actions">
+                  <button class="button button-primary" type="button" data-copy-source="macos-install-command-text" data-copy-status="macos-install-copy-status">Copy macOS install commands</button>
+                  <span class="docking-setup-copy-status" id="macos-install-copy-status" role="status" aria-live="polite">Run once. Requires Git and Conda/Miniforge.</span>
+                </div>
+
+                <div class="docking-serve-block">
+                  <div class="docking-setup-intro">
+                    <strong>Start Dock / reconnect</strong>
+                    <p>Run this after installation whenever you start a new Dock session. Keep the terminal open to retain the local API and pairing code.</p>
+                  </div>
+                  <pre class="docking-command-block"><code id="macos-serve-command-text">cd "$HOME/biotoolskit-dock"
+conda activate biotoolskit-dock
+biotoolskit-dock serve</code></pre>
+                  <div class="docking-setup-actions">
+                    <button class="button button-quiet" type="button" data-copy-source="macos-serve-command-text" data-copy-status="macos-serve-copy-status">Copy macOS start commands</button>
+                    <span class="docking-setup-copy-status" id="macos-serve-copy-status" role="status" aria-live="polite">For later sessions, run this block only.</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div class="docking-setup-reconnect-note">
+              <strong>When do I need a new pairing code?</strong>
+              <p>If the Dock process is still running and this browser tab has its saved session, select <strong>Connect / Verify runner</strong> — no new code is needed. If you stopped or restarted Dock, run the separate Start Dock block above and use the new URL and one-time code printed in the terminal. You never need to reinstall just to reconnect.</p>
             </div>
           </div>
         </details>
@@ -315,6 +393,6 @@ biotoolskit-dock serve</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page"></script>
-  <script src="assets/js/docking-page.js?v=dock-setup-downloads"></script>
+  <script src="assets/js/docking-page.js?v=platform-setup-copy"></script>
 </body>
 </html>
