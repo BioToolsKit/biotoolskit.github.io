@@ -1965,3 +1965,112 @@ main .join-inner .button { font-size: 16px; }
   .docking-job-header { flex-direction: column; }
   .docking-form-actions .button { width: 100%; }
 }
+
+
+/* Consistent Montserrat typography and custom structure-file controls. */
+.docking-dialog,
+.docking-dialog button,
+.docking-dialog input,
+.docking-dialog label,
+.docking-dialog small,
+.docking-dialog summary,
+.docking-dialog table {
+  font-family: var(--font);
+}
+.docking-file-grid .docking-file-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+  color: #355b48;
+  font-size: 12px;
+  font-weight: 750;
+}
+.docking-file-field > .docking-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.docking-file-control {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin-top: 7px;
+  padding: 6px 10px 6px 7px;
+  overflow: hidden;
+  border: 1px solid #d5e3d7;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: inset 0 1px 2px rgba(19, 67, 43, .025);
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.docking-file-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #cddfc9;
+  border-radius: 8px;
+  background: #edf6e9;
+  color: #285b3a;
+  font-size: 11px;
+  font-weight: 800;
+  transition: background .2s ease, border-color .2s ease;
+}
+.docking-file-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: #74857a;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.docking-file-name.has-file { color: #315b42; font-weight: 650; }
+.docking-file-field:hover .docking-file-control {
+  border-color: #a8c99e;
+  background: #fcfffb;
+}
+.docking-file-field:hover .docking-file-button {
+  border-color: #a8c99e;
+  background: #e4f1dd;
+}
+.docking-file-input:focus-visible + .docking-file-control {
+  outline: 3px solid rgba(105, 171, 70, .42);
+  outline-offset: 2px;
+}
+.docking-file-field:has(.docking-file-input:disabled) {
+  opacity: .62;
+  cursor: not-allowed;
+}
+.docking-file-field:has(.docking-file-input:disabled) .docking-file-control {
+  background: #f3f6f2;
+}
+.docking-number-grid label small {
+  display: block;
+  margin-top: 5px;
+  color: #829187;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.docking-number-grid input {
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.docking-advanced summary,
+.docking-file-button,
+.docking-file-name {
+  letter-spacing: 0;
+}
