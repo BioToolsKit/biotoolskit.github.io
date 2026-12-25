@@ -88,7 +88,28 @@ website sends file contents only to the paired `127.0.0.1` service. It does
 not send structures to GitHub Pages or another BioToolsKit server. The API
 does not accept filesystem paths, shell commands or executable paths.
 
-### Scientific limitations
+#
+## Structure preparation and binding-site workflow
+
+The Molecular Docking Studio page now describes the planned preparation pipeline:
+protein structure cleanup, ligand preparation, binding-site identification
+(co-crystal ligand, P2Rank pocket prediction, or whole-protein blind docking),
+and the currently available PDBQT-to-Vina workflow. The preparation and
+pocket-detection cards are marked **In development**; they are not executable
+controls yet. The live docking form continues to require prepared receptor and
+ligand PDBQT files.
+
+The intended local preparation design uses Meeko for receptor PDBQT generation
+from PDB/mmCIF input, Reduce2 for hydrogen placement/optimization, and RDKit
+plus Meeko for ligand validation, 3D generation, protonation/tautomer review,
+charges and torsional parameterization. For binding-site discovery, P2Rank
+will run locally and its pocket predictions will be converted to a Vina box
+using pocket extent and a ligand-aware margin. Users will also be able to use
+a co-crystallized ligand or select blind docking. Large blind searches should
+be partitioned into overlapping regions rather than silently using an
+unreasonably large search box.
+
+## Scientific limitations
 
 The center and size values are user-supplied. Defaults shown in the form are
 placeholders, not recommended coordinates for an arbitrary receptor. Use a

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=platform-setup-layout">
+  <link rel="stylesheet" href="assets/css/styles.css?v=structure-preparation-roadmap">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,6 +38,7 @@
       <nav id="site-nav" class="site-nav" aria-label="Main navigation">
         <a href="index.html#tools">All tools</a>
         <a href="#runner-connection">Connect computer</a>
+        <a href="#preparation-pipeline">Prepare structures</a>
         <a href="#docking-workflow">Docking workflow</a>
         <a href="https://github.com/BioToolsKit/local-runner" target="_blank" rel="noreferrer">Dock documentation ↗</a>
       </nav>
@@ -222,10 +223,98 @@ biotoolskit-dock serve</code></pre>
       </div>
     </section>
 
-    <section class="docking-workspace-section docking-workflow-section" id="docking-workflow">
+    <section class="docking-workspace-section docking-preparation-section" id="preparation-pipeline">
       <div class="container docking-workspace-container">
         <div class="docking-section-heading">
           <div class="docking-step-number">02</div>
+          <div>
+            <div class="eyebrow eyebrow-muted">UPCOMING WORKFLOW</div>
+            <h2>Prepare, inspect and find the binding site</h2>
+            <p>The next BioToolsKit Dock milestone will take users from original protein and ligand structures to validated PDBQT files and a justified docking search space — all processed locally on their computer.</p>
+          </div>
+          <span class="docking-roadmap-badge">In development</span>
+        </div>
+
+        <div class="docking-roadmap-grid">
+          <article class="docking-roadmap-card">
+            <div class="docking-roadmap-card-head">
+              <span class="docking-roadmap-number">01</span>
+              <span class="docking-roadmap-status">Planned</span>
+            </div>
+            <h3>Protein preparation</h3>
+            <p class="docking-roadmap-input">Input: PDB or mmCIF</p>
+            <ul>
+              <li>Choose protein chains and review alternate conformations.</li>
+              <li>Inspect missing atoms and residues before preparation.</li>
+              <li>Choose which waters, ions, cofactors and bound molecules to retain or remove.</li>
+              <li>Add and optimize hydrogens, review protonation and prepare receptor PDBQT.</li>
+            </ul>
+            <div class="docking-roadmap-tools">Planned tools: Reduce2 · Meeko · ProDy</div>
+          </article>
+
+          <article class="docking-roadmap-card">
+            <div class="docking-roadmap-card-head">
+              <span class="docking-roadmap-number">02</span>
+              <span class="docking-roadmap-status">Planned</span>
+            </div>
+            <h3>Ligand preparation</h3>
+            <p class="docking-roadmap-input">Input: SDF · MOL2 · MOL · SMILES</p>
+            <ul>
+              <li>Validate connectivity, bond orders, formal charges and stereochemistry.</li>
+              <li>Review protonation states and relevant tautomers.</li>
+              <li>Add hydrogens, generate 3D coordinates and optimize geometry.</li>
+              <li>Calculate AutoDock atom types and charges; identify rotatable bonds and torsions.</li>
+              <li>Generate ligand PDBQT and a preparation report.</li>
+            </ul>
+            <div class="docking-roadmap-tools">Planned tools: RDKit · Meeko</div>
+          </article>
+
+          <article class="docking-roadmap-card">
+            <div class="docking-roadmap-card-head">
+              <span class="docking-roadmap-number">03</span>
+              <span class="docking-roadmap-status">Planned</span>
+            </div>
+            <h3>Find the binding site</h3>
+            <p class="docking-roadmap-input">Choose a pocket-finding strategy</p>
+            <ul>
+              <li><strong>Co-crystal ligand:</strong> derive a search box from the known ligand position.</li>
+              <li><strong>Predicted pockets:</strong> run local P2Rank, review pocket scores and nearby residues, then derive a Vina box from the pocket extent with a ligand-aware margin.</li>
+              <li><strong>Blind docking:</strong> calculate the whole-protein search volume. For large proteins, split the search into overlapping regions rather than silently using one oversized box.</li>
+            </ul>
+            <div class="docking-roadmap-tools">Planned tools: P2Rank · coordinate-based box generation · overlapping search regions</div>
+          </article>
+
+          <article class="docking-roadmap-card docking-roadmap-card-current">
+            <div class="docking-roadmap-card-head">
+              <span class="docking-roadmap-number">04</span>
+              <span class="docking-roadmap-status docking-roadmap-status-current">Available now</span>
+            </div>
+            <h3>Inspect and run Vina</h3>
+            <p class="docking-roadmap-input">Current input: prepared receptor and ligand PDBQT</p>
+            <ul>
+              <li>Review the selected structures and binding-site coordinates.</li>
+              <li>Configure CPU threads, exhaustiveness, output modes and random seed.</li>
+              <li>Run AutoDock Vina locally and monitor job progress.</li>
+              <li>Review affinity results and download poses, reports and logs.</li>
+            </ul>
+            <div class="docking-roadmap-tools">Available now: BioToolsKit Dock · AutoDock Vina 1.2.7</div>
+          </article>
+        </div>
+
+        <div class="docking-roadmap-note">
+          <strong>What works today?</strong>
+          <p>The current live docking form below accepts prepared PDBQT files. Automated protein preparation, ligand preparation, P2Rank pocket prediction and blind-docking box generation are the next development steps; the cards above describe the intended workflow and are not active controls yet.</p>
+        </div>
+        <div class="docking-roadmap-action">
+          <a class="button button-primary" href="#docking-workflow">Continue with prepared PDBQT files <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="docking-workspace-section docking-workflow-section" id="docking-workflow">
+      <div class="container docking-workspace-container">
+        <div class="docking-section-heading">
+          <div class="docking-step-number">03</div>
           <div>
             <div class="eyebrow eyebrow-muted">DOCKING SETUP</div>
             <h2>Configure your docking job</h2>
@@ -326,7 +415,7 @@ biotoolskit-dock serve</code></pre>
     <section class="docking-workspace-section docking-results-section" id="docking-results" hidden>
       <div class="container docking-workspace-container">
         <div class="docking-section-heading">
-          <div class="docking-step-number">03</div>
+          <div class="docking-step-number">04</div>
           <div>
             <div class="eyebrow eyebrow-muted">LOCAL JOB</div>
             <h2>Docking progress and results</h2>

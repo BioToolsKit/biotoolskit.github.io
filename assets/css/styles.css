@@ -3861,3 +3861,171 @@ main .join-inner .button { font-size: 16px; }
   .docking-serve-block { padding: 10px; }
   .docking-setup-reconnect-note { padding: 12px; }
 }
+
+/* Add breathing room above the first-install note inside the setup disclosure. */
+.docking-setup-content {
+  padding-top: 18px;
+}
+
+/* Planned structure-preparation workflow roadmap. */
+.docking-page-body .docking-preparation-section {
+  background:
+    radial-gradient(ellipse at 8% 12%, rgba(85, 151, 83, .18), transparent 35%),
+    radial-gradient(ellipse at 92% 88%, rgba(41, 112, 69, .16), transparent 38%),
+    linear-gradient(120deg, #0a2418 0%, #113825 52%, #0c291c 100%);
+}
+.docking-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 27px;
+}
+.docking-roadmap-card {
+  min-width: 0;
+  padding: 22px 23px 20px;
+  border: 1px solid rgba(139, 188, 113, .28);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(105, 167, 86, .13), transparent 48%),
+    linear-gradient(135deg, rgba(20, 63, 41, .96), rgba(12, 43, 28, .98));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .14), inset 0 1px 0 rgba(229, 246, 211, .045);
+}
+.docking-roadmap-card-current {
+  border-color: rgba(166, 220, 125, .48);
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(145, 206, 100, .16), transparent 48%),
+    linear-gradient(135deg, rgba(24, 74, 44, .98), rgba(13, 52, 32, .98));
+}
+.docking-roadmap-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.docking-roadmap-number {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(166, 214, 137, .30);
+  border-radius: 10px;
+  background: rgba(154, 211, 112, .12);
+  color: #c4ec9f;
+  font-size: 13px;
+  font-weight: 850;
+}
+.docking-roadmap-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 4px 10px;
+  border: 1px solid rgba(196, 183, 111, .26);
+  border-radius: 20px;
+  background: rgba(157, 131, 58, .12);
+  color: #e7d59a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .45px;
+  text-transform: uppercase;
+}
+.docking-roadmap-status-current {
+  border-color: rgba(157, 221, 118, .34);
+  background: rgba(148, 214, 105, .13);
+  color: #c6efa5;
+}
+.docking-roadmap-card h3 {
+  margin: 0 0 8px;
+  color: #eef7e9;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -.4px;
+}
+.docking-roadmap-input {
+  margin: 0 0 13px;
+  color: #b8df9e;
+  font-size: 12px;
+  font-weight: 750;
+}
+.docking-roadmap-card ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  color: #c4d9c4;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.docking-roadmap-card li::marker { color: #9bd274; }
+.docking-roadmap-card strong { color: #e9f5e2; }
+.docking-roadmap-tools {
+  margin-top: 17px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(172, 211, 152, .14);
+  color: #a9cba6;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.docking-roadmap-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  margin-left: auto;
+  padding: 5px 11px;
+  border: 1px solid rgba(196, 183, 111, .30);
+  border-radius: 20px;
+  background: rgba(157, 131, 58, .12);
+  color: #ead99f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+}
+.docking-roadmap-note {
+  margin-top: 19px;
+  padding: 16px 18px;
+  border: 1px solid rgba(157, 203, 129, .25);
+  border-left: 3px solid #91cf6a;
+  border-radius: 12px;
+  background: rgba(7, 31, 19, .47);
+}
+.docking-roadmap-note strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #e2f3d7;
+  font-size: 13px;
+}
+.docking-roadmap-note p {
+  margin: 0;
+  color: #c0d6bd;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.docking-roadmap-action {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 17px;
+}
+.docking-roadmap-action .button {
+  min-height: 45px;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .docking-roadmap-grid { gap: 12px; }
+  .docking-roadmap-card { padding: 18px; }
+  .docking-roadmap-card h3 { font-size: 19px; }
+}
+@media (max-width: 680px) {
+  .docking-roadmap-grid { grid-template-columns: minmax(0, 1fr); }
+  .docking-roadmap-badge {
+    align-self: flex-start;
+    margin-top: 4px;
+    font-size: 9px;
+  }
+  .docking-roadmap-card { padding: 18px; }
+  .docking-roadmap-card ul { font-size: 12px; }
+  .docking-roadmap-note { padding: 13px; }
+  .docking-roadmap-action .button { width: 100%; }
+}
