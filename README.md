@@ -43,7 +43,12 @@ remain one-time codes, with the existing five-attempt limit.
    CPU count). The runner revalidates this limit on job submission.
 6. Configure exhaustiveness, output modes and optional Vina settings.
 7. Submit the job. The page polls the local runner for queued/running/
-   completed/failed/cancelled state. A running job can be cancelled.
+   completed/failed/cancelled state. During execution, an animated activity
+   bar and elapsed-time counter are shown; the elapsed clock uses the runner's
+   reported start time and resumes if the page is refreshed in the same tab.
+   AutoDock Vina does not expose a reliable completion percentage through this
+   runner API, so the animated bar indicates activity rather than a fabricated
+   percentage. A running job can be cancelled.
 8. When the job reaches a terminal state, download docked poses, Vina logs,
    runner logs and the JSON report. Use **Delete local job files** after
    saving the files you need.
