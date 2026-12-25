@@ -208,15 +208,15 @@
       <div class="runner-dialog-body">
         <ol class="runner-steps">
           <li><span>1</span><div><strong>Install and start BioToolsKit on your computer</strong><code>biotoolskit-runner serve</code><small><a href="https://github.com/BioToolsKit/local-runner#install" target="_blank" rel="noreferrer">Open the runner installation guide ↗</a></small></div></li>
-          <li><span>2</span><div><strong>Copy the local URL and one-time pairing code</strong><small>Both are printed in the terminal. The code expires after five minutes.</small></div></li>
-          <li><span>3</span><div><strong>Enter them below</strong><small>Your browser may ask permission to access a local network service. Allow it to continue.</small></div></li>
+          <li><span>2</span><div><strong>Copy the local URL and one-time pairing code</strong><small>For first-time pairing or after restarting the runner, use the URL and fresh code printed in the terminal. The code expires after five minutes.</small></div></li>
+          <li><span>3</span><div><strong>Enter them below</strong><small>After a page refresh, Connect and pair first checks the saved session. A new code is only needed when pairing again. Allow local network access if your browser asks.</small></div></li>
         </ol>
 
         <div class="runner-fields">
           <label for="runner-url">Local runner URL
             <input id="runner-url" name="runner-url" type="url" inputmode="url" autocomplete="url" placeholder="http://127.0.0.1:54321" spellcheck="false" required>
           </label>
-          <label for="runner-pairing-code">One-time pairing code
+          <label for="runner-pairing-code">One-time pairing code (needed for first-time pairing or after a runner restart)
             <input id="runner-pairing-code" name="runner-pairing-code" type="text" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" placeholder="Paste the code from your terminal" maxlength="128" required>
           </label>
         </div>
