@@ -21,13 +21,14 @@ The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` re
 
 ### Requirements
 
-- BioToolsKit Dock 0.4.3 or newer, with chemistry dependencies and
-  AutoDock Vina installed.
-- The runner started with `biotoolskit-dock serve` and paired with this
+- BioToolsKit Dock 0.4.4 or newer for local PDB/SDF/SMILES preparation.
+- BioToolsKit Dock 0.5.0 or newer plus the optional P2Rank 2.5.1 installation
+  for local binding-pocket prediction.
+- Java 17+ and, on Windows, Git for Windows / Git Bash for P2Rank.
+- The Dock service started with `biotoolskit-dock serve` and paired with this
   website.
-- Prepared receptor and ligand PDBQT files.
-- A scientifically justified Vina binding-site box, with center and dimensions
-  in Ångström.
+- A scientifically reviewed binding-site box. P2Rank can propose candidate
+  pockets, but the predicted residues and box must be inspected before docking.
 
 Pairing codes expire after ten minutes in Local Runner 0.4.1 and later. They
 remain one-time codes, with the existing five-attempt limit.
@@ -39,10 +40,15 @@ remain one-time codes, with the existing five-attempt limit.
 2. Start the Local Runner. On the same page, enter the exact local URL and
    one-time pairing code printed in CMD. The inline **Connect / Verify runner**
    control reuses a valid saved browser session when possible.
-3. Prepare and inspect the receptor PDBQT and ligand PDBQT files. This
-   website workflow does not prepare PDB/SDF/SMILES structures.
-4. Select the two PDBQT files and enter a justified docking-box center and
-   size.
+3. Use **Prepare structures** to convert one original receptor PDB to rigid
+   PDBQT and one ligand SDF molecule or SMILES string to ligand PDBQT. Review
+   the generated reports and logs.
+4. Optionally install P2Rank 2.5.1 and run local pocket prediction from the
+   original PDB/mmCIF. Choose the correct structure profile, review the ranked
+   pockets and nearby residues, and use a suitable suggested box. A prepared
+   ligand selected in the docking form can provide a ligand-aware box margin.
+5. Select the prepared receptor and ligand PDBQT files and inspect the
+   resulting center and box dimensions before running Vina.
 5. The page reads the Dock service's CPU capability response. It displays
    the detected logical CPU count and sets the CPU-thread maximum to the
    runner's effective limit (up to eight threads, and never above the detected
@@ -58,6 +64,35 @@ remain one-time codes, with the existing five-attempt limit.
 8. When the job reaches a terminal state, download docked poses, Vina logs,
    runner logs and the JSON report. Use **Delete local job files** after
    saving the files you need.
+
+
+### Local P2Rank pocket discovery (Dock 0.5.0+)
+
+P2Rank 2.5.1 is an optional local download (about 276 MB). It is not installed
+by the normal Dock setup. Requirements are Java 17 or later and, on Windows,
+Git for Windows / Git Bash. Install and verify it from CMD after updating Dock
+to 0.5.0:
+
+```cmd
+biotoolskit-dock install-p2rank
+biotoolskit-dock check --pocket
+```
+
+Restart `biotoolskit-dock serve` and reconnect the website after installation.
+The local pocket panel accepts PDB or mmCIF (maximum 12 MiB), structure profile
+(default for X-ray; AlphaFold profile for predicted models/NMR/cryo-EM), chain
+selection, maximum pockets (1–25) and a default box margin (2–15 Å). When a
+prepared ligand PDBQT is selected in the docking form, the pocket box margin
+is derived from at least half its longest coordinate dimension (minimum 4 Å);
+otherwise the user-entered default is used.
+
+The panel shows P2Rank score, predicted pocket probability, nearby residue
+identifiers and a candidate box calculated from SAS-point coordinate bounds.
+It enables **Use This Box** only when all three dimensions are within the
+current Vina limit of 50 Å. The probability is a pocket-prediction probability,
+not a Vina affinity or experimental binding probability. Results and CSV/log
+artifacts are stored and processed locally. Blind docking, overlapping
+whole-protein search regions and co-crystal-ligand mapping remain future work.
 
 ### Structure file inputs
 
