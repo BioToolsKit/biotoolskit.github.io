@@ -1076,24 +1076,26 @@
 
   const setPreparationBusy = busy => {
     preparationBusy = busy;
-    preparationReceptorSubmit.textContent = busy ? "Preparation active…" : "Prepare receptor locally";
-    preparationLigandSubmit.textContent = busy ? "Preparation active…" : "Prepare ligand locally";
+    preparationReceptorSubmit.textContent = busy ? "Conversion active…" : "Convert receptor locally";
+    preparationLigandSubmit.textContent = busy ? "Conversion active…" : "Convert ligand locally";
     setFormDisabled(busy || dockingJobInProgress || pocketBusy || pocketJobInProgress);
     updatePreparationControls();
   };
 
-  const clearPreparationDownloads = () => {
-    preparationDownloadUrls.forEach(url => URL.revokeObjectURL(url));
-    preparationDownloadUrls = [];
-    preparationDownloadList.replaceChildren();
+  const clearPreparationDownloads = role => {
+    if (role !== "receptor" && role !== "ligand") return;
+    preparationDownloadUrls[role].forEach(url => URL.revokeObjectURL(url));
+    preparationDownloadUrls[role] = [];
+    preparationResultList(role).replaceChildren();
   };
 
-  const fetchPreparationFile = async filename => {
-    if (!PREPARATION_FILE_SET.has(filename) || !activePreparationId || !dockingSession) {
+  const fetchPreparationFile = async (filename, role) => {
+    const record = preparationRecords[role];
+    if (!PREPARATION_FILE_SET.has(filename) || !record?.id || !dockingSession) {
       throw new Error("That preparation file is not available.");
     }
     const response = await fetch(
-      dockingSession.origin + "/v1/preparations/" + activePreparationId +
+      dockingSession.origin + "/v1/preparations/" + record.id +
         "/files/" + encodeURIComponent(filename),
       {
         mode: "cors",
@@ -1115,17 +1117,21 @@
   };
 
   const assignPreparedPdbqt = async (filename, role) => {
-    const blob = await fetchPreparationFile(filename);
+    const blob = await fetchPreparationFile(filename, role);
     const file = new File([blob], filename, { type: "application/octet-stream" });
     const input = role === "receptor" ? $("docking-receptor-file") : $("docking-ligand-file");
     const transfer = new DataTransfer();
     transfer.items.add(file);
     input.files = transfer.files;
     input.dispatchEvent(new Event("change", { bubbles: true }));
-    $("docking-workflow").scrollIntoView({ behavior: "smooth", block: "start" });
+    const message = (role === "receptor" ? "Protein" : "Ligand") +
+      " output added to Step 03. The page will stay here; continue to docking when ready.";
+    preparationTransferControl(role).textContent = "✓ " + message;
+    preparationFeedback.textContent = message;
+    preparationFeedback.dataset.state = "success";
     setDockingFeedback(
-      (role === "receptor" ? "Prepared receptor" : "Prepared ligand") +
-      " loaded into the docking form. Review the binding-site box and settings before running Vina.",
+      (role === "receptor" ? "Receptor" : "Ligand") +
+      " input added from Step 02. Review the binding-site box and Vina settings before running.",
       "success"
     );
   };
