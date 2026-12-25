@@ -84,6 +84,8 @@ jobs:
                   "molecular-docking.html": {
                       "main", "site-nav", "runner-url", "runner-pairing-code",
                       "runner-connect-button", "runner-feedback",
+                      "windows-setup", "windows-setup-command-text",
+                      "windows-setup-copy", "windows-setup-copy-status",
                       "docking-form", "docking-form-fields",
                       "docking-receptor-file", "docking-ligand-file",
                       "docking-submit-button", "docking-feedback",
