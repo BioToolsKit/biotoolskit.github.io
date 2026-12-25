@@ -1395,10 +1395,6 @@
     activePreparationRole = role;
     activePreparationId = null;
     setPreparationBusy(true);
-    preparationResultPanel(role).hidden = true;
-    preparationCleanupControl(role).hidden = true;
-    clearPreparationDownloads(role);
-    preparationTransferControl(role).textContent = "";
     preparationProgressPanel.hidden = false;
     preparationProgressTrack.classList.remove("is-complete", "is-stopped", "is-queued");
     preparationProgressTrack.classList.add("is-queued");
