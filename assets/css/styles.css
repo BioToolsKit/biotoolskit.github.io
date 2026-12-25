@@ -5073,3 +5073,124 @@ main .join-inner .button { font-size: 16px; }
   -webkit-text-fill-color: #eff8e9;
   opacity: 1;
 }
+
+
+/* Step 02 typography: match the readable label/body scale used in Steps 01 and 03. */
+.docking-preparation-section .docking-preparation-live-heading h3,
+.docking-preparation-section .docking-pocket-heading h3 {
+  font-size: 27px;
+  line-height: 1.3;
+}
+.docking-preparation-section .docking-preparation-live-heading p,
+.docking-preparation-section .docking-pocket-heading p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+.docking-preparation-section .docking-live-preparation-card-head h4 {
+  font-size: 19px;
+}
+.docking-preparation-section .docking-live-preparation-card-head p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.docking-preparation-section .docking-live-preparation-card .docking-file-field,
+.docking-preparation-section .docking-preparation-select-label,
+.docking-preparation-section .docking-pocket-form .docking-file-field,
+.docking-preparation-section .docking-pocket-options-grid label {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.docking-preparation-section .docking-live-preparation-card small,
+.docking-preparation-section .docking-pocket-form .docking-file-field small,
+.docking-preparation-section .docking-pocket-options-grid small {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.docking-preparation-section .docking-preparation-select-label select,
+.docking-preparation-section .docking-preparation-select-label input[type="text"],
+.docking-preparation-section .docking-preparation-select-label textarea,
+.docking-preparation-section .docking-preparation-ligand-options input[type="number"],
+.docking-preparation-section .docking-pocket-form input[type="text"],
+.docking-preparation-section .docking-pocket-form input[type="number"],
+.docking-preparation-section .docking-pocket-form select {
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 46px;
+}
+.docking-preparation-section .docking-preparation-live-panel .button,
+.docking-preparation-section .docking-pocket-form .button {
+  font-size: 14px;
+}
+.docking-preparation-section .docking-pocket-reference .button {
+  font-size: 13px;
+  min-height: 42px;
+}
+.docking-preparation-section .docking-pocket-reference p,
+.docking-preparation-section .docking-pocket-checkbox,
+.docking-preparation-section .docking-pocket-ligand-note,
+.docking-preparation-section .docking-pocket-progress-head p,
+.docking-preparation-section .docking-pocket-results-head p {
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.docking-preparation-section .docking-pocket-checkbox {
+  font-size: 13px;
+}
+.docking-preparation-section .docking-pocket-progress-head strong {
+  font-size: 15px;
+}
+.docking-preparation-section .docking-pocket-results-head h4 {
+  font-size: 18px;
+}
+.docking-preparation-section .docking-pocket-result-head h5 {
+  font-size: 16px;
+}
+.docking-preparation-section .docking-pocket-result-head small,
+.docking-preparation-section .docking-pocket-residues,
+.docking-preparation-section .docking-pocket-box-summary,
+.docking-preparation-section .docking-pocket-margin {
+  font-size: 12px;
+  line-height: 1.65;
+}
+.docking-preparation-section .docking-pocket-rank-badge {
+  font-size: 12px;
+}
+.docking-preparation-section .docking-pocket-apply {
+  font-size: 13px;
+  min-height: 40px;
+}
+.docking-preparation-section .docking-pocket-download-heading,
+.docking-preparation-section .docking-pocket-empty {
+  font-size: 14px;
+}
+.docking-preparation-section .docking-pocket-install-note strong {
+  font-size: 15px;
+}
+.docking-preparation-section .docking-pocket-install-note p,
+.docking-preparation-section .docking-pocket-install-note .docking-command-block {
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* Keep the upgraded reading scale comfortable on narrow screens. */
+@media (max-width: 680px) {
+  .docking-preparation-section .docking-preparation-live-heading h3,
+  .docking-preparation-section .docking-pocket-heading h3 {
+    font-size: 23px;
+  }
+  .docking-preparation-section .docking-preparation-live-heading p,
+  .docking-preparation-section .docking-pocket-heading p {
+    font-size: 14px;
+  }
+  .docking-preparation-section .docking-live-preparation-card .docking-file-field,
+  .docking-preparation-section .docking-preparation-select-label,
+  .docking-preparation-section .docking-pocket-form .docking-file-field,
+  .docking-preparation-section .docking-pocket-options-grid label {
+    font-size: 13.5px;
+  }
+  .docking-preparation-section .docking-live-preparation-card small,
+  .docking-preparation-section .docking-pocket-form .docking-file-field small,
+  .docking-preparation-section .docking-pocket-options-grid small {
+    font-size: 11.5px;
+  }
+}
