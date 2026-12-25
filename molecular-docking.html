@@ -272,16 +272,16 @@ biotoolskit-dock serve</code></pre>
           <article class="docking-roadmap-card">
             <div class="docking-roadmap-card-head">
               <span class="docking-roadmap-number">C</span>
-              <span class="docking-roadmap-status">Planned</span>
+              <span class="docking-roadmap-status docking-roadmap-status-current">P2Rank available</span>
             </div>
             <h3>Find the binding site</h3>
-            <p class="docking-roadmap-input">Choose a pocket-finding strategy</p>
+            <p class="docking-roadmap-input">Optional local P2Rank 2.5.1 install</p>
             <ul>
-              <li><strong>Co-crystal ligand:</strong> derive a search box from the known ligand position.</li>
-              <li><strong>Predicted pockets:</strong> run local P2Rank, review pocket scores and nearby residues, then derive a Vina box from the pocket extent with a ligand-aware margin.</li>
-              <li><strong>Blind docking:</strong> calculate the whole-protein search volume. For large proteins, split the search into overlapping regions rather than silently using one oversized box.</li>
+              <li><strong>Predicted pockets:</strong> rank candidate sites by P2Rank score and probability, review nearby residues and inspect the suggested Vina box.</li>
+              <li><strong>Ligand-aware box:</strong> use the prepared ligand's longest dimension to select a minimum margin around the pocket surface points.</li>
+              <li><strong>Co-crystal mapping and blind docking:</strong> remain future features; large whole-protein searches will need overlapping regions.</li>
             </ul>
-            <div class="docking-roadmap-tools">Planned tools: P2Rank · coordinate-based box generation · overlapping search regions</div>
+            <div class="docking-roadmap-tools">Available: local P2Rank prediction · Vina box suggestion · manual pocket review</div>
           </article>
 
           <article class="docking-roadmap-card docking-roadmap-card-current">
@@ -305,7 +305,7 @@ biotoolskit-dock serve</code></pre>
         <section class="docking-preparation-live-panel" id="preparation-live" aria-labelledby="preparation-live-title">
           <div class="docking-preparation-live-heading">
             <div>
-              <div class="eyebrow eyebrow-muted">LOCAL PREPARATION · DOCK 0.4.4</div>
+              <div class="eyebrow eyebrow-muted">LOCAL PREPARATION · DOCK 0.5.0</div>
               <h3 id="preparation-live-title">Prepare structures on this computer</h3>
               <p>Select the original input structure. BioToolsKit Dock prepares it locally and returns PDBQT plus a report and log.</p>
             </div>
@@ -422,7 +422,7 @@ biotoolskit-dock serve</code></pre>
           </div>
 
           <div class="docking-preparation-limit-note">
-            <strong>Preparation scope in Dock 0.4.4</strong>
+            <strong>Preparation scope in Dock 0.5.0</strong>
             <p>Protein preparation currently converts PDB to rigid-receptor PDBQT and reports Meeko warnings; it does not yet edit chains, remove waters/cofactors, repair missing loops or accept mmCIF. Ligand preparation supports one SDF molecule or SMILES, adds hydrogens, generates 3D coordinates as needed, optionally minimizes geometry and uses Meeko to create torsions. pH-based protonation and tautomer enumeration are not automatic.</p>
           </div>
         </section>
@@ -546,9 +546,9 @@ biotoolskit-dock check --pocket</code></pre>
         <section class="docking-prep-install-panel" id="preparation-toolkit-install">
           <div class="docking-prep-install-heading">
             <div>
-              <div class="eyebrow eyebrow-muted">NEXT IMPLEMENTATION MILESTONE</div>
-              <h3>What to install for structure preparation</h3>
-              <p>BioToolsKit Dock 0.4.3 already provides RDKit, Meeko, SciPy, Gemmi and AutoDock Vina. The next preparation release will add and validate the tools below inside the Dock-managed environment.</p>
+              <div class="eyebrow eyebrow-muted">OPTIONAL STRUCTURE-REPAIR TOOLS</div>
+              <h3>Additional tools for advanced protein preparation</h3>
+              <p>BioToolsKit Dock 0.5.0 already includes RDKit, Meeko, SciPy, Gemmi, AutoDock Vina and the optional P2Rank installer. PDBFixer and Reduce remain planned additions for guided repair and hydrogen optimization.</p>
             </div>
             <span class="docking-roadmap-status">Planned install</span>
           </div>
@@ -567,18 +567,18 @@ biotoolskit-dock check --pocket</code></pre>
               <a href="https://github.com/rlabduke/reduce" target="_blank" rel="noreferrer">Reduce source and usage ↗</a>
               <small>Bioconda package supports Linux and macOS; on Windows, use WSL for this tool.</small>
             </article>
-            <article class="docking-prep-install-card">
-              <h4>P2Rank</h4>
-              <p>Local binding-pocket prediction. Download the release archive and extract it; the program uses Java 17 or later. Windows users should launch it from Git Bash.</p>
-              <code>java -version<br>prank predict -f protein.pdb</code>
-              <a href="https://github.com/rdk/p2rank/releases" target="_blank" rel="noreferrer">P2Rank releases ↗</a>
-              <small>PyMOL or ChimeraX can be added later for optional pocket visualization.</small>
+            <article class="docking-prep-install-card docking-prep-install-card-available">
+              <h4>P2Rank 2.5.1</h4>
+              <p>Optional local binding-pocket prediction is available in BioToolsKit Dock 0.5.0. Install it once from the paired computer; the archive is about 276 MB and requires Java 17 or later. Windows also requires Git Bash.</p>
+              <code>biotoolskit-dock install-p2rank<br>biotoolskit-dock check --pocket</code>
+              <a href="https://github.com/rdk/p2rank/releases/tag/2.5.1" target="_blank" rel="noreferrer">Stable P2Rank 2.5.1 release ↗</a>
+              <small>Restart Dock and reconnect after installation. The pocket-discovery panel above becomes available when the capability check passes.</small>
             </article>
           </div>
 
           <div class="docking-prep-install-footnote">
-            <strong>Important — do not install these into the current Dock environment manually yet.</strong>
-            <p>The commands above identify the planned dependencies. The current Windows Dock setup uses its own virtual environment, while Linux/macOS uses the Dock Conda environment. The next installer update will place each tool into the correct environment, add version checks, and expose them to the local API. Meeko remains responsible for PDBQT generation after RDKit has supplied ligand hydrogens and 3D coordinates.</p>
+            <strong>Important — PDBFixer and Reduce are not bundled yet.</strong>
+            <p>Do not add these planned repair tools manually to the current Dock environment; a future release will install and validate them correctly. P2Rank is different: its optional installer is available now through the two commands shown in its card and in the pocket-discovery panel. Meeko remains responsible for PDBQT generation after RDKit has supplied ligand hydrogens and 3D coordinates.</p>
           </div>
 
           <div class="docking-prep-next-steps">
@@ -594,7 +594,7 @@ biotoolskit-dock check --pocket</code></pre>
 
         <div class="docking-roadmap-note">
           <strong>What works today?</strong>
-          <p>Local PDB receptor and SDF/SMILES ligand preparation are now available when connected to Dock 0.4.4 or newer. Advanced structure repair, chain/water/cofactor editing, mmCIF, P2Rank pocket prediction and blind-docking box generation remain future milestones. The live docking form below accepts the prepared PDBQT outputs.</p>
+          <p>Local PDB receptor and SDF/SMILES ligand preparation are now available when connected to Dock 0.4.4 or newer. Advanced structure repair, chain/water/cofactor editing, mmCIF, P2Rank pocket prediction is available after its optional local installation. Blind-docking box generation remains a future milestone. The live docking form below accepts the prepared PDBQT outputs.</p>
         </div>
         <div class="docking-roadmap-action">
           <a class="button button-primary" href="#docking-workflow">Continue with prepared PDBQT files <span aria-hidden="true">↓</span></a>
