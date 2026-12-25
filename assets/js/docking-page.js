@@ -980,23 +980,12 @@
   });
 
   dockingFormFields.disabled = true;
-  const copyCommandSets = [
-    {
-      button: $("windows-setup-copy"),
-      status: $("windows-setup-copy-status"),
-      source: $("windows-setup-command-text"),
-      copiedLabel: "Copied ✓"
-    },
-    {
-      button: $("windows-update-copy"),
-      status: $("windows-update-copy-status"),
-      source: $("windows-update-command-text"),
-      copiedLabel: "Copied ✓"
-    }
-  ];
+  const copyCommandButtons = document.querySelectorAll("[data-copy-source]");
+  copyCommandButtons.forEach(button => {
+    const source = $(button.dataset.copySource);
+    const status = $(button.dataset.copyStatus);
+    if (!source || !status) return;
 
-  copyCommandSets.forEach(({ button, status, source, copiedLabel }) => {
-    if (!button || !status || !source) return;
     const defaultLabel = button.textContent.trim();
     button.addEventListener("click", async () => {
       const commands = source.textContent.trim();
@@ -1016,9 +1005,9 @@
           temporary.remove();
           if (!copied) throw new Error("Clipboard access is unavailable. Select and copy the commands manually.");
         }
-        status.textContent = "Commands copied. Paste them into Windows CMD.";
+        status.textContent = "Commands copied. Paste them into your terminal.";
         status.dataset.state = "success";
-        button.textContent = copiedLabel;
+        button.textContent = "Copied ✓";
       } catch (error) {
         status.textContent = error.message || "Could not copy automatically. Select and copy the command block manually.";
         status.dataset.state = "error";
