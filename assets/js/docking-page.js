@@ -1314,13 +1314,26 @@
 
     const mismatch = preparationJobMismatch(job, role);
     if (mismatch) {
-      stopPreparationClock(job?.elapsed_seconds ?? null, "Unavailable");
-      preparationProgressTrack.classList.add("is-stopped");
       preparationProgressFill.setAttribute("aria-valuetext", "Preparation result did not match the requested structure type");
       preparationProgressTitle.textContent = "Structure-type mismatch";
       preparationProgressDetail.textContent = mismatch;
-      renderPreparationResult(job || {}, role);
-      setPreparationBusy(false);
+      preparationFeedback.textContent = mismatch;
+      preparationFeedback.dataset.state = "error";
+
+      if (["queued", "running"].includes(job?.status)) {
+        preparationProgressTrack.classList.remove("is-complete", "is-stopped");
+        preparationProgressTrack.classList.add("is-queued");
+        if (job.status === "running") {
+          startPreparationClock(job.started_at);
+          preparationProgressDetail.textContent += " The local job is still running; wait for it to stop before retrying.";
+        }
+        setPreparationBusy(true);
+      } else {
+        stopPreparationClock(job?.elapsed_seconds ?? null, "Unavailable");
+        preparationProgressTrack.classList.add("is-stopped");
+        renderPreparationResult(job || {}, role);
+        setPreparationBusy(false);
+      }
       return;
     }
 
