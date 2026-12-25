@@ -1527,27 +1527,41 @@
     }
   });
 
-  preparationCleanupButton.addEventListener("click", async () => {
-    if (!activePreparationId || !dockingSession) return;
-    preparationCleanupButton.disabled = true;
+  const cleanupPreparation = async role => {
+    const record = preparationRecords[role];
+    const button = preparationCleanupControl(role);
+    if (!record?.id || !dockingSession) return;
+    button.disabled = true;
     try {
-      await fetchJobJson("/v1/preparations/" + activePreparationId + "/cleanup", { method: "POST" });
-      stopPreparationPolling();
-      stopPreparationClock(null, "00:00");
-      forgetPreparationId();
-      clearPreparationDownloads();
-      preparationResultsPanel.hidden = true;
-      preparationProgressPanel.hidden = true;
-      preparationCleanupButton.hidden = true;
-      preparationFeedback.textContent = "Local preparation files were deleted. You can prepare another structure.";
+      await fetchJobJson("/v1/preparations/" + record.id + "/cleanup", { method: "POST" });
+      if (activePreparationId === record.id) {
+        stopPreparationPolling();
+        stopPreparationClock(null, "00:00");
+        activePreparationId = null;
+        activePreparationRole = null;
+        setPreparationBusy(false);
+      }
+      forgetPreparationRecord(role);
+      clearPreparationDownloads(role);
+      preparationResultPanel(role).hidden = true;
+      preparationTransferControl(role).textContent = "";
+      if (!preparationRecords.receptor && !preparationRecords.ligand && !preparationBusy) {
+        preparationProgressPanel.hidden = true;
+      }
+      preparationFeedback.textContent =
+        (role === "receptor" ? "Protein" : "Ligand") +
+        " preparation files were deleted. The other structure's files were left untouched.";
       preparationFeedback.dataset.state = "success";
     } catch (error) {
       preparationFeedback.textContent = error.message;
       preparationFeedback.dataset.state = "error";
     } finally {
-      preparationCleanupButton.disabled = false;
+      button.disabled = false;
     }
-  });
+  };
+
+  preparationReceptorCleanupButton.addEventListener("click", () => cleanupPreparation("receptor"));
+  preparationLigandCleanupButton.addEventListener("click", () => cleanupPreparation("ligand"));
 
   const POCKET_FILE_LIMIT = 12 * 1024 * 1024;
   const POCKET_ARTIFACTS = new Set(["pockets.csv", "points.csv", "residues.csv", "run.log"]);
