@@ -7,6 +7,30 @@ const identifierPattern = /\b(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
 const declarationPattern = /\b(?:const|let|var|function)\s+(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
 const uiIdentifiers = new Set(Array.from(source.matchAll(identifierPattern), match => match[1]));
 const declaredIdentifiers = new Set(Array.from(source.matchAll(declarationPattern), match => match[1]));
+const requiredStateIdentifiers = [
+  "receptorInspection",
+  "receptorRepairReady",
+  "ligandInspection",
+  "ligandInspectionReady",
+  "ligandStateCandidates",
+  "ligandChosenCandidateId",
+  "ligandEnumerationSupported"
+];
+const declaredStateIdentifiers = new Set(
+  Array.from(source.matchAll(/\b(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)\b/g), match => match[1])
+);
+const missingStates = requiredStateIdentifiers.filter(name => !declaredStateIdentifiers.has(name));
+
+if (missingStates.length) {
+  console.error("Undeclared Dock preparation state variables:");
+  for (const name of missingStates) console.error(" - " + name);
+  process.exitCode = 1;
+}
+
+if (!source.includes("ligandEnumerationSupported = Boolean(")) {
+  console.error("Ligand enumeration availability must be set from backend capabilities.");
+  process.exitCode = 1;
+}
 const missing = Array.from(uiIdentifiers).filter(name => !declaredIdentifiers.has(name));
 
 if (missing.length) {
@@ -28,5 +52,5 @@ if (missingElements.length) {
 }
 
 if (!process.exitCode) {
-  console.log("Validated " + uiIdentifiers.size + " Dock preparation identifiers and " + bindings.length + " DOM bindings.");
+  console.log("Validated " + uiIdentifiers.size + " Dock preparation identifiers, " + bindings.length + " DOM bindings, and " + requiredStateIdentifiers.length + " required state variables.");
 }
