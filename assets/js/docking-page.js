@@ -219,7 +219,6 @@
   let molecularViewerReady = false;
   let molecularViewerRefreshTimer = null;
   let molecularViewerRequestId = 0;
-  let molecularViewerInitialView = null;
   let molecularViewerLastChoice = null;
   let molecularViewerLastSourceKeys = [];
   const molecularFileTextCache = new WeakMap();
@@ -3473,6 +3472,19 @@
     if (!molecularViewerReady || !molecularViewer) return;
     const requestId = ++molecularViewerRequestId;
     const choice = getMolecularViewerChoice();
+    if (choice === "auto") {
+      molecularViewer.clear();
+      molecularViewer.render();
+      molecularViewerLastChoice = null;
+      molecularViewerLastSourceKeys = [];
+      molecularViewerPanel.dataset.state = "empty";
+      molecularViewerPlaceholder.hidden = false;
+      molecularViewerPlaceholder.querySelector("strong").textContent = "Select or upload a receptor or ligand structure";
+      molecularViewerPlaceholder.querySelector("span:last-child").textContent =
+        "Choose an original, prepared or Step 03 structure from the selector above.";
+      setMolecularViewerStatus("Choose a structure to display");
+      return;
+    }
     const choiceLabel = molecularViewerSource.selectedOptions[0]?.textContent || choice;
     setMolecularViewerStatus("Loading " + choiceLabel + "…", "loading");
     molecularViewerNote.textContent =
@@ -3515,7 +3527,7 @@
       molecularViewer.render();
       molecularViewerLastChoice = choice;
       molecularViewerLastSourceKeys = sourceKeys;
-      molecularViewerInitialView = molecularViewer.getView();
+      molecularViewerPlaceholder.hidden = true;
       molecularViewerPanel.dataset.state = "loaded";
       const names = sources.map(source => source.label).join(" + ");
       setMolecularViewerStatus(
@@ -3539,6 +3551,9 @@
       molecularViewerLastChoice = null;
       molecularViewerLastSourceKeys = [];
       molecularViewerPanel.dataset.state = "error";
+      molecularViewerPlaceholder.hidden = false;
+      molecularViewerPlaceholder.querySelector("strong").textContent = "Structure could not be displayed";
+      molecularViewerPlaceholder.querySelector("span:last-child").textContent = error.message;
       setMolecularViewerStatus(error.message, "error");
       molecularViewerNote.textContent =
         "No structure was changed or uploaded by the viewer. Choose another available structure or check that the selected file contains supported molecular coordinates.";
@@ -3560,7 +3575,6 @@
     if (!molecularViewerReady || !molecularViewer) return;
     molecularViewer.zoomTo();
     molecularViewer.render();
-    molecularViewerInitialView = molecularViewer.getView();
   });
   molecularViewerZoomIn.addEventListener("click", () => {
     if (!molecularViewerReady || !molecularViewer) return;
