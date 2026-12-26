@@ -572,8 +572,9 @@
   }
 
   // Add consistent keyboard- and pointer-accessible steppers to numeric fields.
-  const installNumberSteppers = () => {
-    dockingForm.querySelectorAll('input[type="number"]').forEach(input => {
+  const installNumberSteppers = root => {
+    if (!root) return;
+    root.querySelectorAll('input[type="number"]').forEach(input => {
       if (input.parentElement.classList.contains("docking-number-control")) return;
 
       const label = input.closest("label");
@@ -627,7 +628,10 @@
     });
   };
 
-  installNumberSteppers();
+  installNumberSteppers(dockingForm);
+  installNumberSteppers(preparationReceptorForm);
+  installNumberSteppers(preparationLigandForm);
+  installNumberSteppers(pocketForm);
 
   const formatFileSize = bytes => {
     if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + " MiB";
@@ -1675,29 +1679,33 @@
       summary.nonpolymer_compound_count + " other heterogens · " +
       summary.alternate_location_atom_count + " alternate-location atoms.";
     preparationReceptorModel.replaceChildren();
+    const models = Array.isArray(report.models) ? report.models : [];
+    const defaultModel = models.find(model => Number(model.model_number) === 1) || models[0] || null;
     if (report.model_count > 1) {
       const placeholder = document.createElement("option");
       placeholder.value = "";
       placeholder.textContent = "Choose a coordinate model";
-      placeholder.selected = true;
+      placeholder.disabled = true;
       preparationReceptorModel.appendChild(placeholder);
     }
-    (report.models || []).forEach(model => {
+    models.forEach(model => {
       const option = document.createElement("option");
       option.value = String(model.model_number);
       option.textContent = "Model " + model.model_number +
         " · " + model.atom_count + " atoms · " + model.polymer_residue_count + " residues";
-      if (report.model_count === 1) option.selected = true;
+      option.selected = Boolean(defaultModel && model.model_number === defaultModel.model_number);
       preparationReceptorModel.appendChild(option);
     });
-    if (report.model_count === 1) populateReceptorChainChoices();
-    else {
+    if (defaultModel) {
+      preparationReceptorModel.value = String(defaultModel.model_number);
+      populateReceptorChainChoices();
+    } else {
       preparationReceptorChains.replaceChildren();
       preparationReceptorCompounds.replaceChildren();
     }
     resetReceptorRepairReview(
-      report.model_count > 1
-        ? "This structure contains multiple coordinate models. Choose one model before assessing repairs."
+      report.model_count > 1 && defaultModel
+        ? "Model " + defaultModel.model_number + " is selected by default. Choose another coordinate model only if required, then review the chains and assess repairs."
         : "Inventory complete. Choose the chain/component and repair settings, then assess missing atoms and residues."
     );
   };
