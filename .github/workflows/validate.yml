@@ -97,6 +97,8 @@ jobs:
                       "docking-progress-panel", "docking-progress-label",
                       "docking-progress-note", "docking-progress-elapsed",
                       "docking-progress-track", "docking-progress-fill",
+                      "docking-best-complex", "docking-best-complex-detail",
+                      "docking-best-complex-download",
                       "preparation-pipeline",
                       "preparation-live", "preparation-feedback", "preparation-runtime-version",
                       "preparation-receptor-form", "preparation-receptor-fields",
