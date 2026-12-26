@@ -326,6 +326,15 @@ window.$3Dmol = {
   await page.locator("#docking-molecular-rotate-right").click();
   assert.ok(await page.evaluate(() => window.__bt3dm.viewers[0].state.zooms > 0));
   assert.ok(await page.evaluate(() => window.__bt3dm.viewers[0].state.rotations > 0));
+  const proteinSelectorColor = await page.locator("#docking-molecular-protein-style").evaluate(el => getComputedStyle(el).color);
+  assert.equal(proteinSelectorColor, "rgb(22, 77, 59)");
+  const selectorBorder = await page.locator("#docking-molecular-source").evaluate(el => getComputedStyle(el).borderColor);
+  assert.equal(selectorBorder, "rgb(120, 184, 95)");
+  await page.locator("#docking-molecular-reference-clear").click();
+  assert.equal(await page.locator("#docking-molecular-source").inputValue(), "auto");
+  assert.equal(await page.locator("#docking-molecular-source option[value='reference-pdb']").isDisabled(), true);
+  assert.equal(await page.locator("#docking-molecular-reference-pdb").inputValue(), "");
+  assert.equal(dockingPostCount, 0, "the reference PDB must remain viewer-only");
 
   await page.locator("#docking-receptor-file").setInputFiles({
     name: "receptor.pdbqt", mimeType: "text/plain", buffer: Buffer.from(atom)
