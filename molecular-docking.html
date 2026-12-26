@@ -642,13 +642,13 @@ biotoolskit-dock check --pocket</code></pre>
               <p class="docking-form-hint">Enter a scientifically reviewed search region, or apply a suggested P2Rank box from Step 02. No default coordinates are supplied.</p>
               <div class="docking-number-grid">
                 <label for="docking-center-x">Center X
-                  <input id="docking-center-x" type="number" step="any" min="-1000" max="1000" placeholder="Enter X" required>
+                  <input id="docking-center-x" type="number" step="any" placeholder="Enter X" required>
                 </label>
                 <label for="docking-center-y">Center Y
-                  <input id="docking-center-y" type="number" step="any" min="-1000" max="1000" placeholder="Enter Y" required>
+                  <input id="docking-center-y" type="number" step="any" placeholder="Enter Y" required>
                 </label>
                 <label for="docking-center-z">Center Z
-                  <input id="docking-center-z" type="number" step="any" min="-1000" max="1000" placeholder="Enter Z" required>
+                  <input id="docking-center-z" type="number" step="any" placeholder="Enter Z" required>
                 </label>
                 <label for="docking-size-x">Size X
                   <input id="docking-size-x" type="number" step="any" min="1" max="50" placeholder="Size X" required>
@@ -664,7 +664,7 @@ biotoolskit-dock check --pocket</code></pre>
                 <input id="docking-box-confirmation" type="checkbox">
                 I have reviewed this binding-site box against the selected protein and ligand.
               </label>
-              <p class="docking-form-hint docking-placeholder-warning">Coordinate limits: −1000 to 1000 Å. Each box dimension: 1 to 50 Å. Editing any box value clears the confirmation.</p>
+              <p class="docking-form-hint docking-placeholder-warning">The box centre is checked against the selected receptor's coordinates; the box must overlap the receptor's coordinate extent. Each box dimension must be 1 to 50 Å. Editing any box value clears the confirmation.</p>
             </div>
 
             <details class="docking-advanced">
