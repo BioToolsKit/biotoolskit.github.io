@@ -6242,3 +6242,86 @@ main .join-inner .button { font-size: 16px; }
     align-self: flex-start !important;
   }
 }
+
+
+/* Dock 0.8.1: align the original-complex upload row and improve viewer readability. */
+.docking-page-body .docking-molecular-reference-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center !important;
+  column-gap: 16px !important;
+  row-gap: 8px !important;
+  padding: 14px 15px !important;
+}
+.docking-page-body .docking-molecular-reference-field {
+  display: block !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+}
+.docking-page-body .docking-molecular-reference-tag {
+  font-size: 9px !important;
+  padding: 3px 7px !important;
+}
+.docking-page-body .docking-molecular-reference-row .docking-file-control {
+  width: 100%;
+  margin-top: 8px !important;
+}
+.docking-page-body .docking-molecular-reference-row .docking-file-button {
+  font-size: 11px !important;
+}
+.docking-page-body .docking-molecular-reference-row .docking-file-name,
+.docking-page-body .docking-molecular-reference-row .docking-file-name.has-file {
+  font-size: 11.5px !important;
+}
+.docking-page-body .docking-molecular-reference-field small {
+  margin-top: 8px !important;
+  font-size: 10.5px !important;
+  line-height: 1.55 !important;
+}
+.docking-page-body .docking-molecular-reference-clear {
+  justify-self: end;
+  align-self: center !important;
+  min-width: 116px;
+  min-height: 42px !important;
+  font-size: 11px !important;
+}
+.docking-page-body .docking-molecular-review-head h3 {
+  font-size: 21px;
+}
+.docking-page-body .docking-molecular-review-head p {
+  font-size: 13px;
+}
+.docking-page-body .docking-molecular-review-badge {
+  font-size: 11px;
+}
+.docking-page-body .docking-molecular-toolbar > label:not(.docking-molecular-box-toggle) {
+  font-size: 13px !important;
+}
+.docking-page-body .docking-molecular-toolbar select {
+  font-size: 14px !important;
+}
+.docking-page-body .docking-molecular-legend {
+  font-size: 11px;
+}
+.docking-page-body .docking-molecular-viewer-note {
+  font-size: 11.5px;
+}
+.docking-page-body .docking-molecular-viewer-placeholder strong {
+  font-size: 15px;
+}
+.docking-page-body .docking-molecular-viewer-placeholder span:last-child {
+  font-size: 12px;
+}
+.docking-page-body .docking-molecular-viewer-controls .button {
+  font-size: 11px;
+}
+@media (max-width: 560px) {
+  .docking-page-body .docking-molecular-reference-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docking-page-body .docking-molecular-reference-clear {
+    justify-self: start;
+  }
+}
