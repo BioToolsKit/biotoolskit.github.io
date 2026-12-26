@@ -5735,3 +5735,78 @@ main .join-inner .button { font-size: 16px; }
   flex: 0 0 16px;
   accent-color: #4f9c58;
 }
+
+
+/* Dock 0.7.4: live receptor-relative docking-box preview in the BioToolsKit palette. */
+.docking-box-review {
+  margin: 18px 0 8px;
+  padding: 17px;
+  border: 1px solid var(--mint-strong);
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--mint), var(--canvas));
+  box-shadow: 0 8px 24px rgba(18,67,47,.045);
+}
+.docking-box-review-heading {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:14px;
+}
+.docking-box-review-eyebrow {
+  display:block; margin-bottom:4px; color:var(--leaf); font-size:9px; font-weight:850; letter-spacing:.13em;
+}
+.docking-box-review-heading h4 { margin:0; color:var(--forest-deep); font-size:15px; font-weight:850; }
+.docking-box-review-heading p { margin:3px 0 0; color:var(--muted); font-size:10.5px; line-height:1.55; }
+.docking-box-review-status {
+  flex:0 0 auto; max-width:230px; padding:6px 9px; border:1px solid rgba(47,138,67,.22);
+  border-radius:999px; background:rgba(255,255,255,.72); color:var(--forest); font-size:10px;
+  font-weight:800; line-height:1.35; text-align:center;
+}
+.docking-box-review[data-state="outside"] .docking-box-review-status,
+.docking-box-review[data-state="error"] .docking-box-review-status { border-color:rgba(154,115,76,.34); color:#8a6039; }
+.docking-box-review-layout {
+  display:grid; grid-template-columns:minmax(0,1.2fr) minmax(245px,.8fr); gap:14px; align-items:stretch;
+}
+.docking-box-review-visual,.docking-box-review-details { min-width:0; }
+.docking-box-review-visual {
+  padding:9px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.78);
+}
+.docking-box-review-visual svg { display:block; width:100%; height:auto; overflow:visible; }
+.docking-box-review-legend {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:8px 14px; padding:7px 2px 1px;
+  color:var(--muted); font-size:9px; font-weight:650;
+}
+.docking-box-review-legend span { display:inline-flex; align-items:center; gap:5px; }
+.docking-box-review-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; }
+.docking-legend-atom { background:var(--leaf); }
+.docking-legend-extent { border:1.5px dashed var(--leaf-light); background:transparent; }
+.docking-legend-box { border:1px solid var(--forest); border-radius:2px !important; background:var(--lime); }
+.docking-box-review-details { display:flex; flex-direction:column; gap:9px; }
+.docking-box-review-metric,.docking-box-review-stats {
+  padding:10px 11px; border:1px solid rgba(22,77,59,.10); border-radius:11px; background:rgba(255,255,255,.72);
+}
+.docking-box-review-label {
+  display:block; margin-bottom:5px; color:var(--muted); font-size:9px; font-weight:800;
+  letter-spacing:.045em; text-transform:uppercase;
+}
+.docking-box-review-ranges { display:grid; gap:4px; margin:0; }
+.docking-box-review-ranges>div { display:grid; grid-template-columns:16px minmax(0,1fr); gap:7px; align-items:baseline; }
+.docking-box-review-ranges dt { color:var(--leaf); font-size:10px; font-weight:850; }
+.docking-box-review-ranges dd {
+  margin:0; color:var(--ink); font-size:10px; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.docking-box-review-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.docking-box-review-stats>div { min-width:0; }
+.docking-box-review-stats strong {
+  display:block; color:var(--forest-deep); font-size:15px; font-weight:850;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.docking-box-review-stats .docking-box-review-stat-wide { grid-column:1/-1; padding-top:7px; border-top:1px solid var(--line); }
+@media (max-width:760px) {
+  .docking-box-review-layout { grid-template-columns:minmax(0,1fr); }
+  .docking-box-review-heading { flex-direction:column; }
+  .docking-box-review-status { max-width:100%; }
+}
+@media (max-width:480px) {
+  .docking-box-review { padding:12px; }
+  .docking-box-review-stats strong { font-size:13px; }
+  .docking-box-review-ranges dd { font-size:9px; }
+  .docking-box-review-legend { justify-content:flex-start; }
+}
