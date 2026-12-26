@@ -10,7 +10,7 @@ on this one page: BioToolsKit Dock connection, receptor/ligand selection, Vina
 settings, job progress, results, downloads and cleanup. It uses inline
 sections rather than nested modal pop-ups.
 
-The page provides **initial local structure conversion** for PDB/mmCIF/SDF/MOL2/isolated PDB-ligand/SMILES
+The page provides **guided local structure preparation** for PDB/mmCIF/SDF/MOL2/isolated PDB-ligand/SMILES
 inputs, optional local P2Rank pocket discovery, and AutoDock Vina execution.
 The current receptor and ligand conversion steps are preliminary: they do not
 constitute complete, fully validated scientific preparation.
@@ -23,7 +23,7 @@ The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` re
 
 ### Requirements
 
-- BioToolsKit Dock 0.6.0 or newer for guided receptor preparation and SDF/MOL2/isolated PDB/SMILES ligand conversion; the picker enables only formats advertised by the connected backend.
+- BioToolsKit Dock 0.7.1 or newer for guided receptor preparation, SDF/MOL2/isolated PDB/SMILES ligand conversion and PDB docking-complex exports; the picker enables only formats advertised by the connected backend.
 - BioToolsKit Dock 0.5.2 or newer plus the optional P2Rank 2.5.1 installation
   for local PDB/mmCIF pocket prediction.
 - Java 17+ and, on Windows, Git for Windows / Git Bash for P2Rank.
@@ -53,7 +53,7 @@ five-attempt limit.
 6. The page reads the Dock service's CPU capability response, configures the
    available CPU-thread limit, and lets you choose exhaustiveness, output modes
    and other Vina settings.
-7. Submit the job and review the affinity results, poses, reports and logs.
+7. Submit the job and review the affinity results, multi-model docked-poses PDB, best-affinity protein–ligand complex PDB and diagnostic logs. The structured JSON report remains local and is not included in the download list.
    AutoDock Vina does not expose a reliable completion percentage through this
    API, so the progress bar indicates activity rather than a fabricated
    percentage.
@@ -68,7 +68,7 @@ minimize with MMFF94s/UFF, then runs Meeko to create a ligand PDBQT.
 
 BioToolsKit does not yet provide dedicated validation or editing for the
 completeness/correctness of atom typing, partial charges or ligand torsion
-assignments. Dock 0.6.0 adds reviewed receptor model/chain/component selection,
+assignments. Dock 0.7.1 adds reviewed receptor model/chain/component selection,
 PDBFixer/OpenMM repair assessment, selected-pH hydrogen placement and optional
 ligand protomer/tautomer/stereochemistry enumeration. These are explicit,
 reviewable preparation steps, not a guarantee of biological correctness.
@@ -133,7 +133,7 @@ does not accept filesystem paths, shell commands or executable paths.
 
 #
 
-## Guided local structure preparation (Dock 0.6.0+)
+## Guided local structure preparation (Dock 0.7.1+)
 
 The preparation workspace keeps receptor and ligand conversion jobs independent.
 Each has its own output panel, downloads and cleanup control. Adding a generated
