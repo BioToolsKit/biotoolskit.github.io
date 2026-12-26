@@ -183,6 +183,15 @@ if (!html.includes("3dmol@2.5.5/build/3Dmol-min.js")) {
   console.error("The interactive molecular viewer must load the pinned 3Dmol.js 2.5.5 release.");
   process.exitCode = 1;
 }
+if (!html.includes('option value="original-complex" disabled>Original protein + ligand · as supplied')) {
+  console.error("The molecular viewer must expose a separate original protein + ligand view mode.");
+  process.exitCode = 1;
+}
+if (!/if \(choice === "original-complex"\)/.test(source) ||
+    !/viewer does not translate, rotate or align either file/.test(source)) {
+  console.error("The original protein + ligand view must preserve source coordinates and warn against assumed alignment.");
+  process.exitCode = 1;
+}
 if (html.includes('id="docking-box-review-plot"') ||
     source.includes("renderDockingBoxProjection") ||
     stylesheet.includes(".docking-box-review")) {
