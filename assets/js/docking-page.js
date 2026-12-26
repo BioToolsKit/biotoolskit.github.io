@@ -55,7 +55,6 @@
     "docking-center-x", "docking-center-y", "docking-center-z",
     "docking-size-x", "docking-size-y", "docking-size-z"
   ];
-  const MAX_DOCKING_BOX_CENTER = 1000;
   const MIN_DOCKING_BOX_SIZE = 1;
   const MAX_DOCKING_BOX_SIZE = 50;
 
@@ -3130,6 +3129,53 @@
     return value;
   };
 
+  const readPdbqtCoordinateExtent = async receptorFile => {
+    const content = await receptorFile.text();
+    const minimum = [Infinity, Infinity, Infinity];
+    const maximum = [-Infinity, -Infinity, -Infinity];
+    let atomCount = 0;
+
+    for (const [index, line] of content.split(/\r?\n/).entries()) {
+      if (!line.startsWith("ATOM  ") && !line.startsWith("HETATM")) continue;
+      if (line.length < 54) {
+        throw new Error("The receptor PDBQT contains an atom record with incomplete coordinate fields.");
+      }
+      const coordinates = [[30, 38], [38, 46], [46, 54]].map(([start, end]) => {
+        const field = line.slice(start, end).trim();
+        return field ? Number(field) : NaN;
+      });
+      if (!coordinates.every(Number.isFinite)) {
+        throw new Error("The receptor PDBQT contains invalid or non-finite atom coordinates (line " + (index + 1) + ").");
+      }
+      coordinates.forEach((value, axis) => {
+        minimum[axis] = Math.min(minimum[axis], value);
+        maximum[axis] = Math.max(maximum[axis], value);
+      });
+      atomCount += 1;
+    }
+
+    if (!atomCount) {
+      throw new Error("The receptor PDBQT contains no usable atom coordinates.");
+    }
+    return { minimum, maximum };
+  };
+
+  const validateDockingBoxAgainstReceptor = async (receptorFile, settings) => {
+    const extent = await readPdbqtCoordinateExtent(receptorFile);
+    const centers = [settings.center_x, settings.center_y, settings.center_z];
+    const dimensions = [settings.size_x, settings.size_y, settings.size_z];
+    for (let axis = 0; axis < 3; axis += 1) {
+      const boxMinimum = centers[axis] - dimensions[axis] / 2;
+      const boxMaximum = centers[axis] + dimensions[axis] / 2;
+      if (boxMaximum < extent.minimum[axis] || boxMinimum > extent.maximum[axis]) {
+        throw new Error(
+          "The docking box does not overlap the receptor's coordinate extent. " +
+          "Move the box to cover the receptor or use a P2Rank suggestion."
+        );
+      }
+    }
+  };
+
   const collectSettings = () => {
     const settings = {
       center_x: numericValue("docking-center-x"),
@@ -3144,10 +3190,6 @@
       energy_range: numericValue("docking-energy-range"),
       min_rmsd: numericValue("docking-min-rmsd")
     };
-    const center = [settings.center_x, settings.center_y, settings.center_z];
-    if (center.some(value => Math.abs(value) > MAX_DOCKING_BOX_CENTER)) {
-      throw new Error("Each binding-site center coordinate must be between -1000 and 1000 Å.");
-    }
     const dimensions = [settings.size_x, settings.size_y, settings.size_z];
     if (dimensions.some(value => value < MIN_DOCKING_BOX_SIZE || value > MAX_DOCKING_BOX_SIZE)) {
       throw new Error("Each binding-site box dimension must be between 1 and 50 Å.");
@@ -3206,6 +3248,7 @@
     let settings;
     try {
       settings = collectSettings();
+      await validateDockingBoxAgainstReceptor(receptor, settings);
     } catch (error) {
       setDockingFeedback(error.message, "error");
       return;
