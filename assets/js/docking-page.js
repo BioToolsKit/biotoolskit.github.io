@@ -3326,13 +3326,16 @@
     Array.from(molecularViewerSource.options).forEach(option => {
       if (option.value === "auto") return;
       const isAvailable = Boolean(available[option.value]);
-      // Keep every source visible and selectable. If its input is missing, the
-      // renderer shows the precise requirement instead of silently disabling it.
-      option.disabled = false;
+      // Keep every choice visible, but only enable sources whose required files
+      // or completed preparation outputs are actually available.
+      option.disabled = !isAvailable;
       option.dataset.available = isAvailable ? "true" : "false";
       option.title = isAvailable ? "Available — select to display this structure."
         : (unavailableReasons[option.value] || "The required structure is not available yet.");
     });
+    if (molecularViewerSource.selectedOptions[0]?.disabled) {
+      molecularViewerSource.value = "auto";
+    }
     molecularViewerFit.disabled = !molecularViewerReady;
     molecularViewerZoomIn.disabled = !molecularViewerReady;
     molecularViewerZoomOut.disabled = !molecularViewerReady;
