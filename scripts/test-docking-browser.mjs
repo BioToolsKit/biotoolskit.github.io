@@ -185,6 +185,7 @@ try {
     "docking-size-x": "15", "docking-size-y": "15", "docking-size-z": "15"
   };
   for (const [id, value] of Object.entries(values)) await page.locator("#" + id).fill(value);
+  await page.getByText("Within receptor coordinate extent", { exact: true }).waitFor();
   assert.equal(await page.locator("#docking-receptor-range-x").innerText(), "1501.00 to 1501.00 Å");
   assert.equal(await page.locator("#docking-box-review-receptor-atoms").innerText(), "1");
   assert.equal(await page.locator("#docking-box-review-atoms-inside").innerText(), "1");
@@ -200,6 +201,9 @@ try {
   // A search box placed away from the selected receptor must be rejected.
   await confirm.check();
   await page.locator("#docking-center-x").fill("1600");
+  await page.getByText("Outside receptor coordinate extent", { exact: true }).waitFor();
+  assert.equal(await page.locator("#docking-box-review-atoms-inside").innerText(), "0");
+  assert.equal(await page.locator("#docking-box-review-nearest").innerText(), "91.50 Å");
   await confirm.check();
   await page.locator("#docking-form").evaluate(form =>
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
