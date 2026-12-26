@@ -6116,3 +6116,129 @@ main .join-inner .button { font-size: 16px; }
   .docking-molecular-viewer-controls { gap: 6px; padding: 9px; }
   .docking-molecular-viewer-controls .button { flex: 1 1 auto; }
 }
+
+
+/* Dock 0.8.0: clear review state, green structure controls and compact viewer controls. */
+.docking-page-body .docking-box-confirmation {
+  color: #ef7474 !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+}
+.docking-page-body .docking-box-confirmation input {
+  accent-color: #e36b6b !important;
+}
+.docking-page-body .docking-box-confirmation.is-confirmed,
+.docking-page-body .docking-box-confirmation:has(input:checked) {
+  color: #70b7ff !important;
+}
+.docking-page-body .docking-box-confirmation.is-confirmed input,
+.docking-page-body .docking-box-confirmation:has(input:checked) input {
+  accent-color: #4b9cff !important;
+}
+
+.docking-molecular-viewer-toggle {
+  min-height: 31px !important;
+  padding: 4px 10px !important;
+  gap: 6px !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+}
+.docking-molecular-viewer-toggle-icon {
+  font-size: 12px !important;
+}
+
+.docking-molecular-toolbar > label:not(.docking-molecular-box-toggle) {
+  color: #ccebc6 !important;
+  font-size: 12px !important;
+  font-weight: 850 !important;
+}
+.docking-molecular-toolbar select {
+  min-height: 40px !important;
+  border: 1.5px solid #72ad58 !important;
+  background: #143d2c !important;
+  color: #cdebbf !important;
+  color-scheme: dark;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+}
+.docking-molecular-toolbar select:focus-visible {
+  border-color: #a5d56d !important;
+  background: #174631 !important;
+  color: #f2ffed !important;
+}
+.docking-molecular-toolbar select option {
+  background: #143d2c;
+  color: #e6f4df;
+}
+
+.docking-molecular-reference-row {
+  align-items: center !important;
+  border-color: rgba(120,184,95,.52) !important;
+  background: rgba(16,59,42,.96) !important;
+}
+.docking-molecular-reference-field {
+  color: #ccebc6 !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+}
+.docking-molecular-reference-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  vertical-align: middle !important;
+  margin: 0 0 0 7px !important;
+  padding: 2px 6px !important;
+  border-color: rgba(165,213,109,.52) !important;
+  color: #c4eb8a !important;
+  font-size: 7.5px !important;
+  line-height: 1.25 !important;
+  white-space: nowrap;
+}
+.docking-molecular-reference-row .docking-file-control {
+  min-height: 40px !important;
+  border: 1px solid #60964f !important;
+  border-radius: 8px !important;
+  background: #123b2b !important;
+  color: #e6f4df !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.13);
+}
+.docking-molecular-reference-row .docking-file-button {
+  min-height: 30px;
+  border-color: #60964f !important;
+  background: #20563a !important;
+  color: #e8f5e1 !important;
+  font-size: 10px !important;
+}
+.docking-molecular-reference-row .docking-file-name,
+.docking-molecular-reference-row .docking-file-name.has-file {
+  color: #e5f2df !important;
+  font-size: 10.5px !important;
+}
+.docking-molecular-reference-field small {
+  color: #b6d3bf !important;
+  font-size: 9px !important;
+  line-height: 1.45 !important;
+}
+.docking-molecular-reference-clear {
+  align-self: center !important;
+  min-height: 40px !important;
+  padding: 7px 13px !important;
+  margin-top: 0 !important;
+  border-color: #60964f !important;
+  background: #173d2d !important;
+  color: #d9eed3 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+}
+.docking-molecular-reference-clear:hover {
+  border-color: #a5d56d !important;
+  background: #24563b !important;
+  color: #f2ffed !important;
+}
+@media (max-width: 480px) {
+  .docking-molecular-reference-clear {
+    align-self: flex-start !important;
+  }
+}

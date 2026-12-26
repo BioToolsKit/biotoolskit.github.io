@@ -107,15 +107,27 @@ not a Vina affinity or experimental binding probability. Results and CSV/log
 artifacts are stored and processed locally. Blind docking, overlapping
 whole-protein search regions and co-crystal-ligand mapping remain future work.
 
-### Interactive molecular structure viewer (Dock 0.7.6)
+### Interactive molecular structure viewer (Dock 0.8.0)
 
 Step 03 places a compact 3D molecular viewer directly below the six binding-site
 box centre and size fields. It is collapsed by default; click **Open 3D structure
 viewer** to expand it while editing the X/Y/Z values. The WebGL viewer is
-initialized only after opening and remains idle while collapsed. It uses the
-pinned 3Dmol.js 2.5.5 browser library. Drag with the primary mouse button to rotate,
-use the mouse wheel to zoom, or use one-finger rotation and pinch zoom on
-touchscreens. Fit, zoom and quarter-turn controls are also provided.
+initialized only after opening and remains idle while collapsed.
+
+The viewer starts centred on the ligand and nearby receptor atoms, rather than
+fitting the entire protein or the Vina search-box outline. The **Fit** control
+returns to this ligand-centred pocket view. The focus selection uses a local
+8.5 Å neighbourhood around ligand atoms, and does not alter any structure
+coordinates.
+
+The binding-site review instruction is red while unchecked and changes to blue
+after confirmation. Editing any centre or size value clears the confirmation and
+returns the instruction to red.
+
+Structure and protein-display selectors use the BioToolsKit green palette with
+larger, more readable text. The viewer toggle is smaller, the original PDB
+reference row uses the site's green field styling, and its reference label and
+visualization-only tag are compactly aligned.
 
 The structure selector can show the original protein, original ligand,
 original protein and ligand together as supplied, a separate reference PDB/mmCIF
@@ -146,9 +158,9 @@ The viewer uses a compact dark canvas, cyan protein representation,
 element-coloured ligand atoms and a gold Vina box. Its selector controls use
 the BioToolsKit green palette.
 
-The pinned 3Dmol.js script is downloaded by the browser from jsDelivr. Molecular
-structure contents are read and rendered in the browser; they are not sent to
-the CDN. Docking and structure-preparation files continue to be sent only to the
+The pinned 3Dmol.js 2.5.5 script is downloaded by the browser from jsDelivr.
+Molecular structure contents are read and rendered in the browser; they are not
+sent to the CDN. Docking and structure-preparation files continue to be sent only to the
 paired local BioToolsKit Dock service at 127.0.0.1.
 
 ### Structure file inputs

@@ -51,6 +51,7 @@
   const dockingBestComplexDetail = $("docking-best-complex-detail");
   const dockingBestComplexDownload = $("docking-best-complex-download");
   const dockingBoxConfirmation = $("docking-box-confirmation");
+  const dockingBoxConfirmationLabel = dockingBoxConfirmation.closest(".docking-box-confirmation");
   const molecularViewerPanel = $("docking-molecular-review");
   const molecularViewerToggle = $("docking-molecular-viewer-toggle");
   const molecularViewerToggleLabel = $("docking-molecular-viewer-toggle-label");
@@ -226,6 +227,7 @@
   let molecularViewerRequestId = 0;
   let molecularViewerLastChoice = null;
   let molecularViewerLastSourceKeys = [];
+  let molecularViewerFocusSelection = null;
   const molecularFileTextCache = new WeakMap();
   const preparedMolecularTextCache = new Map();
   const molecularProteinResidues = [
@@ -540,6 +542,23 @@
       maxJobCpu + " threads for one docking job.";
   };
 
+  const syncDockingBoxConfirmationAppearance = () => {
+    const confirmed = dockingBoxConfirmation.checked;
+    dockingBoxConfirmationLabel?.classList.toggle("is-confirmed", confirmed);
+    dockingBoxConfirmationLabel?.style.setProperty("color", confirmed ? "#70b7ff" : "#ef7474", "important");
+    dockingBoxConfirmation.style.setProperty("accent-color", confirmed ? "#4b9cff" : "#e36b6b", "important");
+  };
+
+  dockingBoxConfirmation.addEventListener("input", syncDockingBoxConfirmationAppearance);
+  dockingBoxConfirmation.addEventListener("change", syncDockingBoxConfirmationAppearance);
+  dockingBoxConfirmation.addEventListener("click", () => {
+    window.requestAnimationFrame(syncDockingBoxConfirmationAppearance);
+  });
+  dockingForm.addEventListener("reset", () => {
+    window.requestAnimationFrame(syncDockingBoxConfirmationAppearance);
+  });
+  syncDockingBoxConfirmationAppearance();
+
   const resetDockingBoxConfirmation = () => {
     if (dockingBoxConfirmation.checked) {
       dockingBoxConfirmation.checked = false;
@@ -547,6 +566,7 @@
         "The binding-site box changed. Review the new coordinates and dimensions, then confirm them before docking."
       );
     }
+    syncDockingBoxConfirmationAppearance();
     scheduleMolecularViewerRefresh();
   };
 
@@ -3500,6 +3520,91 @@
     }
   };
 
+  const molecularViewerFocusRadiusAngstroms = 8.5;
+
+  const getMolecularViewerFocusSelection = sourceModels => {
+    const referenceEntry = sourceModels.find(entry => entry.source.kind === "reference-complex");
+    const ligandEntry = sourceModels.find(entry => entry.source.kind === "ligand");
+    const proteinEntry = sourceModels.find(entry => entry.source.kind === "protein");
+
+    let ligandModelEntry = ligandEntry || referenceEntry;
+    let ligandAtomSelection = {};
+
+    if (referenceEntry) {
+      const heteroLigandSelection = {
+        hetflag: true,
+        not: { resn: molecularWaterResidues }
+      };
+      const heteroLigandAtoms = referenceEntry.model.selectedAtoms(heteroLigandSelection);
+      if (heteroLigandAtoms.length) {
+        ligandAtomSelection = heteroLigandSelection;
+      } else {
+        const nonPolymerSelection = {
+          not: { or: [
+            { resn: molecularProteinResidues },
+            { resn: molecularWaterResidues }
+          ] }
+        };
+        const nonPolymerAtoms = referenceEntry.model.selectedAtoms(nonPolymerSelection);
+        if (nonPolymerAtoms.length) {
+          ligandAtomSelection = nonPolymerSelection;
+        }
+      }
+    }
+
+    if (!ligandModelEntry) {
+      return proteinEntry ? { model: proteinEntry.model.getID() } : {};
+    }
+
+    const ligandAtoms = ligandModelEntry.model.selectedAtoms(ligandAtomSelection);
+    const ligandCoordinates = ligandAtoms
+      .filter(atom => Number.isFinite(atom.x) && Number.isFinite(atom.y) && Number.isFinite(atom.z))
+      .map(atom => ({ x: atom.x, y: atom.y, z: atom.z }));
+
+    if (!ligandCoordinates.length) {
+      return { model: ligandModelEntry.model.getID() };
+    }
+
+    const radiusSquared = molecularViewerFocusRadiusAngstroms ** 2;
+    const isNearLigand = atom => {
+      if (!Number.isFinite(atom.x) || !Number.isFinite(atom.y) || !Number.isFinite(atom.z)) return false;
+      return ligandCoordinates.some(point => {
+        const dx = atom.x - point.x;
+        const dy = atom.y - point.y;
+        const dz = atom.z - point.z;
+        return dx * dx + dy * dy + dz * dz <= radiusSquared;
+      });
+    };
+
+    const ligandModelSelection = {
+      model: ligandModelEntry.model.getID(),
+      and: [ligandAtomSelection]
+    };
+    const focusParts = [ligandModelSelection];
+
+    if (referenceEntry) {
+      focusParts.push({
+        model: referenceEntry.model.getID(),
+        predicate: atom =>
+          molecularProteinResidues.includes(atom.resn) && isNearLigand(atom)
+      });
+    } else if (proteinEntry) {
+      focusParts.push({
+        model: proteinEntry.model.getID(),
+        predicate: isNearLigand
+      });
+    }
+
+    return focusParts.length > 1 ? { or: focusParts } : ligandModelSelection;
+  };
+
+  const fitMolecularViewerToLigand = () => {
+    if (!molecularViewerReady || !molecularViewer) return;
+    molecularViewer.zoomTo(molecularViewerFocusSelection || {});
+    molecularViewer.zoom(0.88, 140);
+    molecularViewer.render();
+  };
+
   const renderMolecularViewer = async () => {
     if (!molecularViewerReady || !molecularViewer || molecularViewerPanel.hidden) return;
     const requestId = ++molecularViewerRequestId;
@@ -3509,6 +3614,7 @@
       molecularViewer.render();
       molecularViewerLastChoice = null;
       molecularViewerLastSourceKeys = [];
+      molecularViewerFocusSelection = null;
       molecularViewerPanel.dataset.state = "empty";
       molecularViewerPlaceholder.hidden = false;
       molecularViewerPlaceholder.querySelector("strong").textContent = "Select or upload a receptor or ligand structure";
@@ -3530,6 +3636,7 @@
         sourceKeys.every((key, index) => key === molecularViewerLastSourceKeys[index]);
       const previousView = canPreserveView ? molecularViewer.getView() : null;
       molecularViewer.clear();
+      const sourceModels = [];
       const applyProteinStyle = (model, selection = { resn: molecularProteinResidues }) => {
         const proteinStyle = molecularViewerProteinStyle.value;
         if (proteinStyle === "stick") {
@@ -3550,6 +3657,7 @@
 
       sources.forEach(source => {
         const model = molecularViewer.addModel(source.data, source.format);
+        sourceModels.push({ source, model });
         if (source.kind === "protein") {
           const proteinSelection = { resn: molecularProteinResidues };
           const waterSelection = { resn: molecularWaterResidues };
@@ -3583,10 +3691,12 @@
       if (["docking-complex", "reference-pdb", "original-complex"].includes(choice)) {
         boxShown = addMolecularSearchBox();
       }
+      molecularViewerFocusSelection = getMolecularViewerFocusSelection(sourceModels);
       if (previousView) {
         molecularViewer.setView(previousView);
       } else {
-        molecularViewer.zoomTo();
+        molecularViewer.zoomTo(molecularViewerFocusSelection);
+        molecularViewer.zoom(0.88, 140);
       }
       molecularViewer.render();
       molecularViewerLastChoice = choice;
@@ -3618,6 +3728,7 @@
       molecularViewer.render();
       molecularViewerLastChoice = null;
       molecularViewerLastSourceKeys = [];
+      molecularViewerFocusSelection = null;
       molecularViewerPanel.dataset.state = "error";
       molecularViewerPlaceholder.hidden = false;
       molecularViewerPlaceholder.querySelector("strong").textContent = "Structure could not be displayed";
@@ -3700,11 +3811,7 @@
   molecularViewerSource.addEventListener("change", scheduleMolecularViewerRefresh);
   molecularViewerProteinStyle.addEventListener("change", scheduleMolecularViewerRefresh);
   molecularViewerShowBox.addEventListener("change", scheduleMolecularViewerRefresh);
-  molecularViewerFit.addEventListener("click", () => {
-    if (!molecularViewerReady || !molecularViewer) return;
-    molecularViewer.zoomTo();
-    molecularViewer.render();
-  });
+  molecularViewerFit.addEventListener("click", fitMolecularViewerToLigand);
   molecularViewerZoomIn.addEventListener("click", () => {
     if (!molecularViewerReady || !molecularViewer) return;
     molecularViewer.zoom(1.25, 160);
