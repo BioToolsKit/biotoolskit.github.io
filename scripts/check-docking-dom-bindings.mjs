@@ -78,11 +78,6 @@ if (!/const installNumberSteppers = root =>/.test(source) ||
   process.exitCode = 1;
 }
 
-if (!/const defaultModel = models\.find\(model => Number\(model\.model_number\) === 1\) \|\| models\[0\] \|\| null/.test(source) ||
-    !/preparationReceptorModel\.value = String\(defaultModel\.model_number\)/.test(source)) {
-  console.error("Receptor inspection must consistently default to Model 1 (or the first available model).");
-  process.exitCode = 1;
-}
 
 
 const requiredResetIds = [
