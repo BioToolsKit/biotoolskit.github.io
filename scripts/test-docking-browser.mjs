@@ -251,6 +251,11 @@ window.$3Dmol = {
   }
   const confirm = page.locator("#docking-box-confirmation");
   assert.equal(await confirm.isChecked(), false);
+  assert.equal(
+    await confirm.evaluate(el => getComputedStyle(el.closest(".docking-box-confirmation")).color),
+    "rgb(239, 116, 116)",
+    "the review instruction should be red until the box is confirmed"
+  );
 
   // Connect to a mocked local Dock service so the form's real browser handlers run.
   await page.locator("#runner-url").fill("http://127.0.0.1:54321");
@@ -258,6 +263,17 @@ window.$3Dmol = {
   await page.locator("#runner-connect-button").click();
   await page.getByText("BioToolsKit Dock connected", { exact: true }).waitFor();
   assert.equal(await page.locator("#docking-submit-button").isDisabled(), false);
+  await confirm.check();
+  assert.equal(
+    await confirm.evaluate(el => getComputedStyle(el.closest(".docking-box-confirmation")).color),
+    "rgb(112, 183, 255)",
+    "the review instruction should change to blue when confirmed"
+  );
+  await confirm.uncheck();
+  assert.equal(
+    await confirm.evaluate(el => getComputedStyle(el.closest(".docking-box-confirmation")).color),
+    "rgb(239, 116, 116)"
+  );
   assert.equal(await viewerToggle.isDisabled(), false);
   await viewerToggle.click();
   await page.getByText("Choose a structure to display", { exact: true }).waitFor();
@@ -346,7 +362,51 @@ window.$3Dmol = {
     "#070b12"
   );
   const selectorColor = await page.locator("#docking-molecular-source").evaluate(el => getComputedStyle(el).color);
-  assert.equal(selectorColor, "rgb(22, 77, 59)");
+  assert.equal(selectorColor, "rgb(205, 235, 191)");
+  const selectorBackground = await page.locator("#docking-molecular-source").evaluate(el => getComputedStyle(el).backgroundColor);
+  assert.equal(selectorBackground, "rgb(20, 61, 44)");
+  const selectorBorder = await page.locator("#docking-molecular-source").evaluate(el => getComputedStyle(el).borderColor);
+  assert.equal(selectorBorder, "rgb(114, 173, 88)");
+  const proteinDisplayColor = await page.locator("#docking-molecular-protein-style").evaluate(el => getComputedStyle(el).color);
+  assert.equal(proteinDisplayColor, "rgb(205, 235, 191)");
+  const originalPdbBackground = await page.locator(".docking-molecular-reference-row .docking-file-control").evaluate(el => getComputedStyle(el).backgroundColor);
+  assert.equal(originalPdbBackground, "rgb(18, 59, 43)");
+  const originalPdbTitleSize = await page.locator(".docking-molecular-reference-field").evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  const referenceTag = page.locator(".docking-molecular-reference-tag");
+  const referenceTagSize = await referenceTag.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(originalPdbTitleSize < 11 && referenceTagSize < originalPdbTitleSize);
+  assert.equal(await referenceTag.evaluate(el => getComputedStyle(el).display), "inline-flex");
+  const clearReferenceHeight = await page.locator("#docking-molecular-reference-clear").evaluate(el => el.getBoundingClientRect().height);
+  const referenceControlHeight = await page.locator(".docking-molecular-reference-row .docking-file-control").evaluate(el => el.getBoundingClientRect().height);
+  assert.ok(Math.abs(clearReferenceHeight - referenceControlHeight) <= 5, "Clear reference should align with the file control");
+  const toggleFontSize = await viewerToggle.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(toggleFontSize <= 10, "the Open 3D structure viewer button should remain compact");
+
+  const ligandFocus = await page.evaluate(() => {
+    const selection = window.__bt3dm.viewers[0].state.zoomSelections.at(-1);
+    const ligandPart = selection?.or?.find(part => part.model === 0 && Array.isArray(part.and));
+    const pocketPart = selection?.or?.find(part => typeof part.predicate === "function");
+    return {
+      ligandModelSelected: Boolean(ligandPart),
+      pocketModelSelected: pocketPart?.model ?? null,
+      nearbyProteinIncluded: pocketPart?.predicate({ resn: "ALA", x: 10, y: 10, z: 10 }) ?? false,
+      distantProteinExcluded: pocketPart ? !pocketPart.predicate({ resn: "ALA", x: 100, y: 100, z: 100 }) : false
+    };
+  });
+  assert.deepEqual(ligandFocus, {
+    ligandModelSelected: true,
+    pocketModelSelected: 0,
+    nearbyProteinIncluded: true,
+    distantProteinExcluded: true
+  }, "initial framing should focus the ligand and nearby protein, not the full structure or Vina box");
+
+  await page.locator("#docking-molecular-fit").click();
+  const fitUsesLigandFocus = await page.evaluate(() => {
+    const selection = window.__bt3dm.viewers[0].state.zoomSelections.at(-1);
+    return Boolean(selection?.or?.some(part => Array.isArray(part.and)) &&
+      selection?.or?.some(part => typeof part.predicate === "function"));
+  });
+  assert.equal(fitUsesLigandFocus, true, "Fit should return to the ligand-centred pocket view");
 
   await page.locator("#docking-molecular-zoom-in").click();
   await page.locator("#docking-molecular-rotate-right").click();
@@ -425,8 +485,17 @@ window.$3Dmol = {
 
   // A box edit after confirmation must invalidate the prior confirmation.
   await confirm.check();
+  assert.equal(
+    await confirm.evaluate(el => getComputedStyle(el.closest(".docking-box-confirmation")).color),
+    "rgb(112, 183, 255)"
+  );
   await page.locator("#docking-center-x").fill("1501.5");
   assert.equal(await confirm.isChecked(), false, "editing box coordinates clears confirmation");
+  assert.equal(
+    await confirm.evaluate(el => getComputedStyle(el.closest(".docking-box-confirmation")).color),
+    "rgb(239, 116, 116)",
+    "editing box coordinates returns the review instruction to red"
+  );
 
   // A search box placed away from the selected receptor must be rejected.
   await confirm.check();
@@ -471,7 +540,7 @@ window.$3Dmol = {
   assert.equal(dockingPostCount, 1, "a reviewed and confirmed box should submit exactly one job");
 
   assert.deepEqual(pageErrors, [], "the Docking Studio should not produce uncaught browser errors");
-  console.log("Passed: homepage availability, blank initial box, runner pairing, original SDF ligand rendering, original complex PDB reference upload and protein/heteroatom styling, black viewer background and green selector styling, interactive viewer zoom/rotation, docking PDBQT pair rendering, gold Vina search-box overlay, camera preservation, receptor-coordinate overlap, box dimensions, confirmation reset, and confirmed local job submission.");
+  console.log("Passed: homepage availability, blank initial box, red/blue review confirmation state, compact Step 03 viewer toggle, original SDF and PDB ligand rendering, green selector/file-control styling, aligned reference clear control, ligand-centred pocket zoom and Fit, interactive viewer controls, docking PDBQT pair rendering, gold Vina search-box overlay, camera preservation, receptor-coordinate overlap, box dimensions, confirmation reset, and local job submission.");
   await context.close();
 } catch (error) {
   console.error("Dock browser regression check failed:", error);
