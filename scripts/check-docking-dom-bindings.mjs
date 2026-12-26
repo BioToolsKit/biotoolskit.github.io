@@ -1,0 +1,32 @@
+import { readFileSync } from "node:fs";
+
+const source = readFileSync("assets/js/docking-page.js", "utf8");
+const html = readFileSync("molecular-docking.html", "utf8");
+
+const identifierPattern = /\b(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
+const declarationPattern = /\b(?:const|let|var|function)\s+(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
+const uiIdentifiers = new Set(Array.from(source.matchAll(identifierPattern), match => match[1]));
+const declaredIdentifiers = new Set(Array.from(source.matchAll(declarationPattern), match => match[1]));
+const missing = Array.from(uiIdentifiers).filter(name => !declaredIdentifiers.has(name));
+
+if (missing.length) {
+  console.error("Undeclared Dock preparation UI identifiers:");
+  for (const name of missing.sort()) console.error(" - " + name);
+  process.exitCode = 1;
+}
+
+const bindingPattern = /\bconst\s+(preparation(?:Receptor|Ligand)[A-Z]\w*)\s*=\s*\$\(["']([^"']+)["']\)/g;
+const bindings = Array.from(source.matchAll(bindingPattern));
+const missingElements = bindings
+  .filter(match => !html.includes('id="' + match[2] + '"') && !html.includes("id='" + match[2] + "'"))
+  .map(match => ({ name: match[1], id: match[2] }));
+
+if (missingElements.length) {
+  console.error("Dock preparation bindings refer to missing HTML elements:");
+  for (const item of missingElements) console.error(" - " + item.name + " -> #" + item.id);
+  process.exitCode = 1;
+}
+
+if (!process.exitCode) {
+  console.log("Validated " + uiIdentifiers.size + " Dock preparation identifiers and " + bindings.length + " DOM bindings.");
+}
