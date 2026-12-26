@@ -543,10 +543,17 @@
   };
 
   const syncDockingBoxConfirmationAppearance = () => {
-    dockingBoxConfirmationLabel?.classList.toggle("is-confirmed", dockingBoxConfirmation.checked);
+    const confirmed = dockingBoxConfirmation.checked;
+    dockingBoxConfirmationLabel?.classList.toggle("is-confirmed", confirmed);
+    dockingBoxConfirmationLabel?.style.setProperty("color", confirmed ? "#70b7ff" : "#ef7474", "important");
+    dockingBoxConfirmation.style.setProperty("accent-color", confirmed ? "#4b9cff" : "#e36b6b", "important");
   };
 
+  dockingBoxConfirmation.addEventListener("input", syncDockingBoxConfirmationAppearance);
   dockingBoxConfirmation.addEventListener("change", syncDockingBoxConfirmationAppearance);
+  dockingBoxConfirmation.addEventListener("click", () => {
+    window.requestAnimationFrame(syncDockingBoxConfirmationAppearance);
+  });
   dockingForm.addEventListener("reset", () => {
     window.requestAnimationFrame(syncDockingBoxConfirmationAppearance);
   });
