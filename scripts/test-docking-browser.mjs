@@ -64,7 +64,7 @@ try {
 window.__bt3dm = { viewers: [] };
 window.$3Dmol = {
   createViewer(container) {
-    const state = { models: [], boxes: [], lines: [], zooms: 0, rotations: 0, renders: 0, viewRestores: 0 };
+    const state = { models: [], boxes: [], lines: [], zooms: 0, rotations: 0, renders: 0, viewRestores: 0, zoomSelections: [] };
     const canvas = document.createElement("canvas");
     canvas.dataset.testMolecularCanvas = "true";
     canvas.style.width = "100%";
@@ -80,14 +80,40 @@ window.$3Dmol = {
         state.lines = [];
       },
       addModel(data, format) {
+        const atoms = data.split(/\\r?\\n/).filter(line =>
+          line.startsWith("ATOM  ") || line.startsWith("HETATM")
+        ).map(line => ({
+          record: line.slice(0, 6).trim(),
+          hetflag: line.startsWith("HETATM"),
+          resn: line.slice(17, 20).trim(),
+          chain: line.slice(21, 22).trim(),
+          resi: line.slice(22, 26).trim(),
+          elem: line.slice(76, 78).trim() || line.slice(12, 16).trim().replace(/[0-9]/g, "").slice(0, 1),
+          x: Number(line.slice(30, 38)),
+          y: Number(line.slice(38, 46)),
+          z: Number(line.slice(46, 54))
+        }));
         const model = {
           data, format, style: null, styleCalls: [], elementColors: null,
+          getID() { return state.models.indexOf(this); },
           selectedAtoms(selection = {}) {
-            const proteinMatch = /(?:ALA|ARG|ASN|ASP|CYS|GLU|GLN|GLY|HIS|ILE|LEU|LYS|MET|PHE|PRO|SER|THR|TRP|TYR|VAL)/.test(data);
-            const heteroMatch = /HETATM/.test(data);
-            if (selection.resn) return proteinMatch ? [{}] : [];
-            if (selection.not) return heteroMatch || !proteinMatch ? [{}] : [];
-            return [{}];
+            const matches = (atom, spec) => {
+              if (!spec || !Object.keys(spec).length) return true;
+              if (spec.or) return spec.or.some(item => matches(atom, item));
+              if (spec.and) return spec.and.every(item => matches(atom, item));
+              if (spec.not && matches(atom, spec.not)) return false;
+              if (spec.hetflag !== undefined && atom.hetflag !== spec.hetflag) return false;
+              if (spec.resn !== undefined) {
+                const allowed = Array.isArray(spec.resn) ? spec.resn : [spec.resn];
+                if (!allowed.includes(atom.resn)) return false;
+              }
+              if (spec.predicate && !spec.predicate(atom)) return false;
+              return true;
+            };
+            return atoms.filter(atom =>
+              Number.isFinite(atom.x) && Number.isFinite(atom.y) && Number.isFinite(atom.z) &&
+              matches(atom, selection)
+            );
           },
           setStyle(selection, style, add = false) { this.styleCalls.push({ selection, style, add }); this.style = style; },
           setColorByElement(selection, colors) { this.elementColors = { selection, colors }; }
@@ -97,7 +123,7 @@ window.$3Dmol = {
       },
       addBox(spec) { state.boxes.push(spec); },
       addLine(spec) { state.lines.push(spec); },
-      zoomTo() { state.zooms += 1; },
+      zoomTo(selection = {}) { state.zooms += 1; state.zoomSelections.push(selection); },
       zoom() { state.zooms += 1; },
       rotate() { state.rotations += 1; },
       render() { state.renders += 1; },
