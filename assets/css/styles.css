@@ -5848,6 +5848,9 @@ main .join-inner .button { font-size: 16px; }
   accent-color: #a5d56d;
 }
 .docking-molecular-reference-row {
+  display: flex;
+  align-items: end;
+  gap: 12px;
   margin: 0 0 13px;
   padding: 12px 13px;
   border: 1px solid rgba(120,184,95,.35);
@@ -5856,6 +5859,8 @@ main .join-inner .button { font-size: 16px; }
 }
 .docking-molecular-reference-field {
   display: block;
+  flex: 1 1 auto;
+  min-width: 0;
   color: #c5e9c1;
   font-size: 10px;
   font-weight: 850;
@@ -5894,6 +5899,21 @@ main .join-inner .button { font-size: 16px; }
   font-size: 10px;
   font-weight: 550;
   line-height: 1.5;
+}
+.docking-molecular-reference-clear {
+  flex: 0 0 auto;
+  min-height: 38px;
+  border: 1px solid #547a5a !important;
+  border-radius: 8px;
+  background: #1b2a25 !important;
+  color: #c5e9c1 !important;
+  font-size: 10px;
+  font-weight: 800;
+}
+.docking-molecular-reference-clear:hover {
+  border-color: #a5d56d !important;
+  background: #263c30 !important;
+  color: #efffe6 !important;
 }
 .docking-molecular-viewer-shell {
   overflow: hidden;
@@ -6037,6 +6057,8 @@ main .join-inner .button { font-size: 16px; }
 }
 @media (max-width: 760px) {
   .docking-molecular-review { padding: 15px; }
+  .docking-molecular-reference-row { flex-wrap: wrap; }
+  .docking-molecular-reference-clear { margin-left: auto; }
   .docking-molecular-review-head { flex-direction: column; }
   .docking-molecular-review-badge { max-width: 100%; }
   .docking-molecular-viewer { height: 470px; min-height: 330px; }
@@ -6048,6 +6070,8 @@ main .join-inner .button { font-size: 16px; }
   .docking-molecular-viewer { height: 390px; min-height: 300px; }
   .docking-molecular-toolbar > label:not(.docking-molecular-box-toggle) { flex-basis: 100%; }
   .docking-molecular-box-toggle { width: 100%; }
+  .docking-molecular-reference-row { align-items: stretch; flex-direction: column; }
+  .docking-molecular-reference-clear { margin-left: 0; align-self: flex-start; }
   .docking-molecular-viewer-controls { gap: 6px; padding: 9px; }
   .docking-molecular-viewer-controls .button { flex: 1 1 auto; }
 }
