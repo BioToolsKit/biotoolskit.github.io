@@ -327,6 +327,13 @@
       pocketBusy || pocketJobInProgress || !dockingSession;
     preparationReceptorFields.disabled = disabled;
     preparationLigandFields.disabled = disabled;
+    // The receptor submit button starts disabled in the HTML. A disabled
+    // attribute on the button is independent of its containing fieldset, so
+    // explicitly gate it on both runner availability and completed review.
+    preparationReceptorSubmit.disabled =
+      disabled || !receptorInspection || !receptorRepairReady;
+    preparationLigandSubmit.disabled =
+      disabled || !ligandInspectionReady;
     updatePocketControls();
   };
 
