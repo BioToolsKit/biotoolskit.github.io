@@ -52,6 +52,8 @@
   const dockingBestComplexDownload = $("docking-best-complex-download");
   const dockingBoxConfirmation = $("docking-box-confirmation");
   const molecularViewerPanel = $("docking-molecular-review");
+  const molecularViewerToggle = $("docking-molecular-viewer-toggle");
+  const molecularViewerToggleLabel = $("docking-molecular-viewer-toggle-label");
   const molecularViewerCanvas = $("docking-molecule-canvas");
   const molecularViewerPlaceholder = $("docking-molecule-placeholder");
   const molecularViewerStatus = $("docking-molecular-review-status");
@@ -3465,6 +3467,7 @@
   };
 
   const initializeMolecularViewer = () => {
+    if (molecularViewerReady && molecularViewer) return;
     if (!window.$3Dmol || typeof window.$3Dmol.createViewer !== "function") {
       setMolecularViewerStatus("3D viewer library unavailable", "error");
       molecularViewerPlaceholder.hidden = false;
@@ -3498,7 +3501,7 @@
   };
 
   const renderMolecularViewer = async () => {
-    if (!molecularViewerReady || !molecularViewer) return;
+    if (!molecularViewerReady || !molecularViewer || molecularViewerPanel.hidden) return;
     const requestId = ++molecularViewerRequestId;
     const choice = getMolecularViewerChoice();
     if (choice === "auto") {
@@ -3671,6 +3674,29 @@
     scheduleMolecularViewerRefresh();
   });
 
+  molecularViewerToggle.addEventListener("click", () => {
+    const shouldOpen = molecularViewerPanel.hidden;
+    if (!shouldOpen) {
+      molecularViewerPanel.hidden = true;
+      molecularViewerToggle.setAttribute("aria-expanded", "false");
+      molecularViewerToggleLabel.textContent = "Open 3D structure viewer";
+      molecularViewerRequestId += 1;
+      return;
+    }
+
+    molecularViewerPanel.hidden = false;
+    molecularViewerToggle.setAttribute("aria-expanded", "true");
+    molecularViewerToggleLabel.textContent = "Close 3D structure viewer";
+    initializeMolecularViewer();
+    updateMolecularViewerAvailability();
+    window.requestAnimationFrame(() => {
+      if (!molecularViewerPanel.hidden && molecularViewerReady && molecularViewer) {
+        molecularViewer.resize();
+        scheduleMolecularViewerRefresh();
+      }
+    });
+  });
+
   molecularViewerSource.addEventListener("change", scheduleMolecularViewerRefresh);
   molecularViewerProteinStyle.addEventListener("change", scheduleMolecularViewerRefresh);
   molecularViewerShowBox.addEventListener("change", scheduleMolecularViewerRefresh);
@@ -3700,9 +3726,7 @@
     molecularViewer.render();
   });
 
-  initializeMolecularViewer();
   updateMolecularViewerAvailability();
-  scheduleMolecularViewerRefresh();
 
   const validateDockingBoxAgainstReceptor = async (receptorFile, settings) => {
     const extent = await ensureDockingReceptorGeometry(receptorFile);
