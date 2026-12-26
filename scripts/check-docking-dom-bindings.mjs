@@ -224,9 +224,10 @@ if (!/option value="original-receptor"(?! disabled)/.test(html) ||
     !/option value="docking-complex"(?! disabled)/.test(html) ||
     !/option value="docking-receptor"(?! disabled)/.test(html) ||
     !/option value="docking-ligand"(?! disabled)/.test(html) ||
-    !/option\.disabled = false/.test(source) ||
-    !/option\.dataset\.available = isAvailable \? "true" : "false"/.test(source)) {
-  console.error("All molecular viewer structure sources must remain visible and selectable with live availability guidance.");
+    !/option\.disabled = !isAvailable/.test(source) ||
+    !/option\.dataset\.available = isAvailable \? "true" : "false"/.test(source) ||
+    !/if \(molecularViewerSource\.selectedOptions\[0\]\?\.disabled\)[\s\S]*?molecularViewerSource\.value = "auto"/.test(source)) {
+  console.error("All molecular viewer structure sources must remain visible, with selection enabled only when their inputs are available.");
   process.exitCode = 1;
 }
 if (!/if \(choice === "original-complex"\)/.test(source) ||
@@ -238,10 +239,14 @@ if (!/if \(choice === "original-complex"\)/.test(source) ||
   console.error("The molecular viewer must preserve reference coordinates, colour ligand atoms by element, and use the dark viewer palette.");
   process.exitCode = 1;
 }
-if (!html.includes("GUIDED PREPARATION · DOCK 0.8.1") ||
-    !html.includes("styles.css?v=dock081-viewer-alignment-20261226") ||
-    !html.includes("docking-page.js?v=dock081-source-options-20261226")) {
-  console.error("Dock 0.8.1 must expose its release label and cache-busted viewer assets.");
+if (!html.includes("GUIDED PREPARATION · DOCK 0.8.2") ||
+    !html.includes("styles.css?v=dock082-conformer-label-20261226") ||
+    !html.includes("docking-page.js?v=dock082-conformer-label-20261226")) {
+  console.error("Dock 0.8.2 must expose its release label and cache-busted viewer assets.");
+  process.exitCode = 1;
+}
+if (!html.includes('<label class="docking-preparation-select-label" for="preparation-ligand-seed">Conformer seed')) {
+  console.error("The Conformer seed label must use the same typography class as Meeko charge model.");
   process.exitCode = 1;
 }
 if (!/syncDockingBoxConfirmationAppearance/.test(source) ||
