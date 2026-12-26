@@ -5532,3 +5532,69 @@ main .join-inner .button { font-size: 16px; }
   color: #d1e0c8;
   box-shadow: none;
 }
+
+
+/* Dock 0.6 control consistency: reuse Step 03 steppers for all Step 02 number inputs. */
+.docking-preparation-section .docking-number-control {
+  margin-top: 7px;
+}
+.docking-preparation-section .docking-number-control > input[type="number"] {
+  padding-right: 54px;
+}
+.docking-preparation-section .docking-number-steppers {
+  right: 8px;
+}
+
+/* Single-choice dropdowns use one compact BioToolsKit chevron, inset from the edge. */
+.docking-preparation-section .docking-preparation-select-label select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23bce992' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 12px 8px;
+}
+.docking-preparation-section .docking-preparation-select-label select:not([multiple]):disabled {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%239ab79a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* The chain multi-select uses a tinted scrollbar track instead of the global black track. */
+.docking-preparation-section .docking-structure-review select[multiple] {
+  scrollbar-color: #5e9160 rgba(18, 53, 35, .55);
+  scrollbar-width: thin;
+}
+.docking-preparation-section .docking-structure-review select[multiple]::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.docking-preparation-section .docking-structure-review select[multiple]::-webkit-scrollbar-track {
+  border-radius: 8px;
+  background: rgba(18, 53, 35, .55);
+}
+.docking-preparation-section .docking-structure-review select[multiple]::-webkit-scrollbar-thumb {
+  border: 1px solid rgba(177, 226, 151, .18);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #638f5f, #416f4d);
+}
+
+/* Shorten the divider under the P2Rank disclosure heading. */
+.docking-page-body .docking-pocket-disclosure-content {
+  position: relative;
+  margin-top: 17px;
+  padding-top: 0;
+  border-top: 0;
+}
+.docking-page-body .docking-pocket-disclosure-content::before {
+  content: "";
+  display: block;
+  width: min(76%, 760px);
+  height: 1px;
+  margin: 0 auto 17px;
+  background: rgba(145, 204, 115, .24);
+}
+@media (max-width: 680px) {
+  .docking-page-body .docking-pocket-disclosure-content::before {
+    width: 90%;
+  }
+}
