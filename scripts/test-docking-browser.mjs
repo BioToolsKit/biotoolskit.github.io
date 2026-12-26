@@ -97,7 +97,7 @@ try {
           api_version: 1,
           stage: "job_execution_v1",
           job_submission_enabled: true,
-          runner_version: "0.7.2",
+          runner_version: "0.7.3",
           resources: { logical_cpu_count: 8, max_job_cpu: 8 },
           preparation_submission_enabled: true,
           pocket_prediction_enabled: false,
@@ -168,7 +168,11 @@ try {
   await page.getByText("BioToolsKit Dock connected", { exact: true }).waitFor();
   assert.equal(await page.locator("#docking-submit-button").isDisabled(), false);
 
-  const atom = "ATOM      1  C   LIG A   1       1.000   2.000   3.000  1.00  0.00     0.000 C\nEND\n";
+  const receptorAtom = (x, y, z) =>
+    "ATOM      1 C    LIG A   1    " +
+    [x, y, z].map(value => Number(value).toFixed(3).padStart(8, " ")).join("") +
+    "  1.00  0.00     0.000 C\nEND\n";
+  const atom = receptorAtom(1501, 1502, 1503);
   await page.locator("#docking-receptor-file").setInputFiles({
     name: "receptor.pdbqt", mimeType: "text/plain", buffer: Buffer.from(atom)
   });
@@ -177,15 +181,29 @@ try {
   });
 
   const values = {
-    "docking-center-x": "1", "docking-center-y": "2", "docking-center-z": "3",
+    "docking-center-x": "1501", "docking-center-y": "1502", "docking-center-z": "1503",
     "docking-size-x": "15", "docking-size-y": "15", "docking-size-z": "15"
   };
   for (const [id, value] of Object.entries(values)) await page.locator("#" + id).fill(value);
 
   // A box edit after confirmation must invalidate the prior confirmation.
   await confirm.check();
-  await page.locator("#docking-center-x").fill("1.5");
+  await page.locator("#docking-center-x").fill("1501.5");
   assert.equal(await confirm.isChecked(), false, "editing box coordinates clears confirmation");
+
+  // A search box placed away from the selected receptor must be rejected.
+  await confirm.check();
+  await page.locator("#docking-center-x").fill("1600");
+  await confirm.check();
+  await page.locator("#docking-form").evaluate(form =>
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
+  );
+  await page.getByText(
+    "The docking box does not overlap the receptor's coordinate extent. Move the box to cover the receptor or use a P2Rank suggestion.",
+    { exact: true }
+  ).waitFor();
+  assert.equal(dockingPostCount, 0, "boxes outside receptor coordinates must never be submitted");
+  await page.locator("#docking-center-x").fill("1501");
 
   // The browser-side settings validator must reject out-of-range dimensions.
   await page.locator("#docking-size-x").fill("51");
@@ -216,7 +234,7 @@ try {
   assert.equal(dockingPostCount, 1, "a reviewed and confirmed box should submit exactly one job");
 
   assert.deepEqual(pageErrors, [], "the Docking Studio should not produce uncaught browser errors");
-  console.log("Passed: homepage availability, blank initial box, runner pairing, box bounds, confirmation reset, and confirmed local job submission.");
+  console.log("Passed: homepage availability, blank initial box, runner pairing, receptor-coordinate overlap, translated coordinates, box dimensions, confirmation reset, and confirmed local job submission.");
   await context.close();
 } catch (error) {
   console.error("Dock browser regression check failed:", error);
