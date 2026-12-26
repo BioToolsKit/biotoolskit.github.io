@@ -155,6 +155,13 @@
   let preparationClockTimer = null;
   let preparationStartedAtMs = null;
   let preparationDownloadUrls = { receptor: [], ligand: [] };
+  let receptorInspection = null;
+  let receptorRepairReady = false;
+  let ligandInspection = null;
+  let ligandInspectionReady = false;
+  let ligandStateCandidates = [];
+  let ligandChosenCandidateId = null;
+  let ligandEnumerationSupported = false;
   let pocketSupported = false;
   let pocketBusy = false;
   let pocketJobInProgress = false;
@@ -333,6 +340,14 @@
       operations.has("prepare_receptor") &&
       operations.has("prepare_ligand") &&
       operations.has("preparation_status")
+    );
+    const structureTools = capabilities && capabilities.structure_tools
+      ? capabilities.structure_tools
+      : {};
+    ligandEnumerationSupported = Boolean(
+      capabilities &&
+      structureTools.ligand_state_enumeration_enabled === true &&
+      operations.has("enumerate_ligand_states")
     );
     updatePreparationControls();
     setPocketAvailability(capabilities);
