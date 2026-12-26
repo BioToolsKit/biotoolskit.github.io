@@ -613,7 +613,61 @@ biotoolskit-dock check --pocket</code></pre>
           </div>
         </div>
 
-        <section class="docking-molecular-review" id="docking-molecular-review" aria-labelledby="docking-molecular-review-title">
+        <form id="docking-form" class="docking-form">
+          <fieldset id="docking-form-fields" disabled>
+            <div class="docking-form-section">
+              <h3>1. Structure files</h3>
+              <div class="docking-file-grid">
+                <label class="docking-file-field" for="docking-receptor-file">Receptor input
+                  <input class="docking-file-input" id="docking-receptor-file" type="file" accept=".pdbqt" required>
+                  <span class="docking-file-control" aria-hidden="true">
+                    <span class="docking-file-button">Browse files</span>
+                    <span class="docking-file-name" id="docking-receptor-filename">No file selected</span>
+                  </span>
+                  <small>PDBQT input. Auto-filled when you add the protein output from Step 02, or choose an existing file. Maximum 8 MiB.</small>
+                </label>
+                <label class="docking-file-field" for="docking-ligand-file">Ligand input
+                  <input class="docking-file-input" id="docking-ligand-file" type="file" accept=".pdbqt" required>
+                  <span class="docking-file-control" aria-hidden="true">
+                    <span class="docking-file-button">Browse files</span>
+                    <span class="docking-file-name" id="docking-ligand-filename">No file selected</span>
+                  </span>
+                  <small>PDBQT input. Auto-filled when you add the ligand output from Step 02, or choose an existing file. Maximum 8 MiB; combined inputs maximum 12 MiB.</small>
+                </label>
+              </div>
+            </div>
+
+            <div class="docking-form-section">
+              <h3>2. Binding-site box (Å)</h3>
+              <p class="docking-form-hint">Enter a scientifically reviewed search region, or apply a suggested P2Rank box from Step 02. No default coordinates are supplied.</p>
+              <div class="docking-number-grid">
+                <label for="docking-center-x">Center X
+                  <input id="docking-center-x" type="number" step="any" placeholder="Enter X" required>
+                </label>
+                <label for="docking-center-y">Center Y
+                  <input id="docking-center-y" type="number" step="any" placeholder="Enter Y" required>
+                </label>
+                <label for="docking-center-z">Center Z
+                  <input id="docking-center-z" type="number" step="any" placeholder="Enter Z" required>
+                </label>
+                <label for="docking-size-x">Size X
+                  <input id="docking-size-x" type="number" step="any" min="1" max="50" placeholder="Size X" required>
+                </label>
+                <label for="docking-size-y">Size Y
+                  <input id="docking-size-y" type="number" step="any" min="1" max="50" placeholder="Size Y" required>
+                </label>
+                <label for="docking-size-z">Size Z
+                  <input id="docking-size-z" type="number" step="any" min="1" max="50" placeholder="Size Z" required>
+                </label>
+              </div>
+              <div class="docking-molecular-viewer-toggle-row">
+                <button class="button button-quiet docking-molecular-viewer-toggle" id="docking-molecular-viewer-toggle" type="button" aria-expanded="false" aria-controls="docking-molecular-review">
+                  <span class="docking-molecular-viewer-toggle-icon" aria-hidden="true">◎</span>
+                  Open 3D structure viewer
+                </button>
+                <span class="docking-molecular-viewer-toggle-hint">Open to inspect the protein, ligand and live Vina box while editing the coordinates above.</span>
+              </div>
+              <section class="docking-molecular-review" id="docking-molecular-review" aria-labelledby="docking-molecular-review-title" hidden>
           <div class="docking-molecular-review-head">
             <div>
               <div class="eyebrow eyebrow-muted">INTERACTIVE MOLECULAR VIEWER · LOCAL STRUCTURES</div>
@@ -691,54 +745,6 @@ biotoolskit-dock check --pocket</code></pre>
             PDBQT does not store explicit ligand bond-order information, so its displayed connectivity can be inferred and may look different from the original molecule. Load the original complex PDB above, or use an original SDF/MOL2 ligand, to inspect the source structure. PDB files only preserve explicit connectivity when it is present in the file (for example, CONECT records). The viewer never translates or aligns structures automatically.
           </p>
         </section>
-
-        <form id="docking-form" class="docking-form">
-          <fieldset id="docking-form-fields" disabled>
-            <div class="docking-form-section">
-              <h3>1. Structure files</h3>
-              <div class="docking-file-grid">
-                <label class="docking-file-field" for="docking-receptor-file">Receptor input
-                  <input class="docking-file-input" id="docking-receptor-file" type="file" accept=".pdbqt" required>
-                  <span class="docking-file-control" aria-hidden="true">
-                    <span class="docking-file-button">Browse files</span>
-                    <span class="docking-file-name" id="docking-receptor-filename">No file selected</span>
-                  </span>
-                  <small>PDBQT input. Auto-filled when you add the protein output from Step 02, or choose an existing file. Maximum 8 MiB.</small>
-                </label>
-                <label class="docking-file-field" for="docking-ligand-file">Ligand input
-                  <input class="docking-file-input" id="docking-ligand-file" type="file" accept=".pdbqt" required>
-                  <span class="docking-file-control" aria-hidden="true">
-                    <span class="docking-file-button">Browse files</span>
-                    <span class="docking-file-name" id="docking-ligand-filename">No file selected</span>
-                  </span>
-                  <small>PDBQT input. Auto-filled when you add the ligand output from Step 02, or choose an existing file. Maximum 8 MiB; combined inputs maximum 12 MiB.</small>
-                </label>
-              </div>
-            </div>
-
-            <div class="docking-form-section">
-              <h3>2. Binding-site box (Å)</h3>
-              <p class="docking-form-hint">Enter a scientifically reviewed search region, or apply a suggested P2Rank box from Step 02. No default coordinates are supplied.</p>
-              <div class="docking-number-grid">
-                <label for="docking-center-x">Center X
-                  <input id="docking-center-x" type="number" step="any" placeholder="Enter X" required>
-                </label>
-                <label for="docking-center-y">Center Y
-                  <input id="docking-center-y" type="number" step="any" placeholder="Enter Y" required>
-                </label>
-                <label for="docking-center-z">Center Z
-                  <input id="docking-center-z" type="number" step="any" placeholder="Enter Z" required>
-                </label>
-                <label for="docking-size-x">Size X
-                  <input id="docking-size-x" type="number" step="any" min="1" max="50" placeholder="Size X" required>
-                </label>
-                <label for="docking-size-y">Size Y
-                  <input id="docking-size-y" type="number" step="any" min="1" max="50" placeholder="Size Y" required>
-                </label>
-                <label for="docking-size-z">Size Z
-                  <input id="docking-size-z" type="number" step="any" min="1" max="50" placeholder="Size Z" required>
-                </label>
-              </div>
               <label class="docking-preparation-checkbox docking-box-confirmation" for="docking-box-confirmation">
                 <input id="docking-box-confirmation" type="checkbox">
                 I have reviewed this binding-site box against the selected protein and ligand.
