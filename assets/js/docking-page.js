@@ -51,6 +51,9 @@
   const preparationReceptorSubmit = $("preparation-receptor-submit");
   const preparationReceptorFilename = $("preparation-receptor-filename");
   const preparationReceptorInspect = $("preparation-receptor-inspect");
+  const preparationReceptorInspectStatus = $("preparation-receptor-inspect-status");
+  const preparationReceptorAssessStatus = $("preparation-receptor-assess-status");
+  const preparationReceptorSubmitStatus = $("preparation-receptor-submit-status");
   const preparationReceptorInspection = $("preparation-receptor-inspection");
   const preparationReceptorSummary = $("preparation-receptor-summary");
   const preparationReceptorModel = $("preparation-receptor-model");
@@ -79,6 +82,10 @@
   const preparationLigandSmiles = $("preparation-ligand-smiles");
   const preparationLigandName = $("preparation-ligand-name");
   const preparationLigandInspect = $("preparation-ligand-inspect");
+  const preparationLigandInspectStatus = $("preparation-ligand-inspect-status");
+  const preparationLigandEnumerateStatus = $("preparation-ligand-enumerate-status");
+  const preparationLigandUseStateStatus = $("preparation-ligand-use-state-status");
+  const preparationLigandSubmitStatus = $("preparation-ligand-submit-status");
   const preparationLigandInspection = $("preparation-ligand-inspection");
   const preparationLigandSummary = $("preparation-ligand-summary");
   const preparationLigandEnumerate = $("preparation-ligand-enumerate");
@@ -320,6 +327,16 @@
     pocketInstallInstructions.hidden = pocketSupported;
     updatePocketControls();
   };
+
+  const setPreparationActionStatus = (element, message = "", state = "success") => {
+    if (!element) return;
+    element.textContent = message;
+    element.dataset.state = state;
+    element.hidden = !message;
+  };
+
+  const preparationSubmitStatus = role =>
+    role === "receptor" ? preparationReceptorSubmitStatus : preparationLigandSubmitStatus;
 
   const updatePreparationControls = () => {
     const disabled =
@@ -1333,6 +1350,7 @@
 
     const mismatch = preparationJobMismatch(job, role);
     if (mismatch) {
+      setPreparationActionStatus(preparationSubmitStatus(role), "Failed", "error");
       preparationProgressFill.setAttribute("aria-valuetext", "Preparation result did not match the requested structure type");
       preparationProgressTitle.textContent = "Structure-type mismatch";
       preparationProgressDetail.textContent = mismatch;
@@ -1377,6 +1395,7 @@
     stopPreparationClock(job.elapsed_seconds);
     renderPreparationResult(job, role);
     if (job.status === "completed") {
+      setPreparationActionStatus(preparationSubmitStatus(role), "Prepared");
       preparationProgressTrack.classList.add("is-complete");
       preparationProgressFill.setAttribute("aria-valuenow", "100");
       preparationProgressFill.setAttribute("aria-valuetext", "Initial structure conversion completed");
@@ -1386,6 +1405,7 @@
       preparationFeedback.dataset.state = "success";
       preparationTransferControl(role).textContent = "";
     } else {
+      setPreparationActionStatus(preparationSubmitStatus(role), "Failed", "error");
       preparationProgressTrack.classList.add("is-stopped");
       preparationProgressFill.setAttribute("aria-valuetext", "Structure conversion failed");
       preparationProgressTitle.textContent = "Initial " + roleLabel + " conversion failed";
@@ -1503,6 +1523,7 @@
       preparationFeedback.dataset.state = "error";
       return;
     }
+    setPreparationActionStatus(preparationSubmitStatus(role), "Preparing…", "working");
     preparationBusy = true;
     activePreparationRole = role;
     activePreparationId = null;
@@ -1545,6 +1566,7 @@
       }
       preparationProgressPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (error) {
+      setPreparationActionStatus(preparationSubmitStatus(role), "Failed", "error");
       preparationBusy = false;
       activePreparationId = null;
       activePreparationRole = null;
@@ -1632,6 +1654,8 @@
 
   const resetReceptorRepairReview = message => {
     receptorRepairReady = false;
+    setPreparationActionStatus(preparationReceptorAssessStatus);
+    setPreparationActionStatus(preparationReceptorSubmitStatus);
     preparationReceptorRepairDetails.replaceChildren();
     preparationReceptorRepairDetails.hidden = true;
     preparationReceptorRepairPreview.textContent = message || "Select a model and chains, then assess the repair proposals before starting preparation.";
@@ -1766,6 +1790,9 @@
       ? file.name + " · " + formatFileSize(file.size)
       : "No file selected";
     preparationReceptorFilename.classList.toggle("has-file", Boolean(file));
+    setPreparationActionStatus(preparationReceptorInspectStatus);
+    setPreparationActionStatus(preparationReceptorAssessStatus);
+    setPreparationActionStatus(preparationReceptorSubmitStatus);
     receptorInspection = null;
     receptorRepairReady = false;
     preparationReceptorInspection.hidden = true;
@@ -1776,6 +1803,7 @@
   });
 
   preparationReceptorInspect.addEventListener("click", async () => {
+    setPreparationActionStatus(preparationReceptorInspectStatus, "Inspecting…", "working");
     preparationReceptorInspect.disabled = true;
     preparationReceptorInspect.textContent = "Inspecting structure…";
     preparationReceptorSummary.textContent = "Reading the original coordinates and building a structural inventory…";
@@ -1786,7 +1814,9 @@
       if (warnings.length) {
         preparationReceptorSummary.textContent += " Warnings: " + warnings.join(" ");
       }
+      setPreparationActionStatus(preparationReceptorInspectStatus, "Inspected");
     } catch (error) {
+      setPreparationActionStatus(preparationReceptorInspectStatus, "Failed", "error");
       receptorInspection = null;
       preparationReceptorInspection.hidden = false;
       preparationReceptorSummary.textContent = error.message;
@@ -1838,6 +1868,7 @@
       preparationReceptorRepairPreview.textContent = "Choose an alternate-location policy before assessing repairs.";
       return;
     }
+    setPreparationActionStatus(preparationReceptorAssessStatus, "Assessing…", "working");
     preparationReceptorAssessRepair.disabled = true;
     preparationReceptorAssessRepair.textContent = "Assessing repair options…";
     preparationReceptorRepairPreview.textContent = "PDBFixer is checking missing residues, atoms and nonstandard residues. No input coordinates are being changed.";
@@ -1863,6 +1894,7 @@
         preparationReceptorRepairDetails.replaceChildren();
         preparationReceptorRepairDetails.hidden = true;
         receptorRepairReady = false;
+        setPreparationActionStatus(preparationReceptorAssessStatus, "Unavailable", "warning");
         preparationReceptorRepairPreview.textContent =
           preview.reason || "PDBFixer/OpenMM repair assessment is not available. " +
           (preview.setup_instructions || "Install the optional structure-preparation tools and restart Dock.");
@@ -1879,6 +1911,7 @@
         const nonstandard = (preview.nonstandard_residues || []).length;
         renderRepairProposalDetails(preview);
         receptorRepairReady = true;
+        setPreparationActionStatus(preparationReceptorAssessStatus, "Assessed");
         preparationReceptorRepairPreview.textContent =
           "PDBFixer assessment complete · " + missingAtoms + " missing heavy atom(s) · " +
           terminalAtoms + " missing terminal atom(s) · " + missingResidues +
@@ -1890,6 +1923,7 @@
       }
     } catch (error) {
       receptorRepairReady = false;
+      setPreparationActionStatus(preparationReceptorAssessStatus, "Failed", "error");
       preparationReceptorRepairDetails.replaceChildren();
       preparationReceptorRepairDetails.hidden = true;
       preparationReceptorRepairPreview.textContent = error.message;
@@ -1900,6 +1934,10 @@
   });
 
   const resetLigandReview = message => {
+    setPreparationActionStatus(preparationLigandInspectStatus);
+    setPreparationActionStatus(preparationLigandEnumerateStatus);
+    setPreparationActionStatus(preparationLigandUseStateStatus);
+    setPreparationActionStatus(preparationLigandSubmitStatus);
     ligandInspection = null;
     ligandInspectionReady = false;
     ligandStateCandidates = [];
@@ -1938,6 +1976,7 @@
   };
 
   const renderLigandInventory = report => {
+    setPreparationActionStatus(preparationLigandInspectStatus, "Inspected");
     ligandInspection = report;
     ligandInspectionReady = true;
     preparationLigandInspection.hidden = false;
@@ -1987,6 +2026,7 @@
   ));
 
   preparationLigandInspect.addEventListener("click", async () => {
+    setPreparationActionStatus(preparationLigandInspectStatus, "Inspecting…", "working");
     preparationLigandInspect.disabled = true;
     preparationLigandInspect.textContent = "Inspecting ligand…";
     preparationLigandInspection.hidden = false;
@@ -2001,6 +2041,7 @@
       const report = response.inspection || response;
       renderLigandInventory(report);
     } catch (error) {
+      setPreparationActionStatus(preparationLigandInspectStatus, "Failed", "error");
       ligandInspection = null;
       ligandInspectionReady = false;
       preparationLigandSummary.textContent = error.message;
@@ -2013,6 +2054,7 @@
 
   preparationLigandEnumerate.addEventListener("click", async () => {
     if (!ligandEnumerationSupported) {
+      setPreparationActionStatus(preparationLigandEnumerateStatus, "Unavailable", "warning");
       preparationLigandEnumerationStatus.textContent = "Install the optional structure-preparation tools to enable MolScrub enumeration.";
       return;
     }
@@ -2022,6 +2064,7 @@
       preparationLigandEnumerationStatus.textContent = "Enter a valid pH range where 0 ≤ low ≤ high ≤ 14.";
       return;
     }
+    setPreparationActionStatus(preparationLigandEnumerateStatus, "Generating…", "working");
     preparationLigandEnumerate.disabled = true;
     preparationLigandEnumerate.textContent = "Generating chemical states…";
     preparationLigandEnumerationStatus.textContent = "MolScrub and RDKit are generating candidate protonation, tautomer and unspecified stereochemistry states. No candidate will be selected automatically.";
@@ -2072,6 +2115,11 @@
         preparationLigandStateOptions.appendChild(label);
       });
       preparationLigandStateCandidates.hidden = ligandStateCandidates.length === 0;
+      setPreparationActionStatus(
+        preparationLigandEnumerateStatus,
+        (enumeration.candidate_count || 0) > 0 ? "Generated" : "No candidates",
+        (enumeration.candidate_count || 0) > 0 ? "success" : "warning"
+      );
       preparationLigandEnumerationStatus.textContent =
         (enumeration.candidate_count || 0) + " candidate state(s) generated across pH " +
         phLow + "–" + phHigh + ". Select one explicitly, or keep the original input state.";
@@ -2081,6 +2129,7 @@
       ligandInspectionReady = true;
       updatePreparationControls();
     } catch (error) {
+      setPreparationActionStatus(preparationLigandEnumerateStatus, "Failed", "error");
       preparationLigandEnumerationStatus.textContent = error.message;
     } finally {
       preparationLigandEnumerate.textContent = "Generate protomer / tautomer / stereochemistry candidates";
@@ -2092,6 +2141,7 @@
     const candidate = ligandStateCandidates.find(item => item.selected);
     if (!candidate || !candidate.sdf_base64) return;
     ligandChosenCandidateId = candidate.candidate_id;
+    setPreparationActionStatus(preparationLigandUseStateStatus, "Selected");
     preparationLigandMode.value = "sdf";
     preparationLigandSdfGroup.hidden = false;
     preparationLigandSmilesGroup.hidden = true;

@@ -7,6 +7,22 @@ const identifierPattern = /\b(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
 const declarationPattern = /\b(?:const|let|var|function)\s+(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
 const uiIdentifiers = new Set(Array.from(source.matchAll(identifierPattern), match => match[1]));
 const declaredIdentifiers = new Set(Array.from(source.matchAll(declarationPattern), match => match[1]));
+const requiredStatusIds = [
+  "preparation-receptor-inspect-status",
+  "preparation-receptor-assess-status",
+  "preparation-receptor-submit-status",
+  "preparation-ligand-inspect-status",
+  "preparation-ligand-enumerate-status",
+  "preparation-ligand-use-state-status",
+  "preparation-ligand-submit-status"
+];
+const missingStatusIds = requiredStatusIds.filter(id => !html.includes('id="' + id + '"'));
+if (missingStatusIds.length) {
+  console.error("Dock preparation action status elements are missing:");
+  for (const id of missingStatusIds) console.error(" - #" + id);
+  process.exitCode = 1;
+}
+
 const requiredStateIdentifiers = [
   "receptorInspection",
   "receptorRepairReady",

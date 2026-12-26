@@ -274,7 +274,10 @@ biotoolskit-dock serve</code></pre>
                     <option value="prody">Bundled ProDy parser</option>
                   </select>
                 </label>
-                <button class="button button-secondary" id="preparation-receptor-inspect" type="button">Inspect original structure</button>
+                <div class="docking-action-row">
+                  <button class="button button-secondary" id="preparation-receptor-inspect" type="button">Inspect original structure</button>
+                  <span id="preparation-receptor-inspect-status" class="docking-action-status" role="status" aria-live="polite" hidden></span>
+                </div>
                 <div id="preparation-receptor-inspection" class="docking-structure-review" hidden>
                   <h5>Structure inventory</h5>
                   <p id="preparation-receptor-summary" class="runner-feedback" role="status" aria-live="polite"></p>
@@ -329,11 +332,17 @@ biotoolskit-dock serve</code></pre>
                       <input id="preparation-receptor-templates" type="text" maxlength="4096" placeholder="Optional: A:17=HID">
                     </label>
                   </div>
-                  <button class="button button-secondary" id="preparation-receptor-assess-repair" type="button">Assess missing atoms and residues</button>
+                  <div class="docking-action-row">
+                    <button class="button button-secondary" id="preparation-receptor-assess-repair" type="button">Assess missing atoms and residues</button>
+                    <span id="preparation-receptor-assess-status" class="docking-action-status" role="status" aria-live="polite" hidden></span>
+                  </div>
                   <p id="preparation-receptor-repair-preview" class="runner-feedback" role="status" aria-live="polite"></p>
                   <div id="preparation-receptor-repair-details" class="docking-guided-repair-details" hidden></div>
                   <p class="docking-preparation-footnote">Missing-loop coordinates are modeled, not experimental. Water, ion and heterogen retention does not guarantee Meeko can parameterize every component; review its diagnostics. Protonation uses standard residue rules, not constant-pH simulation.</p>
-                  <button class="button button-primary" id="preparation-receptor-submit" type="submit" disabled>Clean, repair and prepare receptor</button>
+                  <div class="docking-action-row docking-action-row-submit">
+                    <button class="button button-primary" id="preparation-receptor-submit" type="submit" disabled>Clean, repair and prepare receptor</button>
+                    <span id="preparation-receptor-submit-status" class="docking-action-status" role="status" aria-live="polite" hidden></span>
+                  </div>
                 </div>
               </fieldset>
             </form>
@@ -381,7 +390,10 @@ biotoolskit-dock serve</code></pre>
                     <input id="preparation-ligand-name" type="text" maxlength="100" value="ligand" placeholder="Ligand name">
                   </label>
                 </div>
-                <button class="button button-secondary" id="preparation-ligand-inspect" type="button">Inspect ligand input</button>
+                <div class="docking-action-row">
+                  <button class="button button-secondary" id="preparation-ligand-inspect" type="button">Inspect ligand input</button>
+                  <span id="preparation-ligand-inspect-status" class="docking-action-status" role="status" aria-live="polite" hidden></span>
+                </div>
                 <div id="preparation-ligand-inspection" class="docking-structure-review" hidden>
                   <h5>Ligand inventory</h5>
                   <p id="preparation-ligand-summary" class="runner-feedback" role="status" aria-live="polite"></p>
@@ -394,12 +406,18 @@ biotoolskit-dock serve</code></pre>
                       <input id="preparation-ligand-ph-high" type="number" min="0" max="14" step="0.1" value="7.4">
                     </label>
                   </div>
-                  <button class="button button-secondary" id="preparation-ligand-enumerate" type="button">Generate protomer / tautomer / stereochemistry candidates</button>
+                  <div class="docking-action-row">
+                    <button class="button button-secondary" id="preparation-ligand-enumerate" type="button">Generate protomer / tautomer / stereochemistry candidates</button>
+                    <span id="preparation-ligand-enumerate-status" class="docking-action-status" role="status" aria-live="polite" hidden></span>
+                  </div>
                   <p id="preparation-ligand-enumeration-status" class="runner-feedback" role="status" aria-live="polite"></p>
                   <div id="preparation-ligand-state-candidates" class="docking-guided-candidate-list" hidden>
                     <p>Select the chemical state to prepare. No enumerated state is selected automatically.</p>
                     <div id="preparation-ligand-state-options"></div>
-                    <button class="button button-quiet" id="preparation-ligand-use-state" type="button" disabled>Use selected chemical state</button>
+                    <div class="docking-action-row">
+                      <button class="button button-quiet" id="preparation-ligand-use-state" type="button" disabled>Use selected chemical state</button>
+                      <span id="preparation-ligand-use-state-status" class="docking-action-status" role="status" aria-live="polite" hidden></span>
+                    </div>
                   </div>
                   <h5>3D geometry and parameterization</h5>
                   <div class="docking-guided-review-grid">
@@ -420,7 +438,10 @@ biotoolskit-dock serve</code></pre>
                     Optimize geometry (MMFF94s/UFF)
                   </label>
                   <p class="docking-preparation-footnote">Input protonation/tautomer state is preserved unless you explicitly select an enumerated candidate. The current state generator proposes protomer/tautomer microstates and explicit RDKit stereoisomer candidates for unspecified stereocentres.</p>
-                  <button class="button button-primary" id="preparation-ligand-submit" type="submit">Prepare selected ligand state</button>
+                  <div class="docking-action-row docking-action-row-submit">
+                    <button class="button button-primary" id="preparation-ligand-submit" type="submit">Prepare selected ligand state</button>
+                    <span id="preparation-ligand-submit-status" class="docking-action-status" role="status" aria-live="polite" hidden></span>
+                  </div>
                 </div>
               </fieldset>
             </form>
@@ -739,6 +760,6 @@ biotoolskit-dock check --pocket</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page-version-052"></script>
-  <script src="assets/js/docking-page.js?v=dock06-receptor-submit-20261226"></script>
+  <script src="assets/js/docking-page.js?v=dock06-ui-polish-20261226"></script>
 </body>
 </html>
