@@ -151,6 +151,8 @@ const requiredMolecularViewerIds = [
   "docking-molecular-review-status",
   "docking-molecular-source",
   "docking-molecular-protein-style",
+  "docking-molecular-reference-pdb",
+  "docking-molecular-reference-filename",
   "docking-molecular-show-box",
   "docking-molecule-canvas",
   "docking-molecule-placeholder",
@@ -183,13 +185,18 @@ if (!html.includes("3dmol@2.5.5/build/3Dmol-min.js")) {
   console.error("The interactive molecular viewer must load the pinned 3Dmol.js 2.5.5 release.");
   process.exitCode = 1;
 }
-if (!html.includes('option value="original-complex" disabled>Original protein + ligand · as supplied')) {
-  console.error("The molecular viewer must expose a separate original protein + ligand view mode.");
+if (!html.includes('option value="original-complex" disabled>Original protein + ligand · as supplied') ||
+    !html.includes('option value="reference-pdb" disabled>Reference PDB complex · viewer only')) {
+  console.error("The molecular viewer must expose separate original-pair and reference-PDB view modes.");
   process.exitCode = 1;
 }
 if (!/if \(choice === "original-complex"\)/.test(source) ||
-    !/viewer does not translate, rotate or align either file/.test(source)) {
-  console.error("The original protein + ligand view must preserve source coordinates and warn against assumed alignment.");
+    !/if \(choice === "reference-pdb"\)/.test(source) ||
+    !/viewer does not translate, rotate or align either file/.test(source) ||
+    !/model\.setColorByElement/.test(source) ||
+    !/molecularViewerColors\.background/.test(source) ||
+    !/molecularViewerColors\.box/.test(source)) {
+  console.error("The molecular viewer must preserve reference coordinates, colour ligand atoms by element, and use the dark viewer palette.");
   process.exitCode = 1;
 }
 if (html.includes('id="docking-box-review-plot"') ||
@@ -200,7 +207,10 @@ if (html.includes('id="docking-box-review-plot"') ||
 }
 if (!stylesheet.includes(".docking-molecular-review") ||
     !stylesheet.includes(".docking-molecular-viewer") ||
-    !stylesheet.includes(".docking-molecular-viewer-controls")) {
+    !stylesheet.includes(".docking-molecular-viewer-controls") ||
+    !stylesheet.includes(".docking-molecular-reference-field") ||
+    !stylesheet.includes("#070b12") ||
+    !stylesheet.includes("#164d3b")) {
   console.error("Interactive molecular-viewer styling is missing.");
   process.exitCode = 1;
 }
