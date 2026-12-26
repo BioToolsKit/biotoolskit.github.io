@@ -5737,76 +5737,269 @@ main .join-inner .button { font-size: 16px; }
 }
 
 
-/* Dock 0.7.4: live receptor-relative docking-box preview in the BioToolsKit palette. */
-.docking-box-review {
-  margin: 18px 0 8px;
-  padding: 17px;
-  border: 1px solid var(--mint-strong);
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--mint), var(--canvas));
-  box-shadow: 0 8px 24px rgba(18,67,47,.045);
+
+
+/* Dock 0.7.5: high-contrast interactive molecular viewer in the BioToolsKit palette. */
+.docking-molecular-review {
+  margin: 0 0 22px;
+  padding: 20px;
+  border: 1px solid rgba(145,194,119,.34);
+  border-radius: 20px;
+  background: linear-gradient(140deg, rgba(8,35,22,.97), rgba(19,67,43,.97));
+  color: #edf7e9;
+  box-shadow: 0 18px 45px rgba(6,29,18,.18);
 }
-.docking-box-review-heading {
-  display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:14px;
+.docking-molecular-review-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
 }
-.docking-box-review-eyebrow {
-  display:block; margin-bottom:4px; color:var(--leaf); font-size:9px; font-weight:850; letter-spacing:.13em;
+.docking-molecular-review-head .eyebrow {
+  margin-bottom: 5px;
+  color: #a5d56d;
 }
-.docking-box-review-heading h4 { margin:0; color:var(--forest-deep); font-size:15px; font-weight:850; }
-.docking-box-review-heading p { margin:3px 0 0; color:var(--muted); font-size:10.5px; line-height:1.55; }
-.docking-box-review-status {
-  flex:0 0 auto; max-width:230px; padding:6px 9px; border:1px solid rgba(47,138,67,.22);
-  border-radius:999px; background:rgba(255,255,255,.72); color:var(--forest); font-size:10px;
-  font-weight:800; line-height:1.35; text-align:center;
+.docking-molecular-review-head h3 {
+  margin: 0;
+  color: #f3faef;
+  font-size: 20px;
+  font-weight: 850;
+  line-height: 1.25;
 }
-.docking-box-review[data-state="outside"] .docking-box-review-status,
-.docking-box-review[data-state="error"] .docking-box-review-status { border-color:rgba(154,115,76,.34); color:#8a6039; }
-.docking-box-review-layout {
-  display:grid; grid-template-columns:minmax(0,1.2fr) minmax(245px,.8fr); gap:14px; align-items:stretch;
+.docking-molecular-review-head p {
+  margin: 7px 0 0;
+  color: #c6dec1;
+  font-size: 12px;
+  line-height: 1.6;
 }
-.docking-box-review-visual,.docking-box-review-details { min-width:0; }
-.docking-box-review-visual {
-  padding:9px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.78);
+.docking-molecular-review-badge {
+  flex: 0 0 auto;
+  max-width: 300px;
+  padding: 7px 11px;
+  border: 1px solid rgba(165,213,109,.46);
+  border-radius: 999px;
+  background: rgba(165,213,109,.13);
+  color: #e5f6d5;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
 }
-.docking-box-review-visual svg { display:block; width:100%; height:auto; overflow:visible; }
-.docking-box-review-legend {
-  display:flex; flex-wrap:wrap; justify-content:center; gap:8px 14px; padding:7px 2px 1px;
-  color:var(--muted); font-size:9px; font-weight:650;
+.docking-molecular-review-badge[data-state="error"] {
+  border-color: rgba(238,176,126,.6);
+  background: rgba(154,94,47,.18);
+  color: #ffe3ca;
 }
-.docking-box-review-legend span { display:inline-flex; align-items:center; gap:5px; }
-.docking-box-review-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; }
-.docking-legend-atom { background:var(--leaf); }
-.docking-legend-extent { border:1.5px dashed var(--leaf-light); background:transparent; }
-.docking-legend-box { border:1px solid var(--forest); border-radius:2px !important; background:var(--lime); }
-.docking-box-review-details { display:flex; flex-direction:column; gap:9px; }
-.docking-box-review-metric,.docking-box-review-stats {
-  padding:10px 11px; border:1px solid rgba(22,77,59,.10); border-radius:11px; background:rgba(255,255,255,.72);
+.docking-molecular-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 11px;
+  margin-bottom: 13px;
 }
-.docking-box-review-label {
-  display:block; margin-bottom:5px; color:var(--muted); font-size:9px; font-weight:800;
-  letter-spacing:.045em; text-transform:uppercase;
+.docking-molecular-toolbar > label:not(.docking-molecular-box-toggle) {
+  display: flex;
+  min-width: 175px;
+  flex: 1 1 190px;
+  flex-direction: column;
+  gap: 5px;
+  color: #d9ead2;
+  font-size: 10px;
+  font-weight: 800;
 }
-.docking-box-review-ranges { display:grid; gap:4px; margin:0; }
-.docking-box-review-ranges>div { display:grid; grid-template-columns:16px minmax(0,1fr); gap:7px; align-items:baseline; }
-.docking-box-review-ranges dt { color:var(--leaf); font-size:10px; font-weight:850; }
-.docking-box-review-ranges dd {
-  margin:0; color:var(--ink); font-size:10px; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+.docking-molecular-toolbar select {
+  width: 100%;
+  min-height: 39px;
+  padding: 7px 32px 7px 10px;
+  border: 1px solid #b7d1b0;
+  border-radius: 9px;
+  outline: none;
+  background-color: #f8fcf8;
+  color: #183b31;
+  font-size: 11px;
+  font-weight: 700;
 }
-.docking-box-review-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-.docking-box-review-stats>div { min-width:0; }
-.docking-box-review-stats strong {
-  display:block; color:var(--forest-deep); font-size:15px; font-weight:850;
-  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+.docking-molecular-toolbar select:focus-visible {
+  border-color: #a5d56d;
+  box-shadow: 0 0 0 3px rgba(165,213,109,.25);
 }
-.docking-box-review-stats .docking-box-review-stat-wide { grid-column:1/-1; padding-top:7px; border-top:1px solid var(--line); }
-@media (max-width:760px) {
-  .docking-box-review-layout { grid-template-columns:minmax(0,1fr); }
-  .docking-box-review-heading { flex-direction:column; }
-  .docking-box-review-status { max-width:100%; }
+.docking-molecular-toolbar select:disabled {
+  cursor: not-allowed;
+  opacity: .65;
 }
-@media (max-width:480px) {
-  .docking-box-review { padding:12px; }
-  .docking-box-review-stats strong { font-size:13px; }
-  .docking-box-review-ranges dd { font-size:9px; }
-  .docking-box-review-legend { justify-content:flex-start; }
+.docking-molecular-box-toggle {
+  display: inline-flex;
+  min-height: 39px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border: 1px solid rgba(165,213,109,.34);
+  border-radius: 9px;
+  background: rgba(165,213,109,.09);
+  color: #e3f3d8;
+  font-size: 10px;
+  font-weight: 750;
+}
+.docking-molecular-box-toggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #a5d56d;
+}
+.docking-molecular-viewer-shell {
+  overflow: hidden;
+  border: 1px solid rgba(220,238,221,.85);
+  border-radius: 15px;
+  background: #f8fcf8;
+}
+.docking-molecular-viewer {
+  position: relative;
+  width: 100%;
+  height: 560px;
+  min-height: 360px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(220,238,221,.75), rgba(248,252,248,.98) 68%);
+  touch-action: none;
+}
+.docking-molecular-viewer canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+  touch-action: none;
+}
+.docking-molecular-viewer-placeholder {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  padding: 25px;
+  background: linear-gradient(145deg, #f8fcf8, #edf6ee);
+  color: #183b31;
+  text-align: center;
+  pointer-events: none;
+}
+.docking-molecular-viewer-placeholder[hidden] { display: none !important; }
+.docking-molecular-placeholder-mark {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid #c5dfbd;
+  border-radius: 14px;
+  background: #dceedd;
+  color: #2f8a43;
+  font-size: 24px;
+}
+.docking-molecular-viewer-placeholder strong {
+  max-width: 440px;
+  color: #183b31;
+  font-size: 14px;
+  font-weight: 850;
+}
+.docking-molecular-viewer-placeholder span:last-child {
+  max-width: 510px;
+  color: #61766d;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.docking-molecular-viewer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  border-top: 1px solid #dceedd;
+  background: #edf6ee;
+}
+.docking-molecular-viewer-controls .button {
+  min-height: 34px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid #c6ddc0;
+  border-radius: 8px;
+  background: #fff;
+  color: #164d3b;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.docking-molecular-viewer-controls .button:hover {
+  border-color: #72b64b;
+  background: #f3f9f0;
+  color: #0c3d30;
+}
+.docking-molecular-viewer-controls .button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+.docking-molecular-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 12px;
+  color: #d9ead2;
+  font-size: 10px;
+  font-weight: 700;
+}
+.docking-molecular-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.docking-molecular-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.docking-molecular-legend-protein { background: #2f8a43; }
+.docking-molecular-legend-ligand {
+  border: 1px solid #ffffff;
+  background: #c27a42;
+}
+.docking-molecular-legend-box {
+  width: 13px !important;
+  height: 10px !important;
+  border: 1px solid #a5d56d;
+  border-radius: 3px !important;
+  background: rgba(165,213,109,.35);
+}
+.docking-molecular-legend .docking-molecular-legend-note {
+  margin-left: auto;
+  color: #aecaac;
+  font-size: 9px;
+  font-weight: 600;
+}
+.docking-molecular-viewer-note {
+  margin: 11px 0 0;
+  color: #c6dec1;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.docking-molecular-review[data-state="error"] .docking-molecular-viewer {
+  background: #f8fcf8;
+}
+@media (max-width: 760px) {
+  .docking-molecular-review { padding: 15px; }
+  .docking-molecular-review-head { flex-direction: column; }
+  .docking-molecular-review-badge { max-width: 100%; }
+  .docking-molecular-viewer { height: 470px; min-height: 330px; }
+  .docking-molecular-legend .docking-molecular-legend-note { margin-left: 0; }
+}
+@media (max-width: 480px) {
+  .docking-molecular-review { padding: 12px; border-radius: 15px; }
+  .docking-molecular-review-head h3 { font-size: 17px; }
+  .docking-molecular-viewer { height: 390px; min-height: 300px; }
+  .docking-molecular-toolbar > label:not(.docking-molecular-box-toggle) { flex-basis: 100%; }
+  .docking-molecular-box-toggle { width: 100%; }
+  .docking-molecular-viewer-controls { gap: 6px; padding: 9px; }
+  .docking-molecular-viewer-controls .button { flex: 1 1 auto; }
 }
