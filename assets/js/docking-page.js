@@ -1895,7 +1895,8 @@
       (report.heavy_atom_count ?? "—") + " heavy atoms · formal charge " +
       (report.formal_charge ?? "—") + " · " +
       (report.fragment_count ?? "—") + " fragment(s) · " +
-      (report.stereocentre_count ?? "—") + " stereocentre(s) · " +
+      (report.stereocentre_count ?? "—") + " stereocentre(s), " +
+      ((report.unspecified_stereocentre_atom_indices || []).length) + " unspecified · " +
       (report.has_3d_coordinates ? "3D coordinates present" : "3D coordinates absent");
     if (Array.isArray(report.warnings) && report.warnings.length) {
       preparationLigandSummary.textContent += " Warnings: " + report.warnings.join(" ");
@@ -1905,7 +1906,7 @@
     ligandChosenCandidateId = null;
     preparationLigandEnumerationStatus.textContent =
       ligandEnumerationSupported
-        ? "Input chemical state is preserved unless you explicitly select an enumerated candidate."
+        ? "Input chemical state and stereochemistry are preserved unless you explicitly select an enumerated candidate."
         : "MolScrub state enumeration is unavailable. The inspected input state can still be prepared as supplied.";
     updatePreparationControls();
   };
@@ -1971,7 +1972,7 @@
     }
     preparationLigandEnumerate.disabled = true;
     preparationLigandEnumerate.textContent = "Generating chemical states…";
-    preparationLigandEnumerationStatus.textContent = "MolScrub is generating candidate protonation and tautomer states. No state will be selected automatically.";
+    preparationLigandEnumerationStatus.textContent = "MolScrub and RDKit are generating candidate protonation, tautomer and unspecified stereochemistry states. No candidate will be selected automatically.";
     try {
       const input = await currentLigandInput();
       const response = await fetchJobJson("/v1/structures/inspect", {
@@ -2007,7 +2008,9 @@
         const detail = document.createElement("span");
         const title = document.createElement("strong");
         title.textContent = candidate.candidate_id + " · " + candidate.molecular_formula +
-          " · charge " + candidate.formal_charge;
+          " · charge " + candidate.formal_charge +
+          " · stereocentres " + candidate.stereocentre_count +
+          " (" + candidate.unspecified_stereocentre_count + " unspecified)";
         const subtitle = document.createElement("small");
         subtitle.textContent = candidate.canonical_smiles;
         detail.appendChild(title);
@@ -2028,7 +2031,7 @@
     } catch (error) {
       preparationLigandEnumerationStatus.textContent = error.message;
     } finally {
-      preparationLigandEnumerate.textContent = "Generate protomer / tautomer candidates";
+      preparationLigandEnumerate.textContent = "Generate protomer / tautomer / stereochemistry candidates";
       updatePreparationControls();
     }
   });

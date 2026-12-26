@@ -1,0 +1,22 @@
+name: Dock UI validation
+
+on:
+  pull_request:
+    paths:
+      - molecular-docking.html
+      - assets/js/docking-page.js
+      - assets/css/styles.css
+      - .github/workflows/dock-ui-check.yml
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate Dock page JavaScript syntax
+        run: node --check assets/js/docking-page.js

@@ -383,7 +383,7 @@ biotoolskit-dock serve</code></pre>
                       <input id="preparation-ligand-ph-high" type="number" min="0" max="14" step="0.1" value="7.4">
                     </label>
                   </div>
-                  <button class="button button-secondary" id="preparation-ligand-enumerate" type="button">Generate protomer / tautomer candidates</button>
+                  <button class="button button-secondary" id="preparation-ligand-enumerate" type="button">Generate protomer / tautomer / stereochemistry candidates</button>
                   <p id="preparation-ligand-enumeration-status" class="runner-feedback" role="status" aria-live="polite"></p>
                   <div id="preparation-ligand-state-candidates" class="docking-guided-candidate-list" hidden>
                     <p>Select the chemical state to prepare. No enumerated state is selected automatically.</p>
@@ -408,7 +408,7 @@ biotoolskit-dock serve</code></pre>
                     <input id="preparation-ligand-optimize" type="checkbox" checked>
                     Optimize geometry (MMFF94s/UFF)
                   </label>
-                  <p class="docking-preparation-footnote">Input protonation/tautomer state is preserved unless you explicitly select an enumerated candidate. The current state generator proposes protomer/tautomer microstates; stereoisomer choices are reviewed separately.</p>
+                  <p class="docking-preparation-footnote">Input protonation/tautomer state is preserved unless you explicitly select an enumerated candidate. The current state generator proposes protomer/tautomer microstates and explicit RDKit stereoisomer candidates for unspecified stereocentres.</p>
                   <button class="button button-primary" id="preparation-ligand-submit" type="submit">Prepare selected ligand state</button>
                 </div>
               </fieldset>
