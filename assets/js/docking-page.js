@@ -1586,11 +1586,12 @@
       setPreparationJobUi(job, role);
       if (!["completed", "failed"].includes(job.status)) {
         preparationPollTimer = window.setTimeout(pollPreparation, 800);
+        preparationProgressPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } else {
         activePreparationId = null;
         activePreparationRole = null;
+        scrollToPreparationResults(role);
       }
-      preparationProgressPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (error) {
       setPreparationActionStatus(preparationSubmitStatus(role), "Failed", "error");
       preparationBusy = false;
