@@ -150,6 +150,31 @@ if (!/Cache-bust Dock page assets for this commit/.test(pagesWorkflow) ||
   process.exitCode = 1;
 }
 
+
+const requiredResultUiIds = [
+  "docking-best-complex",
+  "docking-best-complex-detail",
+  "docking-best-complex-download"
+];
+const missingResultUiIds = requiredResultUiIds.filter(id => !html.includes('id="' + id + '"'));
+if (missingResultUiIds.length) {
+  console.error("Best-affinity PDB result UI elements are missing:");
+  for (const id of missingResultUiIds) console.error(" - #" + id);
+  process.exitCode = 1;
+}
+if (/const defaultModel\s*=|option\.selected\s*=\s*Boolean\(defaultModel/.test(source) ||
+    !/placeholder\.selected\s*=\s*true/.test(source) ||
+    !/preparationReceptorModel\.value\s*=\s*""/.test(source)) {
+  console.error("Receptor coordinate models must remain unselected until the user chooses one.");
+  process.exitCode = 1;
+}
+if (!/best_affinity_complex\.pdb/.test(source) ||
+    !/docked_poses\.pdb/.test(source) ||
+    /run\.json/.test(source)) {
+  console.error("Docking downloads must expose PDB poses and best-affinity complex, but not the JSON report.");
+  process.exitCode = 1;
+}
+
 const missing = Array.from(uiIdentifiers).filter(name => !declaredIdentifiers.has(name));
 
 if (missing.length) {
