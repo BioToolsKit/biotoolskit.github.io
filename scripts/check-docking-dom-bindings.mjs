@@ -31,6 +31,15 @@ if (!source.includes("ligandEnumerationSupported = Boolean(")) {
   console.error("Ligand enumeration availability must be set from backend capabilities.");
   process.exitCode = 1;
 }
+
+if (!/preparationReceptorSubmit\.disabled\s*=\s*[\s\S]{0,100}!receptorInspection[\s\S]{0,100}!receptorRepairReady/.test(source)) {
+  console.error("Receptor submit button must be enabled only after inspection and repair assessment.");
+  process.exitCode = 1;
+}
+if (!/preparationLigandSubmit\.disabled\s*=\s*[\s\S]{0,100}!ligandInspectionReady/.test(source)) {
+  console.error("Ligand submit button must be gated by ligand inspection readiness.");
+  process.exitCode = 1;
+}
 const missing = Array.from(uiIdentifiers).filter(name => !declaredIdentifiers.has(name));
 
 if (missing.length) {
