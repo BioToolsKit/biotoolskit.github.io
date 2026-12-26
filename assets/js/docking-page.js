@@ -45,6 +45,7 @@
   const dockingDownloadList = $("docking-download-list");
 
   const preparationReceptorForm = $("preparation-receptor-form");
+  const preparationReceptorResetButton = $("preparation-receptor-reset");
   const preparationReceptorFields = $("preparation-receptor-fields");
   const preparationReceptorFile = $("preparation-receptor-file");
   const preparationReceptorParser = $("preparation-receptor-parser");
@@ -73,6 +74,7 @@
   const preparationReceptorRepairPreview = $("preparation-receptor-repair-preview");
   const preparationReceptorRepairDetails = $("preparation-receptor-repair-details");
   const preparationLigandForm = $("preparation-ligand-form");
+  const preparationLigandResetButton = $("preparation-ligand-reset");
   const preparationLigandFields = $("preparation-ligand-fields");
   const preparationLigandMode = $("preparation-ligand-mode");
   const preparationLigandSdfGroup = $("preparation-ligand-sdf-group");
@@ -126,6 +128,7 @@
   const pocketUseDockingLigand = $("pocket-use-docking-ligand");
   const pocketLigandNote = $("pocket-ligand-note");
   const pocketForm = $("pocket-prediction-form");
+  const pocketResetButton = $("pocket-reset-button");
   const pocketFields = $("pocket-prediction-fields");
   const pocketSubmitButton = $("pocket-submit-button");
   const pocketFeedback = $("pocket-feedback");
@@ -1164,8 +1167,8 @@
 
   const setPreparationBusy = busy => {
     preparationBusy = busy;
-    preparationReceptorSubmit.textContent = busy ? "Conversion active…" : "Convert receptor locally";
-    preparationLigandSubmit.textContent = busy ? "Conversion active…" : "Convert ligand locally";
+    preparationReceptorSubmit.textContent = busy ? "Preparing protein…" : "Prepare protein locally";
+    preparationLigandSubmit.textContent = busy ? "Preparing ligand…" : "Prepare selected ligand state";
     setFormDisabled(busy || dockingJobInProgress || pocketBusy || pocketJobInProgress);
     updatePreparationControls();
   };
@@ -1347,7 +1350,23 @@
     }
   };
 
+  const positionPreparationProgress = role => {
+    const form = role === "receptor" ? preparationReceptorForm : preparationLigandForm;
+    if (form && preparationProgressPanel.previousElementSibling !== form) {
+      form.insertAdjacentElement("afterend", preparationProgressPanel);
+    }
+  };
+
+  const scrollToPreparationResults = role => {
+    const results = preparationResultPanel(role);
+    const target = results.hidden ? preparationProgressPanel : results;
+    window.requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
+
   const setPreparationJobUi = (job, role) => {
+    positionPreparationProgress(role);
     preparationProgressPanel.hidden = false;
     preparationProgressTrack.classList.remove("is-queued", "is-complete", "is-stopped");
     preparationProgressFill.removeAttribute("aria-valuenow");
@@ -1374,6 +1393,7 @@
         preparationProgressTrack.classList.add("is-stopped");
         renderPreparationResult(job || {}, role);
         setPreparationBusy(false);
+        scrollToPreparationResults(role);
       }
       return;
     }
@@ -1418,6 +1438,7 @@
       preparationFeedback.dataset.state = "error";
     }
     setPreparationBusy(false);
+    scrollToPreparationResults(role);
   };
 
   const pollPreparation = async () => {
@@ -1531,6 +1552,7 @@
     preparationBusy = true;
     activePreparationRole = role;
     activePreparationId = null;
+    positionPreparationProgress(role);
     setPreparationBusy(true);
     preparationProgressPanel.hidden = false;
     preparationProgressTrack.classList.remove("is-complete", "is-stopped", "is-queued");
@@ -1665,6 +1687,44 @@
     preparationReceptorRepairPreview.textContent = message || "Select a model and chains, then assess the repair proposals before starting preparation.";
     updatePreparationControls();
   };
+
+  const resetReceptorPreparationInputs = () => {
+    if (preparationBusy && activePreparationRole === "receptor") return;
+    preparationReceptorForm.reset();
+    preparationReceptorFile.value = "";
+    preparationReceptorParser.value = "auto";
+    preparationReceptorFilename.textContent = "No file selected";
+    preparationReceptorFilename.classList.remove("has-file");
+    preparationReceptorInspect.disabled = false;
+    preparationReceptorInspect.textContent = "Inspect original structure";
+    preparationReceptorAssessRepair.disabled = false;
+    preparationReceptorAssessRepair.textContent = "Assess missing atoms and residues";
+    preparationReceptorSubmit.textContent = "Prepare protein locally";
+    preparationReceptorAltloc.disabled = false;
+    const altlocPlaceholder = preparationReceptorAltloc.querySelector('option[value=""]');
+    if (altlocPlaceholder) altlocPlaceholder.textContent = "Not present / choose later";
+    receptorInspection = null;
+    receptorRepairReady = false;
+    preparationReceptorInspection.hidden = true;
+    preparationReceptorSummary.textContent = "";
+    preparationReceptorModel.replaceChildren();
+    preparationReceptorChains.replaceChildren();
+    preparationReceptorCompounds.replaceChildren();
+    preparationReceptorRepairPreview.textContent = "Inspect the original structure before preparation.";
+    preparationReceptorRepairDetails.replaceChildren();
+    preparationReceptorRepairDetails.hidden = true;
+    setPreparationActionStatus(preparationReceptorInspectStatus);
+    setPreparationActionStatus(preparationReceptorAssessStatus);
+    setPreparationActionStatus(
+      preparationReceptorSubmitStatus,
+      preparationRecords.receptor?.status === "completed" ? "Prepared" : ""
+    );
+    updatePreparationControls();
+    preparationFeedback.textContent = "Receptor inputs reset. Previously prepared receptor outputs are kept.";
+    preparationFeedback.dataset.state = "success";
+  };
+
+  preparationReceptorResetButton.addEventListener("click", resetReceptorPreparationInputs);
 
   const populateReceptorReviewChoices = report => {
     receptorInspection = report;
@@ -1959,6 +2019,38 @@
     updatePreparationControls();
   };
 
+  const resetLigandPreparationInputs = () => {
+    if (preparationBusy && activePreparationRole === "ligand") return;
+    preparationLigandForm.reset();
+    preparationLigandFile.value = "";
+    preparationLigandFilename.textContent = "No file selected";
+    preparationLigandFilename.classList.remove("has-file");
+    preparationLigandMode.value = "sdf";
+    preparationLigandSdfGroup.hidden = false;
+    preparationLigandSmilesGroup.hidden = true;
+    preparationLigandSmiles.value = "";
+    preparationLigandName.value = "ligand";
+    preparationLigandPHLow.value = "7.4";
+    preparationLigandPHHigh.value = "7.4";
+    preparationLigandSeed.value = "2026";
+    preparationLigandChargeModel.value = "gasteiger";
+    preparationLigandOptimize.checked = true;
+    preparationLigandInspect.disabled = false;
+    preparationLigandInspect.textContent = "Inspect ligand input";
+    preparationLigandEnumerate.disabled = false;
+    preparationLigandEnumerate.textContent = "Generate protomer / tautomer / stereochemistry candidates";
+    resetLigandReview("Ligand inputs reset. Select an SDF or enter SMILES, then inspect the input.");
+    setPreparationActionStatus(
+      preparationLigandSubmitStatus,
+      preparationRecords.ligand?.status === "completed" ? "Prepared" : ""
+    );
+    updatePreparationControls();
+    preparationFeedback.textContent = "Ligand inputs reset. Previously prepared ligand outputs are kept.";
+    preparationFeedback.dataset.state = "success";
+  };
+
+  preparationLigandResetButton.addEventListener("click", resetLigandPreparationInputs);
+
   const currentLigandInput = async () => {
     const mode = preparationLigandMode.value;
     if (mode === "sdf") {
@@ -2060,6 +2152,37 @@
     }
   });
 
+  const applyLigandStateCandidate = (candidate, automatic = false) => {
+    if (!candidate || !candidate.sdf_base64) return;
+    ligandStateCandidates.forEach(item => {
+      item.selected = item.candidate_id === candidate.candidate_id;
+    });
+    preparationLigandStateOptions.querySelectorAll('input[type="radio"]').forEach(radio => {
+      radio.checked = radio.value === candidate.candidate_id;
+    });
+    ligandChosenCandidateId = candidate.candidate_id;
+    preparationLigandUseState.disabled = true;
+    setPreparationActionStatus(
+      preparationLigandUseStateStatus,
+      automatic ? "Auto-selected" : "Selected"
+    );
+    preparationLigandMode.value = "sdf";
+    preparationLigandSdfGroup.hidden = false;
+    preparationLigandSmilesGroup.hidden = true;
+    preparationLigandFilename.textContent =
+      "Selected generated MolScrub candidate · " + candidate.candidate_id;
+    preparationLigandFilename.classList.add("has-file");
+    preparationLigandEnumerationStatus.textContent = automatic
+      ? "Only one chemical-state candidate was generated, so it has been selected automatically. The original uploaded molecule remains unchanged."
+      : "Selected " + candidate.candidate_id + ". This generated state will be sent to Meeko; the original uploaded molecule remains unchanged.";
+    preparationLigandSummary.textContent =
+      candidate.molecular_formula + " · " + candidate.atom_count +
+      " atoms · formal charge " + candidate.formal_charge +
+      " · selected candidate " + candidate.candidate_id;
+    ligandInspectionReady = true;
+    updatePreparationControls();
+  };
+
   preparationLigandEnumerate.addEventListener("click", async () => {
     if (!ligandEnumerationSupported) {
       setPreparationActionStatus(preparationLigandEnumerateStatus, "Unavailable", "warning");
@@ -2075,7 +2198,7 @@
     setPreparationActionStatus(preparationLigandEnumerateStatus, "Generating…", "working");
     preparationLigandEnumerate.disabled = true;
     preparationLigandEnumerate.textContent = "Generating chemical states…";
-    preparationLigandEnumerationStatus.textContent = "MolScrub and RDKit are generating candidate protonation, tautomer and unspecified stereochemistry states. No candidate will be selected automatically.";
+    preparationLigandEnumerationStatus.textContent = "MolScrub and RDKit are generating candidate protonation, tautomer and unspecified stereochemistry states. A single returned candidate will be selected automatically; multiple candidates require your choice.";
     try {
       const input = await currentLigandInput();
       const response = await fetchJobJson("/v1/structures/inspect", {
@@ -2106,7 +2229,9 @@
         radio.value = candidate.candidate_id;
         radio.addEventListener("change", () => {
           ligandStateCandidates.forEach(item => { item.selected = item.candidate_id === radio.value; });
-          preparationLigandUseState.disabled = !ligandStateCandidates.some(item => item.selected);
+          preparationLigandUseState.disabled =
+            !ligandStateCandidates.some(item => item.selected) ||
+            ligandChosenCandidateId === radio.value;
         });
         const detail = document.createElement("span");
         const title = document.createElement("strong");
@@ -2123,14 +2248,25 @@
         preparationLigandStateOptions.appendChild(label);
       });
       preparationLigandStateCandidates.hidden = ligandStateCandidates.length === 0;
+      if (ligandStateCandidates.length === 1) {
+        applyLigandStateCandidate(ligandStateCandidates[0], true);
+      } else {
+        ligandChosenCandidateId = null;
+        preparationLigandUseState.disabled = true;
+      }
       setPreparationActionStatus(
         preparationLigandEnumerateStatus,
         (enumeration.candidate_count || 0) > 0 ? "Generated" : "No candidates",
         (enumeration.candidate_count || 0) > 0 ? "success" : "warning"
       );
       preparationLigandEnumerationStatus.textContent =
-        (enumeration.candidate_count || 0) + " candidate state(s) generated across pH " +
-        phLow + "–" + phHigh + ". Select one explicitly, or keep the original input state.";
+        ligandStateCandidates.length === 1
+          ? "One candidate state was generated across pH " + phLow + "–" + phHigh +
+            " and has been selected automatically."
+          : (enumeration.candidate_count || 0) + " candidate state(s) generated across pH " +
+            phLow + "–" + phHigh + (ligandStateCandidates.length > 1
+              ? ". Select the state to prepare; none is selected automatically."
+              : ". No candidate state is available, so the original input state remains selected.");
       if (enumeration.truncated) {
         preparationLigandEnumerationStatus.textContent += " The candidate list was capped at 12 states.";
       }
@@ -2147,22 +2283,7 @@
 
   preparationLigandUseState.addEventListener("click", () => {
     const candidate = ligandStateCandidates.find(item => item.selected);
-    if (!candidate || !candidate.sdf_base64) return;
-    ligandChosenCandidateId = candidate.candidate_id;
-    setPreparationActionStatus(preparationLigandUseStateStatus, "Selected");
-    preparationLigandMode.value = "sdf";
-    preparationLigandSdfGroup.hidden = false;
-    preparationLigandSmilesGroup.hidden = true;
-    preparationLigandFilename.textContent = "Selected generated MolScrub candidate · " + candidate.candidate_id;
-    preparationLigandFilename.classList.add("has-file");
-    preparationLigandEnumerationStatus.textContent =
-      "Selected " + candidate.candidate_id + ". This generated state will be sent to Meeko; the original uploaded molecule remains unchanged.";
-    preparationLigandSummary.textContent =
-      candidate.molecular_formula + " · " + candidate.atom_count +
-      " atoms · formal charge " + candidate.formal_charge +
-      " · selected candidate " + candidate.candidate_id;
-    ligandInspectionReady = true;
-    updatePreparationControls();
+    applyLigandStateCandidate(candidate, false);
   });
 
   preparationReceptorForm.addEventListener("submit", async event => {
@@ -2737,6 +2858,24 @@
       ? "A prepared ligand is selected in the Docking Workflow. Its longest coordinate dimension will set a ligand-aware minimum margin."
       : "Select a prepared ligand PDBQT in the Docking Workflow to use a ligand-aware margin. Without one, the default margin above is used.";
   };
+
+  const resetPocketInputs = () => {
+    if (pocketBusy || pocketJobInProgress) return;
+    pocketForm.reset();
+    pocketProteinFile.value = "";
+    pocketProteinFilename.textContent = "No file selected";
+    pocketProteinFilename.classList.remove("has-file");
+    pocketProfile.value = "default";
+    pocketChains.value = "";
+    pocketMaxPockets.value = "12";
+    pocketMargin.value = "6";
+    pocketUseDockingLigand.checked = true;
+    updatePocketLigandNote();
+    pocketFeedback.textContent = "P2Rank inputs reset. Previously generated pocket results are kept.";
+    pocketFeedback.dataset.state = "success";
+  };
+
+  pocketResetButton.addEventListener("click", resetPocketInputs);
 
   pocketProteinFile.addEventListener("change", () => {
     const file = pocketProteinFile.files && pocketProteinFile.files[0];
