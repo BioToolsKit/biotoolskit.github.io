@@ -66,6 +66,7 @@
   const molecularViewerNote = $("docking-molecular-viewer-note");
   const molecularViewerReferencePdb = $("docking-molecular-reference-pdb");
   const molecularViewerReferenceFilename = $("docking-molecular-reference-filename");
+  const molecularViewerReferenceClear = $("docking-molecular-reference-clear");
   const dockingBoxFieldIds = [
     "docking-center-x", "docking-center-y", "docking-center-z",
     "docking-size-x", "docking-size-y", "docking-size-z"
@@ -3640,6 +3641,7 @@
       molecularViewerReferenceFilename.classList.remove("has-file");
       setMolecularViewerStatus("Unsupported reference format · choose PDB or mmCIF", "error");
       updateMolecularViewerAvailability();
+      scheduleMolecularViewerRefresh();
       return;
     }
     if (file && file.size > FILE_LIMIT) {
@@ -3648,6 +3650,7 @@
       molecularViewerReferenceFilename.classList.remove("has-file");
       setMolecularViewerStatus("Reference file is larger than 8 MiB", "error");
       updateMolecularViewerAvailability();
+      scheduleMolecularViewerRefresh();
       return;
     }
     molecularViewerReferenceFilename.textContent = file
@@ -3656,6 +3659,15 @@
     molecularViewerReferenceFilename.classList.toggle("has-file", Boolean(file));
     updateMolecularViewerAvailability();
     molecularViewerSource.value = file ? "reference-pdb" : "auto";
+    scheduleMolecularViewerRefresh();
+  });
+
+  molecularViewerReferenceClear.addEventListener("click", () => {
+    molecularViewerReferencePdb.value = "";
+    molecularViewerReferenceFilename.textContent = "No reference structure selected";
+    molecularViewerReferenceFilename.classList.remove("has-file");
+    if (molecularViewerSource.value === "reference-pdb") molecularViewerSource.value = "auto";
+    updateMolecularViewerAvailability();
     scheduleMolecularViewerRefresh();
   });
 
