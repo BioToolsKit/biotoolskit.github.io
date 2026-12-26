@@ -5376,3 +5376,159 @@ main .join-inner .button { font-size: 16px; }
   }
   .docking-preparation-section .docking-structure-review { padding: 12px; }
 }
+
+
+/* Dock preparation UI polish: consistent inventory, action status and form controls. */
+.docking-preparation-section .docking-preparation-role-results {
+  margin-bottom: 22px;
+}
+.docking-preparation-section .docking-preparation-role-results + .docking-live-preparation-card {
+  margin-top: 18px;
+}
+
+/* Match the receptor inventory and PDBFixer result boxes in typography and surface treatment. */
+.docking-preparation-section .docking-structure-review .runner-feedback,
+.docking-preparation-section .docking-guided-repair-details {
+  min-height: 42px;
+  margin: 8px 0 12px;
+  padding: 11px 13px;
+  border: 1px solid rgba(147, 192, 126, .28);
+  border-radius: 11px;
+  background: rgba(8, 35, 22, .48);
+  color: #d2e6d0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.docking-preparation-section .docking-guided-repair-details > p {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+.docking-preparation-section .docking-guided-repair-group ul {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Use dark controls consistently for model/chain selectors and numeric inputs. */
+.docking-preparation-section .docking-preparation-select-label select,
+.docking-preparation-section .docking-preparation-select-label input[type="number"],
+.docking-preparation-section .docking-guided-review-grid input[type="number"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 11px;
+  border: 1px solid #527e59;
+  border-radius: 9px;
+  background: linear-gradient(115deg, #102f20, #17432d);
+  color: #eff8e9;
+  color-scheme: dark;
+  font: 500 14px/1.5 var(--font);
+  caret-color: #b6e98e;
+}
+.docking-preparation-section .docking-structure-review select[multiple] {
+  min-height: 118px;
+  padding: 7px;
+}
+.docking-preparation-section .docking-structure-review select[multiple] option {
+  padding: 5px 7px;
+  background: #123523;
+  color: #eaf5e2;
+}
+.docking-preparation-section .docking-structure-review select[multiple] option:checked {
+  background: #2d7445;
+  color: #ffffff;
+}
+.docking-preparation-section .docking-preparation-select-label input[type="number"]:focus,
+.docking-preparation-section .docking-guided-review-grid input[type="number"]:focus,
+.docking-preparation-section .docking-preparation-select-label select:focus {
+  border-color: #9bd477;
+  outline: 2px solid rgba(155, 212, 119, .6);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(148, 208, 112, .12);
+}
+
+/* Clear, accessible action rows with a compact "Inspected / Assessed / Prepared" result. */
+.docking-preparation-section .docking-action-row {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  flex-wrap: wrap;
+  gap: 9px 12px;
+  width: 100%;
+  margin-top: 2px;
+}
+.docking-preparation-section .docking-action-row .button {
+  flex: 0 1 auto;
+  align-self: auto;
+  margin: 0;
+}
+.docking-preparation-section .docking-action-row-submit {
+  margin-top: auto;
+  padding-top: 4px;
+}
+.docking-preparation-section .docking-action-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 4px 9px;
+  border: 1px solid rgba(157, 218, 128, .35);
+  border-radius: 999px;
+  background: rgba(91, 151, 67, .16);
+  color: #d9f4c7;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.docking-preparation-section .docking-action-status[data-state="working"] {
+  border-color: rgba(195, 208, 125, .35);
+  background: rgba(132, 132, 60, .15);
+  color: #e8e6b8;
+}
+.docking-preparation-section .docking-action-status[data-state="warning"] {
+  border-color: rgba(218, 190, 111, .38);
+  background: rgba(120, 94, 37, .17);
+  color: #f0dfae;
+}
+.docking-preparation-section .docking-action-status[data-state="error"] {
+  border-color: rgba(220, 144, 113, .42);
+  background: rgba(93, 42, 31, .45);
+  color: #ffd9cb;
+}
+.docking-preparation-section .docking-action-status[hidden] {
+  display: none !important;
+}
+
+/* Keep inspection/assessment actions legible; disabled controls remain visibly intentional. */
+.docking-preparation-section .docking-action-row .button-secondary {
+  border: 1px solid #a6dc83;
+  background: linear-gradient(135deg, #aee486 0%, #77bf59 100%);
+  color: #153722;
+  box-shadow: 0 7px 17px rgba(8, 27, 15, .18), inset 0 1px rgba(255,255,255,.25);
+}
+.docking-preparation-section .docking-action-row .button-secondary:hover:not(:disabled) {
+  border-color: #c1eda0;
+  background: linear-gradient(135deg, #c0ef9c 0%, #8bd36b 100%);
+  color: #102d1c;
+  box-shadow: 0 10px 22px rgba(8, 27, 15, .22);
+}
+.docking-preparation-section .docking-action-row .button:disabled {
+  opacity: .88;
+  cursor: not-allowed;
+  transform: none;
+  filter: saturate(.72);
+}
+.docking-preparation-section .docking-action-row .button-secondary:disabled {
+  border-color: #668b60;
+  background: linear-gradient(135deg, #456c49 0%, #355b40 100%);
+  color: #d1e0c8;
+  box-shadow: none;
+}
+.docking-preparation-section .docking-action-row .button-primary:disabled {
+  border-color: #668b60;
+  background: linear-gradient(135deg, #456c49 0%, #355b40 100%);
+  color: #d1e0c8;
+  box-shadow: none;
+}
