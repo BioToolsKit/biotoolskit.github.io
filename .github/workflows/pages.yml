@@ -20,6 +20,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Cache-bust Dock page assets for this commit
+        env:
+          ASSET_VERSION: ${{ github.sha }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const file = "molecular-docking.html";
+          let html = fs.readFileSync(file, "utf8");
+          const version = process.env.ASSET_VERSION;
+          const cssPattern = /assets\\/css\\/styles\\.css\\?v=[^"']+/g;
+          const jsPattern = /assets\\/js\\/docking-page\\.js\\?v=[^"']+/g;
+          if (!cssPattern.test(html) || !jsPattern.test(html)) {
+            throw new Error("Dock CSS/JS asset references were not found; refusing to deploy without cache-busting.");
+          }
+          html = html.replace(cssPattern, `assets/css/styles.css?v=${version}`);
+          html = html.replace(jsPattern, `assets/js/docking-page.js?v=${version}`);
+          fs.writeFileSync(file, html, "utf8");
+          NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
