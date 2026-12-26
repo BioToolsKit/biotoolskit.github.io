@@ -385,9 +385,10 @@ window.$3Dmol = {
   );
   await viewerToggle.click();
   assert.equal(await viewerPanel.isVisible(), true);
-  await page.waitForFunction(() =>
-    window.__bt3dm.viewers[0].state.renders > rendersBeforeClose &&
-    window.__bt3dm.viewers[0].state.boxes.length === 1
+  await page.waitForFunction(previousRenderCount =>
+    window.__bt3dm.viewers[0].state.renders > previousRenderCount &&
+    window.__bt3dm.viewers[0].state.boxes.length === 1,
+    rendersBeforeClose
   );
   await page.locator("#docking-center-x").fill("1501");
   await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes[0]?.center.x === 1501);
