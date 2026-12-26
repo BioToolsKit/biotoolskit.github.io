@@ -5539,6 +5539,10 @@ main .join-inner .button { font-size: 16px; }
 .docking-preparation-section .docking-number-control {
   margin-top: 7px;
 }
+/* Align the conformer seed control with its neighboring charge-model select. */
+.docking-preparation-section .docking-guided-review-grid .docking-number-control {
+  margin-top: 0;
+}
 .docking-preparation-section .docking-number-control > input[type="number"] {
   padding-right: 54px;
 }

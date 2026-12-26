@@ -322,6 +322,10 @@ window.$3Dmol = {
     const meekoStyle = await meekoChargeLabel.evaluate((el, key) => getComputedStyle(el)[key], property);
     assert.equal(conformerStyle, meekoStyle, "Conformer seed must match Meeko charge model " + property);
   }
+  const conformerControlTop = await page.locator("#preparation-ligand-seed").evaluate(el => el.getBoundingClientRect().top);
+  const chargeModelControlTop = await page.locator("#preparation-ligand-charge-model").evaluate(el => el.getBoundingClientRect().top);
+  assert.ok(Math.abs(conformerControlTop - chargeModelControlTop) <= 1,
+    "Conformer seed and Meeko charge model controls must share the same top alignment.");
 
   const sourceSelect = page.locator("#docking-molecular-source");
   assert.equal(await sourceSelect.locator('option[value="original-receptor"]').isDisabled(), false);
