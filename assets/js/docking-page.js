@@ -1503,41 +1503,596 @@
     }
   };
 
+  const getReceptorFormat = file => {
+    const name = file?.name?.toLowerCase() || "";
+    if (name.endsWith(".pdb")) return "pdb";
+    if (name.endsWith(".cif")) return "cif";
+    if (name.endsWith(".mmcif")) return "mmcif";
+    throw new Error("Choose a PDB, CIF or mmCIF receptor structure.");
+  };
+
+  const currentReceptorModel = () => {
+    if (!receptorInspection) return null;
+    const number = Number(preparationReceptorModel.value);
+    if (!Number.isInteger(number) || number < 1) return null;
+    return receptorInspection.models.find(model => model.model_number === number) || null;
+  };
+
+  const renderRepairProposalDetails = preview => {
+    preparationReceptorRepairDetails.replaceChildren();
+    const groups = [
+      {
+        title: "Potential missing sequence positions",
+        items: (preview.missing_residues || []).map(item =>
+          "Chain " + (item.chain_id || "(blank)") + " · insertion index " +
+          item.insertion_index + " · proposed residues " + (item.residue_names || []).join(" ")
+        )
+      },
+      {
+        title: "Missing heavy atoms",
+        items: (preview.missing_heavy_atoms || []).map(item =>
+          item.residue + " · atoms: " + (item.atom_names || []).join(", ")
+        )
+      },
+      {
+        title: "Missing terminal atoms",
+        items: (preview.missing_terminal_atoms || []).map(item =>
+          item.residue + " · atoms: " + (item.atom_names || []).join(", ")
+        )
+      },
+      {
+        title: "Suggested nonstandard-residue substitutions",
+        items: (preview.nonstandard_residues || []).map(item =>
+          item.residue + " → " + item.suggested_replacement
+        )
+      }
+    ];
+    let total = 0;
+    groups.forEach(group => {
+      if (!group.items.length) return;
+      total += group.items.length;
+      const section = document.createElement("section");
+      section.className = "docking-guided-repair-group";
+      const heading = document.createElement("strong");
+      heading.textContent = group.title + " (" + group.items.length + ")";
+      section.appendChild(heading);
+      const list = document.createElement("ul");
+      group.items.slice(0, 20).forEach(item => {
+        const entry = document.createElement("li");
+        entry.textContent = item;
+        list.appendChild(entry);
+      });
+      if (group.items.length > 20) {
+        const entry = document.createElement("li");
+        entry.textContent = "…and " + (group.items.length - 20) + " more.";
+        list.appendChild(entry);
+      }
+      section.appendChild(list);
+      preparationReceptorRepairDetails.appendChild(section);
+    });
+    if (total === 0) {
+      const note = document.createElement("p");
+      note.textContent = "PDBFixer did not propose missing atoms, sequence gaps or nonstandard-residue substitutions for this selected model and chain set.";
+      preparationReceptorRepairDetails.appendChild(note);
+    }
+    preparationReceptorRepairDetails.hidden = false;
+  };
+
+  const resetReceptorRepairReview = message => {
+    receptorRepairReady = false;
+    preparationReceptorRepairDetails.replaceChildren();
+    preparationReceptorRepairDetails.hidden = true;
+    preparationReceptorRepairPreview.textContent = message || "Select a model and chains, then assess the repair proposals before starting preparation.";
+    updatePreparationControls();
+  };
+
+  const populateReceptorReviewChoices = report => {
+    receptorInspection = report;
+    preparationReceptorInspection.hidden = false;
+    const summary = report.summary || {};
+    preparationReceptorSummary.textContent =
+      report.model_count + " coordinate model(s) · " +
+      summary.polymer_residue_count + " polymer residues · " +
+      summary.heavy_atom_count + " heavy atoms · " +
+      summary.water_residue_count + " waters · " +
+      summary.ion_residue_count + " ions/metals · " +
+      summary.nonpolymer_compound_count + " other heterogens · " +
+      summary.alternate_location_atom_count + " alternate-location atoms.";
+    preparationReceptorModel.replaceChildren();
+    if (report.model_count > 1) {
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choose a coordinate model";
+      placeholder.selected = true;
+      preparationReceptorModel.appendChild(placeholder);
+    }
+    (report.models || []).forEach(model => {
+      const option = document.createElement("option");
+      option.value = String(model.model_number);
+      option.textContent = "Model " + model.model_number +
+        " · " + model.atom_count + " atoms · " + model.polymer_residue_count + " residues";
+      if (report.model_count === 1) option.selected = true;
+      preparationReceptorModel.appendChild(option);
+    });
+    if (report.model_count === 1) populateReceptorChainChoices();
+    else {
+      preparationReceptorChains.replaceChildren();
+      preparationReceptorCompounds.replaceChildren();
+    }
+    resetReceptorRepairReview(
+      report.model_count > 1
+        ? "This structure contains multiple coordinate models. Choose one model before assessing repairs."
+        : "Inventory complete. Choose the chain/component and repair settings, then assess missing atoms and residues."
+    );
+  };
+
+  const populateReceptorChainChoices = () => {
+    const model = currentReceptorModel();
+    preparationReceptorChains.replaceChildren();
+    preparationReceptorCompounds.replaceChildren();
+    if (!model) {
+      resetReceptorRepairReview("Choose a coordinate model first.");
+      return;
+    }
+    (model.chains || []).forEach(chain => {
+      const option = document.createElement("option");
+      option.value = chain.chain_id || "_";
+      option.textContent = chain.chain_id ? "Chain " + chain.chain_id : "(blank chain)";
+      option.selected = true;
+      preparationReceptorChains.appendChild(option);
+    });
+    const compounds = (receptorInspection.nonpolymer_compounds || []).filter(
+      item => item.model === model.model_number
+    );
+    if (compounds.length) {
+      compounds.forEach(item => {
+        const label = document.createElement("label");
+        label.className = "docking-guided-component-item";
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.value = (item.chain || "_") + ":" + item.residue_name + ":" + item.residue_id;
+        input.dataset.receptorRemoveResidue = "true";
+        const text = document.createElement("span");
+        text.textContent = "Remove " + item.residue_name + " · chain " +
+          (item.chain || "(blank)") + " · residue " + item.residue_id +
+          " · " + item.atom_count + " atoms";
+        label.appendChild(input);
+        label.appendChild(text);
+        preparationReceptorCompounds.appendChild(label);
+      });
+    } else {
+      const note = document.createElement("small");
+      note.textContent = "No other non-polymer compounds were detected in this model.";
+      preparationReceptorCompounds.appendChild(note);
+    }
+    const altlocCount = Number(model.alternate_location_atom_count || 0);
+    preparationReceptorAltloc.disabled = altlocCount === 0;
+    preparationReceptorAltloc.value = "";
+    if (altlocCount > 0) {
+      preparationReceptorAltloc.querySelector('option[value=""]').textContent =
+        "Choose an alternate-location policy";
+    } else {
+      preparationReceptorAltloc.querySelector('option[value=""]').textContent =
+        "No alternate locations detected";
+    }
+    resetReceptorRepairReview(
+      "Selected model " + model.model_number + " contains " + model.atom_count +
+      " atoms across " + model.chain_count + " chain(s). Review the chain and component selections."
+    );
+  };
+
+  const inspectReceptorInput = async () => {
+    const file = preparationReceptorFile.files && preparationReceptorFile.files[0];
+    if (!file || !file.size || file.size > FILE_LIMIT) {
+      throw new Error("Choose a non-empty PDB/CIF/mmCIF file no larger than 8 MiB.");
+    }
+    const inputFormat = getReceptorFormat(file);
+    const response = await fetchJobJson("/v1/structures/inspect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        structure_type: "receptor",
+        input_format: inputFormat,
+        filename: file.name,
+        file_base64: await fileToBase64(file),
+        include_repair_preview: false
+      })
+    });
+    const report = response.inspection || response;
+    populateReceptorReviewChoices(report);
+    return report;
+  };
+
+  const selectedReceptorChains = () => Array.from(
+    preparationReceptorChains.selectedOptions,
+    option => option.value
+  );
+
   preparationReceptorFile.addEventListener("change", () => {
     const file = preparationReceptorFile.files && preparationReceptorFile.files[0];
-    preparationReceptorFilename.textContent = file ? file.name + " · " + formatFileSize(file.size) : "No file selected";
+    preparationReceptorFilename.textContent = file
+      ? file.name + " · " + formatFileSize(file.size)
+      : "No file selected";
     preparationReceptorFilename.classList.toggle("has-file", Boolean(file));
+    receptorInspection = null;
+    receptorRepairReady = false;
+    preparationReceptorInspection.hidden = true;
+    preparationReceptorModel.replaceChildren();
+    preparationReceptorChains.replaceChildren();
+    preparationReceptorCompounds.replaceChildren();
+    resetReceptorRepairReview("Inspect the original structure before preparation.");
   });
+
+  preparationReceptorInspect.addEventListener("click", async () => {
+    preparationReceptorInspect.disabled = true;
+    preparationReceptorInspect.textContent = "Inspecting structure…";
+    preparationReceptorSummary.textContent = "Reading the original coordinates and building a structural inventory…";
+    preparationReceptorInspection.hidden = false;
+    try {
+      const report = await inspectReceptorInput();
+      const warnings = Array.isArray(report.warnings) ? report.warnings : [];
+      if (warnings.length) {
+        preparationReceptorSummary.textContent += " Warnings: " + warnings.join(" ");
+      }
+    } catch (error) {
+      receptorInspection = null;
+      preparationReceptorInspection.hidden = false;
+      preparationReceptorSummary.textContent = error.message;
+      resetReceptorRepairReview(error.message);
+    } finally {
+      preparationReceptorInspect.textContent = "Inspect original structure";
+      updatePreparationControls();
+    }
+  });
+
+  preparationReceptorModel.addEventListener("change", () => populateReceptorChainChoices());
+  preparationReceptorChains.addEventListener("change", () => resetReceptorRepairReview(
+    "Chain selection changed. Reassess missing atoms and residues for this chain set."
+  ));
+  preparationReceptorAltloc.addEventListener("change", () => resetReceptorRepairReview(
+    "Alternate-location policy changed. Reassess the selected model before preparation."
+  ));
+  preparationReceptorKeepWaters.addEventListener("change", () => resetReceptorRepairReview(
+    "Component-retention choices changed. Reassess the selected receptor before preparation."
+  ));
+  preparationReceptorKeepIons.addEventListener("change", () => resetReceptorRepairReview(
+    "Component-retention choices changed. Reassess the selected receptor before preparation."
+  ));
+  preparationReceptorKeepCompounds.addEventListener("change", () => resetReceptorRepairReview(
+    "Component-retention choices changed. Reassess the selected receptor before preparation."
+  ));
+  preparationReceptorCompounds.addEventListener("change", event => {
+    if (event.target?.dataset?.receptorRemoveResidue === "true") {
+      resetReceptorRepairReview("Individual component choices changed. Reassess the selected receptor before preparation.");
+    }
+  });
+
+  preparationReceptorAssessRepair.addEventListener("click", async () => {
+    const file = preparationReceptorFile.files && preparationReceptorFile.files[0];
+    const model = currentReceptorModel();
+    const chains = selectedReceptorChains();
+    if (!file || !model) {
+      preparationReceptorRepairPreview.textContent = "Choose and inspect an original structure, then select one coordinate model.";
+      return;
+    }
+    if (!chains.length) {
+      preparationReceptorRepairPreview.textContent = "Select at least one chain to assess.";
+      return;
+    }
+    const altlocPolicy = Number(model.alternate_location_atom_count || 0) > 0
+      ? preparationReceptorAltloc.value
+      : null;
+    if (Number(model.alternate_location_atom_count || 0) > 0 && !altlocPolicy) {
+      preparationReceptorRepairPreview.textContent = "Choose an alternate-location policy before assessing repairs.";
+      return;
+    }
+    preparationReceptorAssessRepair.disabled = true;
+    preparationReceptorAssessRepair.textContent = "Assessing repair options…";
+    preparationReceptorRepairPreview.textContent = "PDBFixer is checking missing residues, atoms and nonstandard residues. No input coordinates are being changed.";
+    try {
+      const response = await fetchJobJson("/v1/structures/inspect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          structure_type: "receptor",
+          input_format: getReceptorFormat(file),
+          filename: file.name,
+          file_base64: await fileToBase64(file),
+          include_repair_preview: true,
+          model_number: model.model_number,
+          chain_ids: chains,
+          altloc_policy: altlocPolicy
+        })
+      });
+      const report = response.inspection || response;
+      receptorInspection = report;
+      const preview = report.repair_preview || {};
+      if (!preview.available) {
+        preparationReceptorRepairDetails.replaceChildren();
+        preparationReceptorRepairDetails.hidden = true;
+        receptorRepairReady = false;
+        preparationReceptorRepairPreview.textContent =
+          preview.reason || "PDBFixer/OpenMM repair assessment is not available. " +
+          (preview.setup_instructions || "Install the optional structure-preparation tools and restart Dock.");
+      } else {
+        const missingResidues = (preview.missing_residues || []).reduce(
+          (sum, item) => sum + (item.residue_names || []).length, 0
+        );
+        const missingAtoms = (preview.missing_heavy_atoms || []).reduce(
+          (sum, item) => sum + (item.atom_names || []).length, 0
+        );
+        const terminalAtoms = (preview.missing_terminal_atoms || []).reduce(
+          (sum, item) => sum + (item.atom_names || []).length, 0
+        );
+        const nonstandard = (preview.nonstandard_residues || []).length;
+        renderRepairProposalDetails(preview);
+        receptorRepairReady = true;
+        preparationReceptorRepairPreview.textContent =
+          "PDBFixer assessment complete · " + missingAtoms + " missing heavy atom(s) · " +
+          terminalAtoms + " missing terminal atom(s) · " + missingResidues +
+          " possible missing residue(s) · " + nonstandard +
+          " nonstandard residue(s). Review the selected repair options below before continuing.";
+        if (Array.isArray(report.warnings) && report.warnings.length) {
+          preparationReceptorRepairPreview.textContent += " Inventory warnings: " + report.warnings.join(" ");
+        }
+      }
+    } catch (error) {
+      receptorRepairReady = false;
+      preparationReceptorRepairDetails.replaceChildren();
+      preparationReceptorRepairDetails.hidden = true;
+      preparationReceptorRepairPreview.textContent = error.message;
+    } finally {
+      preparationReceptorAssessRepair.textContent = "Assess missing atoms and residues";
+      updatePreparationControls();
+    }
+  });
+
+  const resetLigandReview = message => {
+    ligandInspection = null;
+    ligandInspectionReady = false;
+    ligandStateCandidates = [];
+    ligandChosenCandidateId = null;
+    preparationLigandInspection.hidden = true;
+    preparationLigandStateCandidates.hidden = true;
+    preparationLigandStateOptions.replaceChildren();
+    preparationLigandEnumerationStatus.textContent = "";
+    preparationLigandUseState.disabled = true;
+    preparationLigandSummary.textContent = message || "Inspect the original molecule before preparation.";
+    updatePreparationControls();
+  };
+
+  const currentLigandInput = async () => {
+    const mode = preparationLigandMode.value;
+    if (mode === "sdf") {
+      const file = preparationLigandFile.files && preparationLigandFile.files[0];
+      if (!file || !file.name.toLowerCase().endsWith(".sdf") || !file.size || file.size > FILE_LIMIT) {
+        throw new Error("Choose one non-empty SDF file no larger than 8 MiB.");
+      }
+      return {
+        structure_type: "ligand",
+        input_format: "sdf",
+        filename: file.name,
+        file_base64: await fileToBase64(file)
+      };
+    }
+    const smiles = preparationLigandSmiles.value.trim();
+    if (!smiles) throw new Error("Enter a SMILES string.");
+    return {
+      structure_type: "ligand",
+      input_format: "smiles",
+      filename: (preparationLigandName.value.trim() || "ligand"),
+      smiles
+    };
+  };
+
+  const renderLigandInventory = report => {
+    ligandInspection = report;
+    ligandInspectionReady = true;
+    preparationLigandInspection.hidden = false;
+    preparationLigandSummary.textContent =
+      (report.molecular_formula || "Formula unavailable") + " · " +
+      (report.atom_count ?? "—") + " total atoms · " +
+      (report.heavy_atom_count ?? "—") + " heavy atoms · formal charge " +
+      (report.formal_charge ?? "—") + " · " +
+      (report.fragment_count ?? "—") + " fragment(s) · " +
+      (report.stereocentre_count ?? "—") + " stereocentre(s) · " +
+      (report.has_3d_coordinates ? "3D coordinates present" : "3D coordinates absent");
+    if (Array.isArray(report.warnings) && report.warnings.length) {
+      preparationLigandSummary.textContent += " Warnings: " + report.warnings.join(" ");
+    }
+    preparationLigandStateCandidates.hidden = true;
+    ligandStateCandidates = [];
+    ligandChosenCandidateId = null;
+    preparationLigandEnumerationStatus.textContent =
+      ligandEnumerationSupported
+        ? "Input chemical state is preserved unless you explicitly select an enumerated candidate."
+        : "MolScrub state enumeration is unavailable. The inspected input state can still be prepared as supplied.";
+    updatePreparationControls();
+  };
+
   preparationLigandFile.addEventListener("change", () => {
     const file = preparationLigandFile.files && preparationLigandFile.files[0];
-    preparationLigandFilename.textContent = file ? file.name + " · " + formatFileSize(file.size) : "No file selected";
+    preparationLigandFilename.textContent = file
+      ? file.name + " · " + formatFileSize(file.size)
+      : "No file selected";
     preparationLigandFilename.classList.toggle("has-file", Boolean(file));
+    resetLigandReview("SDF changed. Inspect the selected ligand before preparing it.");
   });
+
   preparationLigandMode.addEventListener("change", () => {
     const useSdf = preparationLigandMode.value === "sdf";
     preparationLigandSdfGroup.hidden = !useSdf;
     preparationLigandSmilesGroup.hidden = useSdf;
+    resetLigandReview("Ligand input type changed. Inspect the selected input before preparing it.");
+  });
+
+  preparationLigandSmiles.addEventListener("input", () => resetLigandReview(
+    "SMILES input changed. Inspect the updated ligand before preparing it."
+  ));
+  preparationLigandName.addEventListener("input", () => resetLigandReview(
+    "Ligand name changed. Inspect the current input before preparing it."
+  ));
+
+  preparationLigandInspect.addEventListener("click", async () => {
+    preparationLigandInspect.disabled = true;
+    preparationLigandInspect.textContent = "Inspecting ligand…";
+    preparationLigandInspection.hidden = false;
+    preparationLigandSummary.textContent = "Checking chemical validity, fragments, formal charge, stereochemistry and 3D coordinates…";
+    try {
+      const input = await currentLigandInput();
+      const response = await fetchJobJson("/v1/structures/inspect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input)
+      });
+      const report = response.inspection || response;
+      renderLigandInventory(report);
+    } catch (error) {
+      ligandInspection = null;
+      ligandInspectionReady = false;
+      preparationLigandSummary.textContent = error.message;
+      updatePreparationControls();
+    } finally {
+      preparationLigandInspect.textContent = "Inspect ligand input";
+      updatePreparationControls();
+    }
+  });
+
+  preparationLigandEnumerate.addEventListener("click", async () => {
+    if (!ligandEnumerationSupported) {
+      preparationLigandEnumerationStatus.textContent = "Install the optional structure-preparation tools to enable MolScrub enumeration.";
+      return;
+    }
+    const phLow = Number(preparationLigandPHLow.value);
+    const phHigh = Number(preparationLigandPHHigh.value);
+    if (!Number.isFinite(phLow) || !Number.isFinite(phHigh) || phLow < 0 || phHigh > 14 || phLow > phHigh) {
+      preparationLigandEnumerationStatus.textContent = "Enter a valid pH range where 0 ≤ low ≤ high ≤ 14.";
+      return;
+    }
+    preparationLigandEnumerate.disabled = true;
+    preparationLigandEnumerate.textContent = "Generating chemical states…";
+    preparationLigandEnumerationStatus.textContent = "MolScrub is generating candidate protonation and tautomer states. No state will be selected automatically.";
+    try {
+      const input = await currentLigandInput();
+      const response = await fetchJobJson("/v1/structures/inspect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...input,
+          enumerate_states: true,
+          ph_low: phLow,
+          ph_high: phHigh,
+          max_candidates: 12
+        })
+      });
+      const report = response.inspection || response;
+      renderLigandInventory(report);
+      const enumeration = report.chemical_state_candidates || {};
+      ligandStateCandidates = (enumeration.candidates || []).map(candidate => ({
+        ...candidate,
+        selected: false
+      }));
+      preparationLigandStateOptions.replaceChildren();
+      ligandStateCandidates.forEach(candidate => {
+        const label = document.createElement("label");
+        label.className = "docking-guided-candidate";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "preparation-ligand-state";
+        radio.value = candidate.candidate_id;
+        radio.addEventListener("change", () => {
+          ligandStateCandidates.forEach(item => { item.selected = item.candidate_id === radio.value; });
+          preparationLigandUseState.disabled = !ligandStateCandidates.some(item => item.selected);
+        });
+        const detail = document.createElement("span");
+        const title = document.createElement("strong");
+        title.textContent = candidate.candidate_id + " · " + candidate.molecular_formula +
+          " · charge " + candidate.formal_charge;
+        const subtitle = document.createElement("small");
+        subtitle.textContent = candidate.canonical_smiles;
+        detail.appendChild(title);
+        detail.appendChild(subtitle);
+        label.appendChild(radio);
+        label.appendChild(detail);
+        preparationLigandStateOptions.appendChild(label);
+      });
+      preparationLigandStateCandidates.hidden = ligandStateCandidates.length === 0;
+      preparationLigandEnumerationStatus.textContent =
+        (enumeration.candidate_count || 0) + " candidate state(s) generated across pH " +
+        phLow + "–" + phHigh + ". Select one explicitly, or keep the original input state.";
+      if (enumeration.truncated) {
+        preparationLigandEnumerationStatus.textContent += " The candidate list was capped at 12 states.";
+      }
+      ligandInspectionReady = true;
+      updatePreparationControls();
+    } catch (error) {
+      preparationLigandEnumerationStatus.textContent = error.message;
+    } finally {
+      preparationLigandEnumerate.textContent = "Generate protomer / tautomer candidates";
+      updatePreparationControls();
+    }
+  });
+
+  preparationLigandUseState.addEventListener("click", () => {
+    const candidate = ligandStateCandidates.find(item => item.selected);
+    if (!candidate || !candidate.sdf_base64) return;
+    ligandChosenCandidateId = candidate.candidate_id;
+    preparationLigandMode.value = "sdf";
+    preparationLigandSdfGroup.hidden = false;
+    preparationLigandSmilesGroup.hidden = true;
+    preparationLigandFilename.textContent = "Selected generated MolScrub candidate · " + candidate.candidate_id;
+    preparationLigandFilename.classList.add("has-file");
+    preparationLigandEnumerationStatus.textContent =
+      "Selected " + candidate.candidate_id + ". This generated state will be sent to Meeko; the original uploaded molecule remains unchanged.";
+    preparationLigandSummary.textContent =
+      candidate.molecular_formula + " · " + candidate.atom_count +
+      " atoms · formal charge " + candidate.formal_charge +
+      " · selected candidate " + candidate.candidate_id;
+    ligandInspectionReady = true;
+    updatePreparationControls();
   });
 
   preparationReceptorForm.addEventListener("submit", async event => {
     event.preventDefault();
     const file = preparationReceptorFile.files && preparationReceptorFile.files[0];
-    if (!file) {
-      preparationFeedback.textContent = "Choose a receptor PDB file first.";
-      preparationFeedback.dataset.state = "error";
-      return;
-    }
-    if (!file.name.toLowerCase().endsWith(".pdb") || !file.size || file.size > FILE_LIMIT) {
-      preparationFeedback.textContent = "Choose a non-empty PDB file no larger than 8 MiB. mmCIF is not supported yet.";
-      preparationFeedback.dataset.state = "error";
-      return;
-    }
     try {
+      if (!file || !file.size || file.size > FILE_LIMIT) {
+        throw new Error("Choose a non-empty PDB/CIF/mmCIF file no larger than 8 MiB.");
+      }
+      if (!receptorInspection) throw new Error("Inspect the original receptor before preparation.");
+      if (!receptorRepairReady) throw new Error("Run the missing-atom and residue assessment before preparation.");
+      const model = currentReceptorModel();
+      if (!model) throw new Error("Select one coordinate model before preparation.");
+      const chains = selectedReceptorChains();
+      if (!chains.length) throw new Error("Select at least one chain.");
+      const hasAltloc = Number(model.alternate_location_atom_count || 0) > 0;
+      const altlocPolicy = hasAltloc ? preparationReceptorAltloc.value : null;
+      if (hasAltloc && !altlocPolicy) throw new Error("Choose an alternate-location policy.");
+      const pH = Number(preparationReceptorPH.value);
+      if (!Number.isFinite(pH) || pH < 0 || pH > 14) throw new Error("Hydrogen placement pH must be between 0 and 14.");
+      const removeResidues = Array.from(
+        preparationReceptorCompounds.querySelectorAll('input[data-receptor-remove-residue="true"]:checked'),
+        input => input.value
+      );
       await submitPreparation({
         structure_type: "receptor",
-        input_format: "pdb",
+        input_format: getReceptorFormat(file),
+        filename: file.name,
         file_base64: await fileToBase64(file),
-        parser: preparationReceptorParser.value
+        parser: preparationReceptorParser.value,
+        model_number: model.model_number,
+        chain_ids: chains,
+        altloc_policy: altlocPolicy,
+        keep_waters: preparationReceptorKeepWaters.checked,
+        keep_ions: preparationReceptorKeepIons.checked,
+        keep_other_heterogens: preparationReceptorKeepCompounds.checked,
+        remove_residues: removeResidues,
+        add_missing_heavy_atoms: preparationReceptorAddAtoms.checked,
+        repair_missing_residues: preparationReceptorAddLoops.checked,
+        replace_nonstandard_residues: preparationReceptorReplaceNonstandard.checked,
+        add_hydrogens: preparationReceptorAddHydrogens.checked,
+        pH,
+        template_overrides: preparationReceptorTemplates.value.trim()
       }, "protein receptor");
     } catch (error) {
       preparationFeedback.textContent = error.message;
@@ -1547,7 +2102,11 @@
 
   preparationLigandForm.addEventListener("submit", async event => {
     event.preventDefault();
-    const mode = preparationLigandMode.value;
+    if (!ligandInspectionReady) {
+      preparationFeedback.textContent = "Inspect the original ligand or select an enumerated chemical state before preparation.";
+      preparationFeedback.dataset.state = "error";
+      return;
+    }
     const seed = Number(preparationLigandSeed.value);
     if (!Number.isSafeInteger(seed) || seed < 1 || seed > 2147483647) {
       preparationFeedback.textContent = "Conformer seed must be a whole number from 1 to 2147483647.";
@@ -1555,8 +2114,20 @@
       return;
     }
     const optimize = preparationLigandOptimize.checked;
+    const chargeModel = preparationLigandChargeModel.value;
     try {
-      if (mode === "sdf") {
+      if (ligandChosenCandidateId) {
+        const candidate = ligandStateCandidates.find(item => item.candidate_id === ligandChosenCandidateId);
+        if (!candidate?.sdf_base64) throw new Error("The selected chemical-state candidate is no longer available. Re-enumerate the ligand states.");
+        await submitPreparation({
+          structure_type: "ligand",
+          input_format: "sdf",
+          file_base64: candidate.sdf_base64,
+          seed,
+          optimize,
+          charge_model: chargeModel
+        }, "ligand");
+      } else if (preparationLigandMode.value === "sdf") {
         const file = preparationLigandFile.files && preparationLigandFile.files[0];
         if (!file || !file.name.toLowerCase().endsWith(".sdf") || !file.size || file.size > FILE_LIMIT) {
           throw new Error("Choose one non-empty SDF file no larger than 8 MiB.");
@@ -1566,7 +2137,8 @@
           input_format: "sdf",
           file_base64: await fileToBase64(file),
           seed,
-          optimize
+          optimize,
+          charge_model: chargeModel
         }, "ligand");
       } else {
         const smiles = preparationLigandSmiles.value.trim();
@@ -1578,7 +2150,8 @@
           smiles,
           name,
           seed,
-          optimize
+          optimize,
+          charge_model: chargeModel
         }, "ligand");
       }
     } catch (error) {

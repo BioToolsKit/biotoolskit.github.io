@@ -229,23 +229,23 @@ biotoolskit-dock serve</code></pre>
           <div class="docking-step-number">02</div>
           <div>
             <div class="eyebrow eyebrow-muted">STRUCTURE WORKFLOW · LOCAL</div>
-            <h2>Basic preparation and Pocket discovery</h2>
-            <p>Convert protein and ligand inputs locally, then explore candidate binding pockets with P2Rank.</p>
+            <h2>Guided preparation and Pocket discovery</h2>
+            <p>Inspect, review, clean and validate receptor and ligand structures locally, then explore candidate binding pockets with P2Rank.</p>
           </div>
         </div>
 
         <section class="docking-preparation-live-panel" id="preparation-live" aria-labelledby="preparation-live-title">
           <div class="docking-preparation-live-heading">
             <div>
-              <div class="eyebrow eyebrow-muted">BASIC PREPARATION · DOCK 0.5.2</div>
-              <h3 id="preparation-live-title">Create initial docking inputs</h3>
+              <div class="eyebrow eyebrow-muted">GUIDED PREPARATION · DOCK 0.6 DEVELOPMENT</div>
+              <h3 id="preparation-live-title">Review structures and create docking-ready inputs</h3>
             </div>
             <span class="docking-roadmap-status docking-roadmap-status-current">Local execution</span>
           </div>
 
           
           <p class="runner-feedback" id="preparation-feedback" role="status" aria-live="polite">
-            Choose the original PDB for receptor conversion, or one SDF molecule / a SMILES string for ligand conversion.
+            Inspect original PDB/mmCIF and SDF/SMILES inputs first. The original structures are preserved; cleanup and chemical-state choices are reviewed before preparation.
           </p>
 
           <div class="docking-live-preparation-grid">
@@ -255,17 +255,17 @@ biotoolskit-dock serve</code></pre>
                 <div class="docking-live-preparation-card-head">
                   <span class="docking-roadmap-number">A</span>
                   <div>
-                    <h4>Initial protein conversion</h4>
-                    <p>PDB → rigid-receptor PDBQT · basic Meeko pass</p>
+                    <h4>Receptor inspection and repair</h4>
+                    <p>PDB/mmCIF → user-reviewed cleanup → PDBFixer/OpenMM → Meeko → QC</p>
                   </div>
                 </div>
-                <label class="docking-file-field" for="preparation-receptor-file">Protein structure (.pdb)
-                  <input class="docking-file-input" id="preparation-receptor-file" type="file" accept=".pdb">
+                <label class="docking-file-field" for="preparation-receptor-file">Original protein structure (.pdb, .cif, .mmcif)
+                  <input class="docking-file-input" id="preparation-receptor-file" type="file" accept=".pdb,.cif,.mmcif">
                   <span class="docking-file-control" aria-hidden="true">
-                    <span class="docking-file-button">Browse PDB</span>
+                    <span class="docking-file-button">Browse structure</span>
                     <span class="docking-file-name" id="preparation-receptor-filename">No file selected</span>
                   </span>
-                  <small>Maximum 8 MiB. mmCIF is not supported in this release.</small>
+                  <small>Maximum 8 MiB. The source file is never overwritten.</small>
                 </label>
                 <label class="docking-preparation-select-label" for="preparation-receptor-parser">Meeko PDB parser
                   <select id="preparation-receptor-parser">
@@ -274,30 +274,76 @@ biotoolskit-dock serve</code></pre>
                     <option value="prody">Bundled ProDy parser</option>
                   </select>
                 </label>
-                <button class="button button-primary" id="preparation-receptor-submit" type="submit">Convert receptor locally</button>
+                <button class="button button-secondary" id="preparation-receptor-inspect" type="button">Inspect original structure</button>
+                <div id="preparation-receptor-inspection" class="docking-structure-review" hidden>
+                  <h5>Structure inventory</h5>
+                  <p id="preparation-receptor-summary" class="runner-feedback" role="status" aria-live="polite"></p>
+                  <div class="docking-guided-review-grid">
+                    <label class="docking-preparation-select-label" for="preparation-receptor-model">Coordinate model
+                      <select id="preparation-receptor-model"></select>
+                    </label>
+                    <label class="docking-preparation-select-label" for="preparation-receptor-chains">Chains to retain
+                      <select id="preparation-receptor-chains" multiple size="4"></select>
+                      <small>All detected chains are initially selected. Use Ctrl/Cmd to change the selection.</small>
+                    </label>
+                    <label class="docking-preparation-select-label" for="preparation-receptor-altloc">Alternate-location policy
+                      <select id="preparation-receptor-altloc">
+                        <option value="">Not present / choose later</option>
+                        <option value="highest_occupancy">Highest occupancy per residue</option>
+                      </select>
+                    </label>
+                  </div>
+                  <h5>Components to preserve</h5>
+                  <div class="docking-guided-review-options">
+                    <label class="docking-preparation-checkbox" for="preparation-receptor-keep-waters">
+                      <input id="preparation-receptor-keep-waters" type="checkbox" checked> Retain waters
+                    </label>
+                    <label class="docking-preparation-checkbox" for="preparation-receptor-keep-ions">
+                      <input id="preparation-receptor-keep-ions" type="checkbox" checked> Retain ions / metals
+                    </label>
+                    <label class="docking-preparation-checkbox" for="preparation-receptor-keep-compounds">
+                      <input id="preparation-receptor-keep-compounds" type="checkbox" checked> Retain bound ligands / cofactors / other heterogens
+                    </label>
+                  </div>
+                  <div id="preparation-receptor-compounds" class="docking-guided-component-list"></div>
+                  <h5>Repair and protonation choices</h5>
+                  <div class="docking-guided-review-options">
+                    <label class="docking-preparation-checkbox" for="preparation-receptor-add-atoms">
+                      <input id="preparation-receptor-add-atoms" type="checkbox" checked> Add missing heavy atoms
+                    </label>
+                    <label class="docking-preparation-checkbox" for="preparation-receptor-add-loops">
+                      <input id="preparation-receptor-add-loops" type="checkbox"> Rebuild missing residues / loops (modeled coordinates)
+                    </label>
+                    <label class="docking-preparation-checkbox" for="preparation-receptor-replace-nonstandard">
+                      <input id="preparation-receptor-replace-nonstandard" type="checkbox"> Apply PDBFixer's suggested nonstandard-residue substitutions
+                    </label>
+                    <label class="docking-preparation-checkbox" for="preparation-receptor-add-hydrogens">
+                      <input id="preparation-receptor-add-hydrogens" type="checkbox" checked disabled> Always add hydrogens at the selected pH (required for docking)
+                    </label>
+                  </div>
+                  <div class="docking-guided-review-grid">
+                    <label class="docking-preparation-select-label" for="preparation-receptor-ph">Hydrogen placement pH
+                      <input id="preparation-receptor-ph" type="number" min="0" max="14" step="0.1" value="7.4">
+                    </label>
+                    <label class="docking-preparation-select-label" for="preparation-receptor-templates">Meeko residue template overrides
+                      <input id="preparation-receptor-templates" type="text" maxlength="4096" placeholder="Optional: A:17=HID">
+                    </label>
+                  </div>
+                  <button class="button button-secondary" id="preparation-receptor-assess-repair" type="button">Assess missing atoms and residues</button>
+                  <p id="preparation-receptor-repair-preview" class="runner-feedback" role="status" aria-live="polite"></p>
+                  <div id="preparation-receptor-repair-details" class="docking-guided-repair-details" hidden></div>
+                  <p class="docking-preparation-footnote">Missing-loop coordinates are modeled, not experimental. Water, ion and heterogen retention does not guarantee Meeko can parameterize every component; review its diagnostics. Protonation uses standard residue rules, not constant-pH simulation.</p>
+                  <button class="button button-primary" id="preparation-receptor-submit" type="submit" disabled>Clean, repair and prepare receptor</button>
+                </div>
               </fieldset>
             </form>
-            <div class="docking-preparation-results docking-preparation-role-results" id="preparation-receptor-results" hidden>
-              <div class="docking-preparation-results-head">
-                <div>
-                  <h4>Protein preparation outputs</h4>
-                  <p>Kept separately from ligand outputs. Review the report and Meeko metadata.</p>
-                </div>
-                <button class="button button-quiet" id="preparation-receptor-cleanup-button" type="button">Delete protein outputs</button>
-              </div>
-              <div id="preparation-receptor-download-list" class="docking-download-list" role="list"></div>
-              <p class="docking-preparation-transfer-status" id="preparation-receptor-transfer-status" role="status" aria-live="polite"></p>
-            </div>
-            </div>
-
-            <div class="docking-live-preparation-column">
             <form id="preparation-ligand-form" class="docking-live-preparation-card" data-preparation-role="ligand">
               <fieldset id="preparation-ligand-fields" disabled>
                 <div class="docking-live-preparation-card-head">
                   <span class="docking-roadmap-number">B</span>
                   <div>
-                    <h4>Initial ligand conversion</h4>
-                    <p>One SDF molecule or SMILES → PDBQT · basic RDKit/Meeko pass</p>
+                    <h4>Ligand inspection and preparation</h4>
+                    <p>SDF/SMILES → state review → RDKit geometry → Meeko → QC</p>
                   </div>
                 </div>
                 <label class="docking-preparation-select-label" for="preparation-ligand-mode">Ligand input type
@@ -307,7 +353,7 @@ biotoolskit-dock serve</code></pre>
                   </select>
                 </label>
                 <div id="preparation-ligand-sdf-group">
-                  <label class="docking-file-field" for="preparation-ligand-file">Ligand structure (.sdf)
+                  <label class="docking-file-field" for="preparation-ligand-file">Original ligand structure (.sdf)
                     <input class="docking-file-input" id="preparation-ligand-file" type="file" accept=".sdf">
                     <span class="docking-file-control" aria-hidden="true">
                       <span class="docking-file-button">Browse SDF</span>
@@ -324,16 +370,47 @@ biotoolskit-dock serve</code></pre>
                     <input id="preparation-ligand-name" type="text" maxlength="100" value="ligand" placeholder="Ligand name">
                   </label>
                 </div>
-                <div class="docking-preparation-ligand-options">
-                  <label for="preparation-ligand-seed">Conformer seed
-                    <input id="preparation-ligand-seed" type="number" min="1" max="2147483647" step="1" value="2026">
-                  </label>
+                <button class="button button-secondary" id="preparation-ligand-inspect" type="button">Inspect ligand input</button>
+                <div id="preparation-ligand-inspection" class="docking-structure-review" hidden>
+                  <h5>Ligand inventory</h5>
+                  <p id="preparation-ligand-summary" class="runner-feedback" role="status" aria-live="polite"></p>
+                  <h5>Optional chemical-state enumeration</h5>
+                  <div class="docking-guided-review-grid">
+                    <label class="docking-preparation-select-label" for="preparation-ligand-ph-low">pH range start
+                      <input id="preparation-ligand-ph-low" type="number" min="0" max="14" step="0.1" value="7.4">
+                    </label>
+                    <label class="docking-preparation-select-label" for="preparation-ligand-ph-high">pH range end
+                      <input id="preparation-ligand-ph-high" type="number" min="0" max="14" step="0.1" value="7.4">
+                    </label>
+                  </div>
+                  <button class="button button-secondary" id="preparation-ligand-enumerate" type="button">Generate protomer / tautomer candidates</button>
+                  <p id="preparation-ligand-enumeration-status" class="runner-feedback" role="status" aria-live="polite"></p>
+                  <div id="preparation-ligand-state-candidates" class="docking-guided-candidate-list" hidden>
+                    <p>Select the chemical state to prepare. No enumerated state is selected automatically.</p>
+                    <div id="preparation-ligand-state-options"></div>
+                    <button class="button button-quiet" id="preparation-ligand-use-state" type="button" disabled>Use selected chemical state</button>
+                  </div>
+                  <h5>3D geometry and parameterization</h5>
+                  <div class="docking-guided-review-grid">
+                    <label for="preparation-ligand-seed">Conformer seed
+                      <input id="preparation-ligand-seed" type="number" min="1" max="2147483647" step="1" value="2026">
+                    </label>
+                    <label class="docking-preparation-select-label" for="preparation-ligand-charge-model">Meeko charge model
+                      <select id="preparation-ligand-charge-model">
+                        <option value="gasteiger" selected>Gasteiger (default)</option>
+                        <option value="nagl">NAGL (requires optional dependency)</option>
+                        <option value="espaloma">Espaloma (requires optional dependency)</option>
+                        <option value="zero">Zero charges (specialized use)</option>
+                      </select>
+                    </label>
+                  </div>
                   <label class="docking-preparation-checkbox" for="preparation-ligand-optimize">
                     <input id="preparation-ligand-optimize" type="checkbox" checked>
                     Optimize geometry (MMFF94s/UFF)
                   </label>
+                  <p class="docking-preparation-footnote">Input protonation/tautomer state is preserved unless you explicitly select an enumerated candidate. The current state generator proposes protomer/tautomer microstates; stereoisomer choices are reviewed separately.</p>
+                  <button class="button button-primary" id="preparation-ligand-submit" type="submit">Prepare selected ligand state</button>
                 </div>
-                <button class="button button-primary" id="preparation-ligand-submit" type="submit">Convert ligand locally</button>
               </fieldset>
             </form>
             <div class="docking-preparation-results docking-preparation-role-results" id="preparation-ligand-results" hidden>
