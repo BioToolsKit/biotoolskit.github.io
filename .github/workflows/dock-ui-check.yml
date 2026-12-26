@@ -6,6 +6,7 @@ on:
       - molecular-docking.html
       - assets/js/docking-page.js
       - assets/css/styles.css
+      - scripts/check-docking-dom-bindings.mjs
       - .github/workflows/dock-ui-check.yml
 
 jobs:
@@ -20,3 +21,5 @@ jobs:
           node-version: "20"
       - name: Validate Dock page JavaScript syntax
         run: node --check assets/js/docking-page.js
+      - name: Validate Dock UI DOM bindings
+        run: node scripts/check-docking-dom-bindings.mjs
