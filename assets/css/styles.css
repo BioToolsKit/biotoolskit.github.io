@@ -5598,3 +5598,51 @@ main .join-inner .button { font-size: 16px; }
     width: 90%;
   }
 }
+
+
+/* Compact, non-destructive reset controls for each local preparation category. */
+.docking-preparation-section .docking-live-preparation-card-head {
+  width: 100%;
+}
+.docking-preparation-section .docking-preparation-reset {
+  flex: 0 0 auto;
+  min-height: 30px;
+  margin: 0 0 0 auto;
+  padding: 5px 11px;
+  border: 1px solid rgba(167, 218, 139, .34);
+  border-radius: 999px;
+  background: rgba(11, 43, 27, .48);
+  color: #cbe8ba;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.2;
+  box-shadow: none;
+}
+.docking-preparation-section .docking-preparation-reset:hover:not(:disabled) {
+  border-color: rgba(190, 237, 157, .68);
+  background: rgba(91, 151, 67, .22);
+  color: #f0ffe7;
+}
+.docking-preparation-section .docking-preparation-reset:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+.docking-preparation-section .docking-pocket-reset-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 10px;
+}
+.docking-preparation-section .docking-pocket-reset-row .docking-preparation-reset {
+  margin: 0;
+}
+.docking-preparation-section .docking-live-preparation-card-head > div {
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .docking-preparation-section .docking-live-preparation-card-head {
+    flex-wrap: wrap;
+  }
+  .docking-preparation-section .docking-live-preparation-card-head .docking-preparation-reset {
+    margin-left: auto;
+  }
+}

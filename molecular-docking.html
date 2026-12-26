@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=dock06-controls-model-default-20261226">
+  <link rel="stylesheet" href="assets/css/styles.css?v=dock06-reset-inline-progress-20261226">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -258,6 +258,7 @@ biotoolskit-dock serve</code></pre>
                     <h4>Receptor inspection and repair</h4>
                     <p>PDB/mmCIF → user-reviewed cleanup → PDBFixer/OpenMM → Meeko → QC</p>
                   </div>
+                  <button class="button button-quiet docking-preparation-reset" id="preparation-receptor-reset" type="button" aria-label="Reset receptor preparation inputs">Reset</button>
                 </div>
                 <label class="docking-file-field" for="preparation-receptor-file">Original protein structure (.pdb, .cif, .mmcif)
                   <input class="docking-file-input" id="preparation-receptor-file" type="file" accept=".pdb,.cif,.mmcif">
@@ -340,7 +341,7 @@ biotoolskit-dock serve</code></pre>
                   <div id="preparation-receptor-repair-details" class="docking-guided-repair-details" hidden></div>
                   <p class="docking-preparation-footnote">Missing-loop coordinates are modeled, not experimental. Water, ion and heterogen retention does not guarantee Meeko can parameterize every component; review its diagnostics. Protonation uses standard residue rules, not constant-pH simulation.</p>
                   <div class="docking-action-row docking-action-row-submit">
-                    <button class="button button-primary" id="preparation-receptor-submit" type="submit" disabled>Clean, repair and prepare receptor</button>
+                    <button class="button button-primary" id="preparation-receptor-submit" type="submit" disabled>Prepare protein locally</button>
                     <span id="preparation-receptor-submit-status" class="docking-action-status" role="status" aria-live="polite" hidden></span>
                   </div>
                 </div>
@@ -365,6 +366,7 @@ biotoolskit-dock serve</code></pre>
                     <h4>Ligand inspection and preparation</h4>
                     <p>SDF/SMILES → state review → RDKit geometry → Meeko → QC</p>
                   </div>
+                  <button class="button button-quiet docking-preparation-reset" id="preparation-ligand-reset" type="button" aria-label="Reset ligand preparation inputs">Reset</button>
                 </div>
                 <label class="docking-preparation-select-label" for="preparation-ligand-mode">Ligand input type
                   <select id="preparation-ligand-mode">
@@ -412,7 +414,7 @@ biotoolskit-dock serve</code></pre>
                   </div>
                   <p id="preparation-ligand-enumeration-status" class="runner-feedback" role="status" aria-live="polite"></p>
                   <div id="preparation-ligand-state-candidates" class="docking-guided-candidate-list" hidden>
-                    <p>Select the chemical state to prepare. No enumerated state is selected automatically.</p>
+                    <p>Select the chemical state to prepare. A single generated candidate is selected automatically; choose manually when multiple candidates are available.</p>
                     <div id="preparation-ligand-state-options"></div>
                     <div class="docking-action-row">
                       <button class="button button-quiet" id="preparation-ligand-use-state" type="button" disabled>Use selected chemical state</button>
@@ -506,6 +508,9 @@ biotoolskit-dock check --pocket</code></pre>
 
           <form id="pocket-prediction-form" class="docking-pocket-form">
             <fieldset id="pocket-prediction-fields" disabled>
+              <div class="docking-pocket-reset-row">
+                <button class="button button-quiet docking-preparation-reset" id="pocket-reset-button" type="button" aria-label="Reset P2Rank pocket prediction inputs">Reset</button>
+              </div>
               <div class="docking-pocket-form-grid">
                 <label class="docking-file-field" for="pocket-protein-file">
                   Protein structure for pocket prediction (.pdb or .cif)
@@ -760,6 +765,6 @@ biotoolskit-dock check --pocket</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page-version-052"></script>
-  <script src="assets/js/docking-page.js?v=dock06-controls-model-default-20261226"></script>
+  <script src="assets/js/docking-page.js?v=dock06-reset-inline-progress-20261226"></script>
 </body>
 </html>
