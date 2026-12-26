@@ -23,7 +23,7 @@ The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` re
 
 ### Requirements
 
-- BioToolsKit Dock 0.7.2 or newer for guided receptor preparation, SDF/MOL2/isolated PDB/SMILES ligand conversion, reviewed binding-box submission and PDB docking-complex exports; the picker enables only formats advertised by the connected backend.
+- BioToolsKit Dock 0.7.3 or newer for guided receptor preparation, SDF/MOL2/isolated PDB/SMILES ligand conversion, reviewed binding-box submission and PDB docking-complex exports; the picker enables only formats advertised by the connected backend.
 - BioToolsKit Dock 0.5.2 or newer plus the optional P2Rank 2.5.1 installation
   for local PDB/mmCIF pocket prediction.
 - Java 17+ and, on Windows, Git for Windows / Git Bash for P2Rank.
@@ -123,7 +123,7 @@ make runs more reproducible. Leave it blank to let Vina choose automatically.
 - Receptor PDBQT: maximum 8 MiB.
 - Ligand PDBQT: maximum 8 MiB.
 - Combined input files: maximum 12 MiB.
-- Docking-box center: each coordinate between -1000 and 1000 Å.
+- Docking-box center: the search box must overlap the uploaded receptor PDBQT coordinate extent on all three axes; no arbitrary absolute coordinate-origin cap is applied.
 - Docking-box dimensions: each axis between 1 and 50 Å.
 - CPU: between 1 and the local runner's detected effective limit (at most
   eight threads).
@@ -170,8 +170,9 @@ controls are used.
 The center and size values are user-supplied or derived from a selected P2Rank
 candidate. The form starts with blank box fields and requires explicit user
 confirmation. Use a co-crystallized ligand or an independently validated
-binding-pocket method to define the search box. Coordinates are restricted to
--1000 through 1000 Å and each dimension to 1 through 50 Å. Check receptor preparation, protonation, ligand
+binding-pocket method to define the search box. Dock 0.7.3 checks that the box
+overlaps the selected receptor's coordinate extent; each dimension remains
+restricted to 1 through 50 Å. Check receptor preparation, protonation, ligand
 tautomer/stereochemistry, cofactors, waters and relevant structural
 assumptions before docking. Vina scores are computational estimates, not
 experimental binding affinities.
@@ -205,7 +206,7 @@ Other tool listings are roadmap entries until their individual applications
 are implemented and validated.
 
 
-## Dock 0.7.2 browser regression checks
+## Dock 0.7.3 browser regression checks
 
 The website repository includes a Playwright browser check for homepage
 availability wording, initial blank binding-box fields, local runner pairing,
