@@ -237,7 +237,7 @@ biotoolskit-dock serve</code></pre>
         <section class="docking-preparation-live-panel" id="preparation-live" aria-labelledby="preparation-live-title">
           <div class="docking-preparation-live-heading">
             <div>
-              <div class="eyebrow eyebrow-muted">GUIDED PREPARATION · DOCK 0.7.1</div>
+              <div class="eyebrow eyebrow-muted">GUIDED PREPARATION · DOCK 0.7.2</div>
               <h3 id="preparation-live-title">Review structures and create docking-ready inputs</h3>
               <span id="preparation-runtime-version" class="docking-runtime-version">Local Dock version: not connected</span>
             </div>
@@ -639,28 +639,32 @@ biotoolskit-dock check --pocket</code></pre>
 
             <div class="docking-form-section">
               <h3>2. Binding-site box (Å)</h3>
-              <p class="docking-form-hint">Enter the center and dimensions of the search space around your selected binding pocket, or use the suggested pocket box from Step 02 by clicking “Use This Box” on its ranked-pocket card.</p>
+              <p class="docking-form-hint">Enter a scientifically reviewed search region, or apply a suggested P2Rank box from Step 02. No default coordinates are supplied.</p>
               <div class="docking-number-grid">
                 <label for="docking-center-x">Center X
-                  <input id="docking-center-x" type="number" step="any" min="-1000" max="1000" value="0" required>
+                  <input id="docking-center-x" type="number" step="any" min="-1000" max="1000" placeholder="Enter X" required>
                 </label>
                 <label for="docking-center-y">Center Y
-                  <input id="docking-center-y" type="number" step="any" min="-1000" max="1000" value="0" required>
+                  <input id="docking-center-y" type="number" step="any" min="-1000" max="1000" placeholder="Enter Y" required>
                 </label>
                 <label for="docking-center-z">Center Z
-                  <input id="docking-center-z" type="number" step="any" min="-1000" max="1000" value="0" required>
+                  <input id="docking-center-z" type="number" step="any" min="-1000" max="1000" placeholder="Enter Z" required>
                 </label>
                 <label for="docking-size-x">Size X
-                  <input id="docking-size-x" type="number" step="any" min="1" max="50" value="20" required>
+                  <input id="docking-size-x" type="number" step="any" min="1" max="50" placeholder="Size X" required>
                 </label>
                 <label for="docking-size-y">Size Y
-                  <input id="docking-size-y" type="number" step="any" min="1" max="50" value="20" required>
+                  <input id="docking-size-y" type="number" step="any" min="1" max="50" placeholder="Size Y" required>
                 </label>
                 <label for="docking-size-z">Size Z
-                  <input id="docking-size-z" type="number" step="any" min="1" max="50" value="20" required>
+                  <input id="docking-size-z" type="number" step="any" min="1" max="50" placeholder="Size Z" required>
                 </label>
               </div>
-              <p class="docking-form-hint docking-placeholder-warning">The displayed coordinates and dimensions are placeholders. Replace them with values appropriate for your receptor.</p>
+              <label class="docking-preparation-checkbox docking-box-confirmation" for="docking-box-confirmation">
+                <input id="docking-box-confirmation" type="checkbox">
+                I have reviewed this binding-site box against the selected protein and ligand.
+              </label>
+              <p class="docking-form-hint docking-placeholder-warning">Coordinate limits: −1000 to 1000 Å. Each box dimension: 1 to 50 Å. Editing any box value clears the confirmation.</p>
             </div>
 
             <details class="docking-advanced">
@@ -705,7 +709,7 @@ biotoolskit-dock check --pocket</code></pre>
           <div>
             <div class="eyebrow eyebrow-muted">LOCAL JOB</div>
             <h2>Docking progress and results</h2>
-            <p>Track the AutoDock Vina run and retrieve its output files.</p>
+            <p>Track local AutoDock Vina execution, compare returned docking scores and retrieve the generated poses.</p>
           </div>
         </div>
         <section class="docking-job-panel" id="docking-job-panel" aria-live="polite">
@@ -735,19 +739,19 @@ biotoolskit-dock check --pocket</code></pre>
             <button class="button button-quiet" id="docking-cleanup-button" type="button" hidden>Delete local job files</button>
           </div>
           <div id="docking-affinity-results" class="docking-affinity-results" hidden>
-            <h4>Vina affinity results</h4>
+            <h4>Vina docking scores</h4>
             <div class="docking-table-wrap">
               <table class="docking-results-table">
-                <thead><tr><th>Mode</th><th>Affinity (kcal/mol)</th><th>RMSD lower</th><th>RMSD upper</th></tr></thead>
+                <thead><tr><th>Mode</th><th>Vina docking score (kcal/mol)</th><th>RMSD lower</th><th>RMSD upper</th></tr></thead>
                 <tbody id="docking-affinity-body"></tbody>
               </table>
             </div>
           </div>
           <div id="docking-best-complex" class="docking-best-complex" hidden>
             <div class="docking-best-complex-info">
-              <span class="docking-best-complex-eyebrow">BEST-AFFINITY RESULT</span>
+              <span class="docking-best-complex-eyebrow">TOP-RANKED POSE</span>
               <h4>Protein–ligand complex (PDB)</h4>
-              <p id="docking-best-complex-detail">The prepared receptor combined with the ligand pose having the lowest Vina affinity score.</p>
+              <p id="docking-best-complex-detail">The prepared receptor combined with the ligand pose with the most negative Vina docking score.</p>
             </div>
             <button class="docking-download-action" id="docking-best-complex-download" type="button">Download complex PDB</button>
           </div>

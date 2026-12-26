@@ -50,6 +50,14 @@
   const dockingBestComplex = $("docking-best-complex");
   const dockingBestComplexDetail = $("docking-best-complex-detail");
   const dockingBestComplexDownload = $("docking-best-complex-download");
+  const dockingBoxConfirmation = $("docking-box-confirmation");
+  const dockingBoxFieldIds = [
+    "docking-center-x", "docking-center-y", "docking-center-z",
+    "docking-size-x", "docking-size-y", "docking-size-z"
+  ];
+  const MAX_DOCKING_BOX_CENTER = 1000;
+  const MIN_DOCKING_BOX_SIZE = 1;
+  const MAX_DOCKING_BOX_SIZE = 50;
 
   const preparationRuntimeVersion = $("preparation-runtime-version");
   const preparationReceptorForm = $("preparation-receptor-form");
@@ -485,6 +493,20 @@
       "Detected " + logicalCpus + " logical CPU cores. This runner allows up to " +
       maxJobCpu + " threads for one docking job.";
   };
+
+  const resetDockingBoxConfirmation = () => {
+    if (dockingBoxConfirmation.checked) {
+      dockingBoxConfirmation.checked = false;
+      setDockingFeedback(
+        "The binding-site box changed. Review the new coordinates and dimensions, then confirm them before docking."
+      );
+    }
+  };
+
+  dockingBoxFieldIds.forEach(id => {
+    $(id).addEventListener("input", resetDockingBoxConfirmation);
+    $(id).addEventListener("change", resetDockingBoxConfirmation);
+  });
 
   const setRunnerBusy = busy => {
     runnerBusy = busy;
@@ -993,9 +1015,9 @@
         !current || item.affinity_kcal_mol < current.affinity_kcal_mol ? item : current
       ), null);
     dockingBestComplexDetail.textContent = best
-      ? "Mode " + best.mode + " · " + best.affinity_kcal_mol.toFixed(2) +
+      ? "Mode " + best.mode + " · Vina score " + best.affinity_kcal_mol.toFixed(2) +
         " kcal/mol. Contains the prepared receptor and its matching ligand pose."
-      : "Contains the prepared receptor and the lowest-energy returned ligand pose.";
+      : "Contains the prepared receptor and the top-ranked returned ligand pose.";
     dockingBestComplexDownload.textContent = "Download complex PDB";
     dockingBestComplexDownload.disabled = false;
   };
@@ -3122,6 +3144,17 @@
       energy_range: numericValue("docking-energy-range"),
       min_rmsd: numericValue("docking-min-rmsd")
     };
+    const center = [settings.center_x, settings.center_y, settings.center_z];
+    if (center.some(value => Math.abs(value) > MAX_DOCKING_BOX_CENTER)) {
+      throw new Error("Each binding-site center coordinate must be between -1000 and 1000 Å.");
+    }
+    const dimensions = [settings.size_x, settings.size_y, settings.size_z];
+    if (dimensions.some(value => value < MIN_DOCKING_BOX_SIZE || value > MAX_DOCKING_BOX_SIZE)) {
+      throw new Error("Each binding-site box dimension must be between 1 and 50 Å.");
+    }
+    if (!dockingBoxConfirmation.checked) {
+      throw new Error("Review the binding-site coordinates and dimensions, then confirm the box before docking.");
+    }
     ["cpu", "exhaustiveness", "num_modes"].forEach(key => {
       if (!Number.isInteger(settings[key])) {
         throw new Error(key.replaceAll("_", " ") + " must be a whole number.");

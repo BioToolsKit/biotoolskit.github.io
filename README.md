@@ -23,7 +23,7 @@ The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` re
 
 ### Requirements
 
-- BioToolsKit Dock 0.7.1 or newer for guided receptor preparation, SDF/MOL2/isolated PDB/SMILES ligand conversion and PDB docking-complex exports; the picker enables only formats advertised by the connected backend.
+- BioToolsKit Dock 0.7.2 or newer for guided receptor preparation, SDF/MOL2/isolated PDB/SMILES ligand conversion, reviewed binding-box submission and PDB docking-complex exports; the picker enables only formats advertised by the connected backend.
 - BioToolsKit Dock 0.5.2 or newer plus the optional P2Rank 2.5.1 installation
   for local PDB/mmCIF pocket prediction.
 - Java 17+ and, on Windows, Git for Windows / Git Bash for P2Rank.
@@ -47,13 +47,18 @@ five-attempt limit.
    PDBQT into the docking form without moving the page.
 4. Optionally run local P2Rank on the original PDB/mmCIF. Review its ranked
    pockets, nearby residues and suggested Vina box before applying a box.
-5. In Step 03, confirm the receptor and ligand inputs and the binding-site
-   coordinates. The file inputs can be populated from Step 02 or selected
-   manually using compatible PDBQT files.
+5. In Step 03, confirm the receptor and ligand inputs and enter a reviewed
+   binding-site center and box size (or apply a P2Rank suggestion). All six
+   box fields must be within the supported limits, and the explicit box-review
+   checkbox must be selected before a docking job can be submitted. Editing any
+   box coordinate or dimension clears that confirmation.
 6. The page reads the Dock service's CPU capability response, configures the
    available CPU-thread limit, and lets you choose exhaustiveness, output modes
    and other Vina settings.
-7. Submit the job and review the affinity results, multi-model docked-poses PDB, best-affinity protein–ligand complex PDB and diagnostic logs. The structured JSON report remains local and is not included in the download list.
+7. Submit the job and review the Vina docking scores (computational estimates,
+   not measured binding affinities), multi-model docked-poses PDB, top-ranked
+   protein–ligand complex PDB and diagnostic logs. The structured JSON report
+   remains local and is not included in the download list.
    AutoDock Vina does not expose a reliable completion percentage through this
    API, so the progress bar indicates activity rather than a fabricated
    percentage.
@@ -162,10 +167,11 @@ controls are used.
 
 ## Scientific limitations
 
-The center and size values are user-supplied. Defaults shown in the form are
-placeholders, not recommended coordinates for an arbitrary receptor. Use a
-co-crystallized ligand or an independently validated binding-pocket method
-to define the search box. Check receptor preparation, protonation, ligand
+The center and size values are user-supplied or derived from a selected P2Rank
+candidate. The form starts with blank box fields and requires explicit user
+confirmation. Use a co-crystallized ligand or an independently validated
+binding-pocket method to define the search box. Coordinates are restricted to
+-1000 through 1000 Å and each dimension to 1 through 50 Å. Check receptor preparation, protonation, ligand
 tautomer/stereochemistry, cofactors, waters and relevant structural
 assumptions before docking. Vina scores are computational estimates, not
 experimental binding affinities.
@@ -197,3 +203,22 @@ documented in the organization profile repository.
 
 Other tool listings are roadmap entries until their individual applications
 are implemented and validated.
+
+
+## Dock 0.7.2 browser regression checks
+
+The website repository includes a Playwright browser check for homepage
+availability wording, initial blank binding-box fields, local runner pairing,
+box-bound validation, required user confirmation, and automatic clearing of
+confirmation when the box changes.
+
+Run from the website repository root with Node.js 22 or newer:
+
+```bash
+npm install --no-save playwright@1.66.1
+npx playwright install chromium
+node scripts/test-docking-browser.mjs
+```
+
+The test uses a mocked loopback runner. It does not execute Vina or replace the
+backend's Python tests and opt-in real redocking integration test.

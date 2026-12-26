@@ -6,7 +6,10 @@ on:
       - molecular-docking.html
       - assets/js/docking-page.js
       - assets/css/styles.css
+      - index.html
+      - README.md
       - scripts/check-docking-dom-bindings.mjs
+      - scripts/test-docking-browser.mjs
       - .github/workflows/dock-ui-check.yml
 
 jobs:
@@ -18,8 +21,14 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Validate Dock page JavaScript syntax
         run: node --check assets/js/docking-page.js
       - name: Validate Dock UI DOM bindings
         run: node scripts/check-docking-dom-bindings.mjs
+      - name: Install Playwright
+        run: npm install --no-save --no-audit --no-fund playwright@1.66.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Dock browser regression checks
+        run: node scripts/test-docking-browser.mjs

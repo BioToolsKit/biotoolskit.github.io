@@ -5722,3 +5722,16 @@ main .join-inner .button { font-size: 16px; }
     width: 100%;
   }
 }
+
+
+/* Dock 0.7.2: readable confirmation control on the light docking form. */
+.docking-page-body .docking-box-confirmation {
+  margin-top: 12px;
+  color: #31553c;
+  font-size: 13px;
+  font-weight: 700;
+}
+.docking-page-body .docking-box-confirmation input {
+  flex: 0 0 16px;
+  accent-color: #4f9c58;
+}
