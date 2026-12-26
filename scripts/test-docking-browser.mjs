@@ -199,6 +199,8 @@ window.$3Dmol = {
 
   // The Dock page must not pre-populate a plausible-looking but unverified box.
   await page.goto("http://127.0.0.1:" + port + "/molecular-docking.html");
+  await page.getByText("Choose a structure to display", { exact: true }).waitFor();
+  assert.equal(await page.locator("#docking-molecule-placeholder").isVisible(), true);
   const boxIds = [
     "docking-center-x", "docking-center-y", "docking-center-z",
     "docking-size-x", "docking-size-y", "docking-size-z"
