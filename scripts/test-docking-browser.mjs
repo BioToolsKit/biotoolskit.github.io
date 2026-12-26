@@ -185,6 +185,12 @@ try {
     "docking-size-x": "15", "docking-size-y": "15", "docking-size-z": "15"
   };
   for (const [id, value] of Object.entries(values)) await page.locator("#" + id).fill(value);
+  assert.equal(await page.locator("#docking-receptor-range-x").innerText(), "1501.00 to 1501.00 Å");
+  assert.equal(await page.locator("#docking-box-review-receptor-atoms").innerText(), "1");
+  assert.equal(await page.locator("#docking-box-review-atoms-inside").innerText(), "1");
+  assert.equal(await page.locator("#docking-box-review-nearest").innerText(), "0.00 Å");
+  assert.equal(await page.locator("#docking-box-review-status").innerText(), "Within receptor coordinate extent");
+  assert.ok(await page.locator("#docking-box-review-plot polygon").count() >= 1, "the Vina search box should render in the coordinate preview");
 
   // A box edit after confirmation must invalidate the prior confirmation.
   await confirm.check();
