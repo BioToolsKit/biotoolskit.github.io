@@ -254,6 +254,14 @@ window.$3Dmol = {
   );
   assert.equal(await page.locator("#docking-molecular-review-status").getAttribute("data-state"), "success");
   assert.match(await page.locator("#docking-molecular-viewer-note").innerText(), /not automatically aligned/i);
+  await sourceSelect.selectOption("original-complex");
+  await page.waitForFunction(() => {
+    const viewer = window.__bt3dm?.viewers?.[0];
+    return viewer && viewer.state.models.length === 2 &&
+      viewer.state.models.some(model => model.format === "pdb") &&
+      viewer.state.models.some(model => model.format === "sdf");
+  });
+  assert.match(await page.locator("#docking-molecular-viewer-note").innerText(), /does not translate, rotate or align/i);
   await page.locator("#docking-molecular-zoom-in").click();
   await page.locator("#docking-molecular-rotate-right").click();
   assert.ok(await page.evaluate(() => window.__bt3dm.viewers[0].state.zooms > 0));
