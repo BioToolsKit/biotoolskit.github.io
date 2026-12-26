@@ -3469,16 +3469,16 @@
         if (source.kind === "protein") {
           const proteinStyle = molecularViewerProteinStyle.value;
           if (proteinStyle === "stick") {
-            model.setStyle({}, { stick: { colorscheme: "Jmol", radius: 0.14 } });
+            model.setStyle({}, { stick: { color: "#2f8a43", radius: 0.14 } });
           } else if (proteinStyle === "line") {
-            model.setStyle({}, { line: { colorscheme: "Jmol" } });
+            model.setStyle({}, { line: { color: "#2f8a43" } });
           } else {
-            model.setStyle({}, { cartoon: { color: "spectrum" } });
+            model.setStyle({}, { cartoon: { color: "#2f8a43" } });
           }
         } else {
           model.setStyle({}, {
-            stick: { colorscheme: "Jmol", radius: 0.22 },
-            sphere: { colorscheme: "Jmol", scale: 0.22 }
+            stick: { color: "#c27a42", radius: 0.22 },
+            sphere: { color: "#c27a42", scale: 0.22 }
           });
         }
       });
@@ -3497,7 +3497,7 @@
       molecularViewerNote.textContent = choice === "original-ligand"
         ? "Original ligand coordinates are shown as supplied. They are not automatically aligned to the protein's binding site."
         : choice === "docking-complex"
-          ? "The receptor, ligand and Vina box are shown in the docking coordinate frame. Drag to rotate and use the mouse wheel or toolbar to zoom."
+          ? "The exact Step 03 receptor and ligand coordinates are shown with the Vina box. The viewer does not translate or align files; verify that both PDBQT files use the same coordinate frame before interpreting their placement."
           : "Original and prepared structures are shown using their stored coordinates. Separate files are not automatically aligned to one another.";
       requestAnimationFrame(() => {
         if (molecularViewerReady) molecularViewer.resize();
