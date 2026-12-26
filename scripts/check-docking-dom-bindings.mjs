@@ -224,9 +224,10 @@ if (!/option value="original-receptor"(?! disabled)/.test(html) ||
     !/option value="docking-complex"(?! disabled)/.test(html) ||
     !/option value="docking-receptor"(?! disabled)/.test(html) ||
     !/option value="docking-ligand"(?! disabled)/.test(html) ||
-    !/option\.disabled = false/.test(source) ||
-    !/option\.dataset\.available = isAvailable \? "true" : "false"/.test(source)) {
-  console.error("All molecular viewer structure sources must remain visible and selectable with live availability guidance.");
+    !/option\.disabled = !isAvailable/.test(source) ||
+    !/option\.dataset\.available = isAvailable \? "true" : "false"/.test(source) ||
+    !/if \(molecularViewerSource\.selectedOptions\[0\]\?\.disabled\)[\s\S]*?molecularViewerSource\.value = "auto"/.test(source)) {
+  console.error("All molecular viewer structure sources must remain visible, with selection enabled only when their inputs are available.");
   process.exitCode = 1;
 }
 if (!/if \(choice === "original-complex"\)/.test(source) ||
