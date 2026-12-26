@@ -226,6 +226,41 @@ if (!/if \(choice === "original-complex"\)/.test(source) ||
   console.error("The molecular viewer must preserve reference coordinates, colour ligand atoms by element, and use the dark viewer palette.");
   process.exitCode = 1;
 }
+if (!html.includes("GUIDED PREPARATION · DOCK 0.8.0") ||
+    !html.includes("styles.css?v=dock080-review-ui-20261226") ||
+    !html.includes("docking-page.js?v=dock080-ligand-centred-fit-20261226")) {
+  console.error("Dock 0.8.0 must expose its release label and cache-busted viewer assets.");
+  process.exitCode = 1;
+}
+if (!/syncDockingBoxConfirmationAppearance/.test(source) ||
+    !/classList\.toggle\("is-confirmed"/.test(source) ||
+    !stylesheet.includes(".docking-page-body .docking-box-confirmation") ||
+    !stylesheet.includes(".docking-page-body .docking-box-confirmation.is-confirmed") ||
+    !stylesheet.includes("#ef7474") ||
+    !stylesheet.includes("#70b7ff")) {
+  console.error("The binding-site review instruction must have red unchecked and blue checked states.");
+  process.exitCode = 1;
+}
+if (!/const getMolecularViewerFocusSelection =/.test(source) ||
+    !/const fitMolecularViewerToLigand =/.test(source) ||
+    !/molecularViewer\.zoomTo\(molecularViewerFocusSelection/.test(source) ||
+    !/molecularViewerFocusRadiusAngstroms = 8\.5/.test(source)) {
+  console.error("Molecular viewer initial framing and Fit must centre on the ligand and nearby receptor pocket.");
+  process.exitCode = 1;
+}
+for (const [label, pattern] of [
+  ["compact viewer toggle typography", /\.docking-molecular-viewer-toggle\s*\{[^}]*font-size:\s*9px\s*!important/s],
+  ["larger green structure selectors", /\.docking-molecular-toolbar select\s*\{[^}]*font-size:\s*13px\s*!important/s],
+  ["green original-PDB file control", /\.docking-molecular-reference-row \.docking-file-control\s*\{[^}]*background:\s*#123b2b/s],
+  ["compact original-PDB label", /\.docking-molecular-reference-field\s*\{[^}]*font-size:\s*9\.5px\s*!important/s],
+  ["aligned reference tag", /\.docking-molecular-reference-tag\s*\{[^}]*display:\s*inline-flex\s*!important/s]
+]) {
+  if (!pattern.test(stylesheet)) {
+    console.error("Missing Dock 0.8.0 viewer styling: " + label);
+    process.exitCode = 1;
+  }
+}
+
 if (html.includes('id="docking-box-review-plot"') ||
     source.includes("renderDockingBoxProjection") ||
     stylesheet.includes(".docking-box-review")) {
