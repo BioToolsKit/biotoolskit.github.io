@@ -5264,3 +5264,115 @@ main .join-inner .button { font-size: 16px; }
     align-items: flex-start;
   }
 }
+
+
+/* Dock 0.6 guided structure review controls. */
+.docking-preparation-section .docking-structure-review {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(145, 204, 115, .28);
+  border-radius: 14px;
+  background: rgba(145, 204, 115, .045);
+}
+.docking-preparation-section .docking-structure-review h5 {
+  margin: 16px 0 9px;
+  color: #e5f6dc;
+  font-size: 15px;
+}
+.docking-preparation-section .docking-structure-review h5:first-child { margin-top: 0; }
+.docking-preparation-section .docking-guided-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin: 12px 0;
+}
+.docking-preparation-section .docking-guided-review-grid label,
+.docking-preparation-section .docking-guided-review-options label { min-width: 0; }
+.docking-preparation-section .docking-guided-review-grid select[multiple] { min-height: 118px; }
+.docking-preparation-section .docking-guided-review-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 10px 0;
+}
+.docking-preparation-section .docking-guided-review-options .docking-preparation-checkbox {
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.docking-preparation-section .docking-guided-component-list,
+.docking-preparation-section .docking-guided-candidate-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.docking-preparation-section .docking-guided-component-item,
+.docking-preparation-section .docking-guided-candidate {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(145, 204, 115, .18);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, .12);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.docking-preparation-section .docking-guided-component-item input,
+.docking-preparation-section .docking-guided-candidate input {
+  margin-top: 4px;
+  flex: 0 0 auto;
+}
+.docking-preparation-section .docking-guided-candidate strong {
+  display: block;
+  color: #e7f5df;
+}
+.docking-preparation-section .docking-guided-candidate small {
+  display: block;
+  color: #b7c9ae;
+  margin-top: 3px;
+}
+.docking-preparation-section .docking-preparation-footnote {
+  margin: 12px 0;
+  color: #b9c6b3;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.docking-preparation-section .docking-structure-review .runner-feedback {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.docking-preparation-section .docking-structure-review .button { margin-top: 8px; }
+.docking-preparation-section .docking-structure-review select,
+.docking-preparation-section .docking-structure-review input[type="number"],
+.docking-preparation-section .docking-structure-review input[type="text"] { width: 100%; }
+.docking-preparation-section .docking-guided-repair-details {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid rgba(145, 204, 115, .18);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .10);
+}
+.docking-preparation-section .docking-guided-repair-group strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #e5f6dc;
+  font-size: 13px;
+}
+.docking-preparation-section .docking-guided-repair-group ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #c5d2bf;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.docking-preparation-section .docking-guided-repair-group li { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .docking-preparation-section .docking-guided-review-grid,
+  .docking-preparation-section .docking-guided-review-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docking-preparation-section .docking-structure-review { padding: 12px; }
+}
