@@ -3601,7 +3601,7 @@
       molecularViewerNote.textContent = choice === "original-ligand"
         ? "The original ligand is displayed from its source PDB/SDF/MOL2 file. Bond information is used when available in the source file."
         : choice === "original-complex"
-          ? "Original protein and ligand files are shown using their source coordinates. Protein residues are rendered as a cartoon and non-water heteroatoms as element-coloured sticks. Confirm both files share the same coordinate frame."
+          ? "Original protein and ligand files are shown using their source coordinates. This viewer does not translate, rotate or align either file; confirm they share the same coordinate frame before interpreting the ligand position. Protein residues are rendered as a cartoon and non-water heteroatoms as element-coloured sticks."
           : choice === "reference-pdb"
             ? "This original PDB/mmCIF is rendered directly: protein residues as a cyan cartoon and non-water heteroatoms (including the native ligand) as element-coloured sticks. The viewer preserves source coordinates and does not align the file."
             : choice === "docking-complex"
