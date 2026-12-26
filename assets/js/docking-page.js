@@ -9,7 +9,11 @@
   const FILE_LIMIT = 8 * 1024 * 1024;
   const TOTAL_FILE_LIMIT = 12 * 1024 * 1024;
   const ALLOWED_FILES = new Set([
-    "docked_poses.pdbqt", "vina.log", "runner.log", "run.json"
+    "docked_poses.pdb",
+    "docked_poses.pdbqt",
+    "best_affinity_complex.pdb",
+    "vina.log",
+    "runner.log"
   ]);
 
   const connectionStatus = $("runner-connection-status");
@@ -43,6 +47,9 @@
   const dockingAffinityBody = $("docking-affinity-body");
   const dockingDownloads = $("docking-downloads");
   const dockingDownloadList = $("docking-download-list");
+  const dockingBestComplex = $("docking-best-complex");
+  const dockingBestComplexDetail = $("docking-best-complex-detail");
+  const dockingBestComplexDownload = $("docking-best-complex-download");
 
   const preparationRuntimeVersion = $("preparation-runtime-version");
   const preparationReceptorForm = $("preparation-receptor-form");
@@ -816,6 +823,7 @@
     dockingJobState.textContent = String(job.status || "unknown").toUpperCase();
 
     if (job.status === "queued") {
+      dockingBestComplex.hidden = true;
       dockingJobInProgress = true;
       updatePreparationControls();
       dockingJobTitle.textContent = "Docking job queued";
@@ -827,6 +835,7 @@
     }
 
     if (job.status === "running") {
+      dockingBestComplex.hidden = true;
       dockingJobInProgress = true;
       updatePreparationControls();
       dockingJobTitle.textContent = "Docking in progress";
@@ -861,7 +870,7 @@
       showAffinities(job.affinities);
     }
 
-    showJobFiles(job.files);
+    showJobFiles(job);
     if (restored) {
       setDockingFeedback("Restored the previous job status from this browser tab.", "success");
     }
@@ -930,6 +939,7 @@
     downloadUrls = [];
     dockingDownloadList.replaceChildren();
     dockingDownloads.hidden = true;
+    dockingBestComplex.hidden = true;
   };
 
   const downloadArtifact = async filename => {
@@ -969,54 +979,92 @@
     }, 60000);
   };
 
-  const showJobFiles = filenames => {
+  const showBestAffinityComplex = job => {
+    const filenames = Array.isArray(job?.files) ? job.files : [];
+    const available = job?.status === "completed" &&
+      filenames.includes("best_affinity_complex.pdb");
+    dockingBestComplex.hidden = !available;
+    if (!available) return;
+
+    const affinities = Array.isArray(job.affinities) ? job.affinities : [];
+    const best = affinities
+      .filter(item => Number.isFinite(item.affinity_kcal_mol))
+      .reduce((current, item) => (
+        !current || item.affinity_kcal_mol < current.affinity_kcal_mol ? item : current
+      ), null);
+    dockingBestComplexDetail.textContent = best
+      ? "Mode " + best.mode + " · " + best.affinity_kcal_mol.toFixed(2) +
+        " kcal/mol. Contains the prepared receptor and its matching ligand pose."
+      : "Contains the prepared receptor and the lowest-energy returned ligand pose.";
+    dockingBestComplexDownload.textContent = "Download complex PDB";
+    dockingBestComplexDownload.disabled = false;
+  };
+
+  dockingBestComplexDownload.addEventListener("click", async () => {
+    dockingBestComplexDownload.disabled = true;
+    dockingBestComplexDownload.textContent = "Preparing…";
+    try {
+      await downloadArtifact("best_affinity_complex.pdb");
+      dockingBestComplexDownload.textContent = "Download again";
+    } catch (error) {
+      setDockingFeedback(error.message, "error");
+      dockingBestComplexDownload.textContent = "Retry download";
+    } finally {
+      dockingBestComplexDownload.disabled = false;
+    }
+  });
+
+  const showJobFiles = job => {
     clearDownloadLinks();
-    if (!Array.isArray(filenames)) return;
-    filenames.filter(name => ALLOWED_FILES.has(name)).forEach(filename => {
-      const row = document.createElement("div");
-      row.className = "docking-download-row";
-      row.setAttribute("role", "listitem");
+    const filenames = Array.isArray(job?.files) ? job.files : [];
+    showBestAffinityComplex(job);
+    filenames
+      .filter(name => ALLOWED_FILES.has(name) && name !== "best_affinity_complex.pdb")
+      .forEach(filename => {
+        const row = document.createElement("div");
+        row.className = "docking-download-row";
+        row.setAttribute("role", "listitem");
 
-      const info = document.createElement("div");
-      info.className = "docking-download-info";
+        const info = document.createElement("div");
+        info.className = "docking-download-info";
 
-      const fileName = document.createElement("strong");
-      fileName.className = "docking-download-filename";
-      fileName.textContent = filename;
+        const fileName = document.createElement("strong");
+        fileName.className = "docking-download-filename";
+        fileName.textContent = filename;
 
-      const fileType = document.createElement("small");
-      fileType.className = "docking-download-filetype";
-      fileType.textContent = filename.endsWith(".pdbqt")
-        ? "Docked molecular poses"
-        : filename.endsWith(".json")
-          ? "Structured job report"
-          : "Execution log";
+        const fileType = document.createElement("small");
+        fileType.className = "docking-download-filetype";
+        fileType.textContent = filename === "docked_poses.pdb"
+          ? "All docked poses · multi-model PDB"
+          : filename === "docked_poses.pdbqt"
+            ? "Raw AutoDock Vina pose output"
+            : "Execution log";
 
-      info.appendChild(fileName);
-      info.appendChild(fileType);
+        info.appendChild(fileName);
+        info.appendChild(fileType);
 
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "docking-download-action";
-      button.textContent = "Download";
-      button.addEventListener("click", async () => {
-        button.disabled = true;
-        button.textContent = "Preparing…";
-        try {
-          await downloadArtifact(filename);
-          button.textContent = "Download again";
-        } catch (error) {
-          setDockingFeedback(error.message, "error");
-          button.textContent = "Retry download";
-        } finally {
-          button.disabled = false;
-        }
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "docking-download-action";
+        button.textContent = "Download";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          button.textContent = "Preparing…";
+          try {
+            await downloadArtifact(filename);
+            button.textContent = "Download again";
+          } catch (error) {
+            setDockingFeedback(error.message, "error");
+            button.textContent = "Retry download";
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+        row.appendChild(info);
+        row.appendChild(button);
+        dockingDownloadList.appendChild(row);
       });
-
-      row.appendChild(info);
-      row.appendChild(button);
-      dockingDownloadList.appendChild(row);
-    });
     dockingDownloads.hidden = dockingDownloadList.childElementCount === 0;
   };
 
@@ -1764,6 +1812,7 @@
     preparationReceptorSummary.textContent = "";
     preparationReceptorModel.replaceChildren();
     preparationReceptorChains.replaceChildren();
+    preparationReceptorChains.disabled = true;
     preparationReceptorCompounds.replaceChildren();
     preparationReceptorRepairPreview.textContent = "Inspect the original structure before preparation.";
     preparationReceptorRepairDetails.replaceChildren();
@@ -1795,33 +1844,29 @@
       summary.alternate_location_atom_count + " alternate-location atoms.";
     preparationReceptorModel.replaceChildren();
     const models = Array.isArray(report.models) ? report.models : [];
-    const defaultModel = models.find(model => Number(model.model_number) === 1) || models[0] || null;
-    if (report.model_count > 1) {
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.textContent = "Choose a coordinate model";
-      placeholder.disabled = true;
-      preparationReceptorModel.appendChild(placeholder);
-    }
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = models.length
+      ? "Choose a coordinate model"
+      : "No coordinate models found";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    preparationReceptorModel.appendChild(placeholder);
     models.forEach(model => {
       const option = document.createElement("option");
       option.value = String(model.model_number);
       option.textContent = "Model " + model.model_number +
         " · " + model.atom_count + " atoms · " + model.polymer_residue_count + " residues";
-      option.selected = Boolean(defaultModel && model.model_number === defaultModel.model_number);
       preparationReceptorModel.appendChild(option);
     });
-    if (defaultModel) {
-      preparationReceptorModel.value = String(defaultModel.model_number);
-      populateReceptorChainChoices();
-    } else {
-      preparationReceptorChains.replaceChildren();
-      preparationReceptorCompounds.replaceChildren();
-    }
+    preparationReceptorModel.value = "";
+    preparationReceptorChains.replaceChildren();
+    preparationReceptorChains.disabled = true;
+    preparationReceptorCompounds.replaceChildren();
     resetReceptorRepairReview(
-      report.model_count > 1 && defaultModel
-        ? "Model " + defaultModel.model_number + " is selected by default. Choose another coordinate model only if required, then review the chains and assess repairs."
-        : "Inventory complete. Choose the chain/component and repair settings, then assess missing atoms and residues."
+      models.length
+        ? "Inventory complete. Select a coordinate model to populate its chains and components before assessing repairs."
+        : "No coordinate models were found in this structure. Select a valid structure and inspect it again."
     );
   };
 
@@ -1830,10 +1875,13 @@
     preparationReceptorChains.replaceChildren();
     preparationReceptorCompounds.replaceChildren();
     if (!model) {
+      preparationReceptorChains.disabled = true;
       resetReceptorRepairReview("Choose a coordinate model first.");
       return;
     }
-    (model.chains || []).forEach(chain => {
+    const modelChains = Array.isArray(model.chains) ? model.chains : [];
+    preparationReceptorChains.disabled = modelChains.length === 0;
+    modelChains.forEach(chain => {
       const option = document.createElement("option");
       option.value = chain.chain_id || "_";
       option.textContent = chain.chain_id ? "Chain " + chain.chain_id : "(blank chain)";
@@ -1921,6 +1969,7 @@
     preparationReceptorInspection.hidden = true;
     preparationReceptorModel.replaceChildren();
     preparationReceptorChains.replaceChildren();
+    preparationReceptorChains.disabled = true;
     preparationReceptorCompounds.replaceChildren();
     resetReceptorRepairReview("Inspect the original structure before preparation.");
   });
