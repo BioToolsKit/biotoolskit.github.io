@@ -4609,6 +4609,7 @@ main .join-inner .button { font-size: 16px; }
   font-size: 11px;
 }
 .docking-pocket-form {
+  position: relative;
   padding: 18px;
   border: 1px solid rgba(145,194,119,.25);
   border-radius: 14px;
@@ -5628,9 +5629,13 @@ main .join-inner .button { font-size: 16px; }
   cursor: not-allowed;
 }
 .docking-preparation-section .docking-pocket-reset-row {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 2;
   display: flex;
   justify-content: flex-end;
-  margin: 0 0 10px;
+  margin: 0;
 }
 .docking-preparation-section .docking-pocket-reset-row .docking-preparation-reset {
   margin: 0;
@@ -5645,4 +5650,15 @@ main .join-inner .button { font-size: 16px; }
   .docking-preparation-section .docking-live-preparation-card-head .docking-preparation-reset {
     margin-left: auto;
   }
+}
+
+
+/* Display the connected runtime version separately from the 0.6 development milestone. */
+.docking-runtime-version {
+  display: inline-block;
+  margin-top: 5px;
+  color: #b9d3b8;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .01em;
 }
