@@ -64,7 +64,7 @@ try {
 window.__bt3dm = { viewers: [] };
 window.$3Dmol = {
   createViewer(container) {
-    const state = { models: [], boxes: [], lines: [], zooms: 0, rotations: 0, renders: 0 };
+    const state = { models: [], boxes: [], lines: [], zooms: 0, rotations: 0, renders: 0, viewRestores: 0 };
     const canvas = document.createElement("canvas");
     canvas.dataset.testMolecularCanvas = "true";
     canvas.style.width = "100%";
@@ -92,7 +92,7 @@ window.$3Dmol = {
       render() { state.renders += 1; },
       resize() {},
       getView() { return [0, 0, 0, 1, 0, 0, 0, 1]; },
-      setView() {}
+      setView() { state.viewRestores += 1; }
     };
     window.__bt3dm.viewers.push(viewer);
     return viewer;
@@ -291,6 +291,10 @@ window.$3Dmol = {
   await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 0);
   await page.locator("#docking-molecular-show-box").check();
   await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 1);
+  assert.ok(
+    await page.evaluate(() => window.__bt3dm.viewers[0].state.viewRestores > 0),
+    "refreshing the Vina box overlay should preserve the user's current camera angle and zoom"
+  );
 
   // A box edit after confirmation must invalidate the prior confirmation.
   await confirm.check();
