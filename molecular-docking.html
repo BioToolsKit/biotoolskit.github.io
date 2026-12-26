@@ -631,7 +631,7 @@ biotoolskit-dock check --pocket</code></pre>
                 <option value="original-ligand" disabled>Original ligand · Step 02</option>
                 <option value="prepared-receptor" disabled>Prepared protein · PDBQT</option>
                 <option value="prepared-ligand" disabled>Prepared ligand · SDF / PDBQT</option>
-                <option value="docking-complex" disabled>Docking receptor + ligand · Step 03</option>
+                <option value="docking-complex" disabled>Receptor + ligand PDBQT · Step 03</option>
                 <option value="docking-receptor" disabled>Docking receptor · PDBQT</option>
                 <option value="docking-ligand" disabled>Docking ligand · PDBQT</option>
               </select>
@@ -673,7 +673,7 @@ biotoolskit-dock check --pocket</code></pre>
             <span class="docking-molecular-legend-note">3Dmol.js · BSD-3-Clause · coordinates remain in this browser</span>
           </div>
           <p class="docking-molecular-viewer-note" id="docking-molecular-viewer-note">
-            Original ligand files can be viewed independently. The original ligand is not automatically moved into the protein's binding site; use the docking PDBQT view to inspect the actual docking coordinate frame.
+            Original ligand files can be viewed independently. The original ligand is shown at the coordinates in its source file. In the Step 03 pair view, receptor and ligand files are also shown exactly as supplied; this viewer does not translate or align either structure. Verify their coordinate frames before interpreting binding-site placement.
           </p>
         </section>
 
