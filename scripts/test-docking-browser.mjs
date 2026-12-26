@@ -413,9 +413,9 @@ window.$3Dmol = {
   assert.ok(await page.evaluate(() => window.__bt3dm.viewers[0].state.zooms > 0));
   assert.ok(await page.evaluate(() => window.__bt3dm.viewers[0].state.rotations > 0));
   const proteinSelectorColor = await page.locator("#docking-molecular-protein-style").evaluate(el => getComputedStyle(el).color);
-  assert.equal(proteinSelectorColor, "rgb(22, 77, 59)");
-  const selectorBorder = await page.locator("#docking-molecular-source").evaluate(el => getComputedStyle(el).borderColor);
-  assert.equal(selectorBorder, "rgb(120, 184, 95)");
+  assert.equal(proteinSelectorColor, "rgb(205, 235, 191)");
+  const postControlBorder = await page.locator("#docking-molecular-source").evaluate(el => getComputedStyle(el).borderColor);
+  assert.equal(postControlBorder, "rgb(114, 173, 88)");
   await page.locator("#docking-molecular-reference-clear").click();
   assert.equal(await page.locator("#docking-molecular-source").inputValue(), "auto");
   assert.equal(await page.locator("#docking-molecular-source option[value='reference-pdb']").isDisabled(), true);
