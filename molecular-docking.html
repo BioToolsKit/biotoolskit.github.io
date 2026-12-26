@@ -337,6 +337,17 @@ biotoolskit-dock serve</code></pre>
                 </div>
               </fieldset>
             </form>
+            <div class="docking-preparation-results docking-preparation-role-results" id="preparation-receptor-results" hidden>
+              <div class="docking-preparation-results-head">
+                <div>
+                  <h4>Receptor preparation outputs</h4>
+                  <p>Kept separately from ligand outputs. Review the cleaned PDB, prepared PDBQT, repair audit and Meeko diagnostics.</p>
+                </div>
+                <button class="button button-quiet" id="preparation-receptor-cleanup-button" type="button">Delete receptor outputs</button>
+              </div>
+              <div id="preparation-receptor-download-list" class="docking-download-list" role="list"></div>
+              <p class="docking-preparation-transfer-status" id="preparation-receptor-transfer-status" role="status" aria-live="polite"></p>
+            </div>
             <form id="preparation-ligand-form" class="docking-live-preparation-card" data-preparation-role="ligand">
               <fieldset id="preparation-ligand-fields" disabled>
                 <div class="docking-live-preparation-card-head">
