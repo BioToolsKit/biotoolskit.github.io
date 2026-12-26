@@ -52,6 +52,8 @@
   const dockingBestComplexDownload = $("docking-best-complex-download");
   const dockingBoxConfirmation = $("docking-box-confirmation");
   const molecularViewerPanel = $("docking-molecular-review");
+  const molecularViewerToggle = $("docking-molecular-viewer-toggle");
+  const molecularViewerToggleLabel = $("docking-molecular-viewer-toggle-label");
   const molecularViewerCanvas = $("docking-molecule-canvas");
   const molecularViewerPlaceholder = $("docking-molecule-placeholder");
   const molecularViewerStatus = $("docking-molecular-review-status");
@@ -64,6 +66,9 @@
   const molecularViewerRotateLeft = $("docking-molecular-rotate-left");
   const molecularViewerRotateRight = $("docking-molecular-rotate-right");
   const molecularViewerNote = $("docking-molecular-viewer-note");
+  const molecularViewerReferencePdb = $("docking-molecular-reference-pdb");
+  const molecularViewerReferenceFilename = $("docking-molecular-reference-filename");
+  const molecularViewerReferenceClear = $("docking-molecular-reference-clear");
   const dockingBoxFieldIds = [
     "docking-center-x", "docking-center-y", "docking-center-z",
     "docking-size-x", "docking-size-y", "docking-size-z"
@@ -223,6 +228,24 @@
   let molecularViewerLastSourceKeys = [];
   const molecularFileTextCache = new WeakMap();
   const preparedMolecularTextCache = new Map();
+  const molecularProteinResidues = [
+    "ALA","ARG","ASN","ASP","CYS","GLU","GLN","GLY","HIS","ILE",
+    "LEU","LYS","MET","PHE","PRO","SER","THR","TRP","TYR","VAL",
+    "ASX","GLX","SEC","PYL","MSE",
+    "A","C","G","U","DA","DC","DG","DT","DU","ADE","CYT","GUA","THY","URA"
+  ];
+  const molecularWaterResidues = ["HOH","WAT","H2O","DOD"];
+  const molecularLigandElementColors = {
+    C: "#f4a340", N: "#4d9dff", O: "#ff625f", S: "#ffd34f",
+    P: "#ff9948", F: "#69d391", CL: "#69d391", Cl: "#69d391",
+    BR: "#b48cff", Br: "#b48cff", I: "#b48cff", H: "#dbe3ee"
+  };
+  const molecularViewerColors = {
+    background: "#070b12",
+    protein: "#63c4ec",
+    ligandCarbon: "#f4a340",
+    box: "#ffd166"
+  };
 
   const setRunnerFeedback = (message, type = "") => {
     runnerFeedback.textContent = message;
@@ -3260,6 +3283,7 @@
       "original-receptor": Boolean(originalReceptor),
       "original-ligand": Boolean(originalLigand),
       "original-complex": Boolean(originalReceptor && originalLigand),
+      "reference-pdb": Boolean(molecularViewerReferencePdb.files && molecularViewerReferencePdb.files[0]),
       "prepared-receptor": hasPreparedMolecularFile("receptor"),
       "prepared-ligand": hasPreparedMolecularFile("ligand"),
       "docking-complex": Boolean(dockingReceptor && dockingLigand),
@@ -3310,6 +3334,7 @@
     const originalReceptor = getInputStructureFile(preparationReceptorFile, "receptor");
     const dockingReceptor = getInputStructureFile($("docking-receptor-file"), "receptor");
     const dockingLigand = getInputStructureFile($("docking-ligand-file"), "ligand");
+    if (molecularViewerReferencePdb.files && molecularViewerReferencePdb.files[0]) return "reference-pdb";
     if (dockingReceptor && dockingLigand) return "docking-complex";
     if (originalLigand) return "original-ligand";
     if (originalReceptor) return "original-receptor";
@@ -3357,6 +3382,12 @@
         await sourceFile(receptor, "protein", "Original protein"),
         await sourceFile(ligand, "ligand", "Original ligand")
       ];
+    }
+    if (choice === "reference-pdb") {
+      const file = molecularViewerReferencePdb.files && molecularViewerReferencePdb.files[0];
+      if (!file) throw new Error("Choose an original complex PDB or mmCIF reference file.");
+      if (file.size > FILE_LIMIT) throw new Error("The visualization-only reference structure must be no larger than 8 MiB.");
+      return [await sourceFile(file, "reference-complex", "Original reference PDB")];
     }
     if (choice === "prepared-receptor") {
       return [await preparedFile("receptor", "prepared_receptor.pdbqt")];
@@ -3415,16 +3446,16 @@
     molecularViewer.addBox({
       center: { x:centerX, y:centerY, z:centerZ },
       dimensions: { w:sizeX, h:sizeY, d:sizeZ },
-      color: "#a5d56d",
-      opacity: 0.10
+      color: molecularViewerColors.box,
+      opacity: 0.08
     });
     edges.forEach(([start, end]) => {
       const a = pointByKey[start], b = pointByKey[end];
       molecularViewer.addLine({
         start: { x:a.x, y:a.y, z:a.z },
         end: { x:b.x, y:b.y, z:b.z },
-        color: "#2f8a43",
-        radius: 0.06
+        color: molecularViewerColors.box,
+        radius: 0.045
       });
     });
     return true;
@@ -3436,6 +3467,7 @@
   };
 
   const initializeMolecularViewer = () => {
+    if (molecularViewerReady && molecularViewer) return;
     if (!window.$3Dmol || typeof window.$3Dmol.createViewer !== "function") {
       setMolecularViewerStatus("3D viewer library unavailable", "error");
       molecularViewerPlaceholder.hidden = false;
@@ -3446,10 +3478,10 @@
     }
     try {
       molecularViewer = window.$3Dmol.createViewer(molecularViewerCanvas, {
-        backgroundColor: "#f8fcf8",
+        backgroundColor: molecularViewerColors.background,
         antialias: true
       });
-      molecularViewer.setBackgroundColor("#f8fcf8");
+      molecularViewer.setBackgroundColor(molecularViewerColors.background);
       molecularViewer.setDefaultCartoonQuality(10);
       molecularViewerReady = true;
       molecularViewerPlaceholder.hidden = true;
@@ -3469,7 +3501,7 @@
   };
 
   const renderMolecularViewer = async () => {
-    if (!molecularViewerReady || !molecularViewer) return;
+    if (!molecularViewerReady || !molecularViewer || molecularViewerPanel.hidden) return;
     const requestId = ++molecularViewerRequestId;
     const choice = getMolecularViewerChoice();
     if (choice === "auto") {
@@ -3498,27 +3530,59 @@
         sourceKeys.every((key, index) => key === molecularViewerLastSourceKeys[index]);
       const previousView = canPreserveView ? molecularViewer.getView() : null;
       molecularViewer.clear();
+      const applyProteinStyle = (model, selection = { resn: molecularProteinResidues }) => {
+        const proteinStyle = molecularViewerProteinStyle.value;
+        if (proteinStyle === "stick") {
+          model.setStyle(selection, { stick: { color: molecularViewerColors.protein, radius: 0.16 } });
+        } else if (proteinStyle === "line") {
+          model.setStyle(selection, { line: { color: molecularViewerColors.protein } });
+        } else {
+          model.setStyle(selection, { cartoon: { color: molecularViewerColors.protein } });
+        }
+      };
+      const applyLigandStyle = (model, selection = {}) => {
+        model.setColorByElement(selection, molecularLigandElementColors);
+        model.setStyle(selection, {
+          stick: { radius: 0.23 },
+          sphere: { scale: 0.18 }
+        });
+      };
+
       sources.forEach(source => {
         const model = molecularViewer.addModel(source.data, source.format);
         if (source.kind === "protein") {
-          const proteinStyle = molecularViewerProteinStyle.value;
-          if (proteinStyle === "stick") {
-            model.setStyle({}, { stick: { color: "#2f8a43", radius: 0.14 } });
-          } else if (proteinStyle === "line") {
-            model.setStyle({}, { line: { color: "#2f8a43" } });
+          const proteinSelection = { resn: molecularProteinResidues };
+          const waterSelection = { resn: molecularWaterResidues };
+          const nonProteinSelection = { not: { or: [proteinSelection, waterSelection] } };
+          const proteinAtoms = model.selectedAtoms(proteinSelection);
+          const otherAtoms = model.selectedAtoms(nonProteinSelection);
+          if (proteinAtoms.length) {
+            applyProteinStyle(model, proteinSelection);
+            if (otherAtoms.length) applyLigandStyle(model, nonProteinSelection);
           } else {
-            model.setStyle({}, { cartoon: { color: "#2f8a43" } });
+            applyLigandStyle(model, { not: waterSelection });
+          }
+        } else if (source.kind === "reference-complex") {
+          const proteinSelection = { resn: molecularProteinResidues };
+          const waterSelection = { resn: molecularWaterResidues };
+          const smallMoleculeSelection = { not: { or: [proteinSelection, waterSelection] } };
+          const proteinAtoms = model.selectedAtoms(proteinSelection);
+          const smallMoleculeAtoms = model.selectedAtoms(smallMoleculeSelection);
+          if (proteinAtoms.length) {
+            applyProteinStyle(model, proteinSelection);
+            if (smallMoleculeAtoms.length) applyLigandStyle(model, smallMoleculeSelection);
+          } else {
+            applyLigandStyle(model, { not: waterSelection });
           }
         } else {
-          model.setStyle({}, {
-            stick: { color: "#c27a42", radius: 0.22 },
-            sphere: { color: "#c27a42", scale: 0.22 }
-          });
+          applyLigandStyle(model);
         }
       });
 
       let boxShown = false;
-      if (choice === "docking-complex") boxShown = addMolecularSearchBox();
+      if (["docking-complex", "reference-pdb", "original-complex"].includes(choice)) {
+        boxShown = addMolecularSearchBox();
+      }
       if (previousView) {
         molecularViewer.setView(previousView);
       } else {
@@ -3535,12 +3599,16 @@
         "success"
       );
       molecularViewerNote.textContent = choice === "original-ligand"
-        ? "Original ligand coordinates are shown as supplied. They are not automatically aligned to the protein's binding site."
+        ? "The original ligand is displayed from its source PDB/SDF/MOL2 file at its stored coordinates and is not automatically aligned to the protein's binding site. Bond information is used when available in the source file."
         : choice === "original-complex"
-          ? "The original protein and ligand are shown together using their source-file coordinates. This viewer does not translate, rotate or align either file; confirm they share the same coordinate frame before interpreting the ligand position."
-          : choice === "docking-complex"
-            ? "The exact Step 03 receptor and ligand coordinates are shown with the Vina box. The viewer does not translate or align files; verify that both PDBQT files use the same coordinate frame before interpreting their placement."
-            : "Original and prepared structures are shown using their stored coordinates. Separate files are not automatically aligned to one another.";
+          ? "Original protein and ligand files are shown using their source coordinates. This viewer does not translate, rotate or align either file; confirm they share the same coordinate frame before interpreting the ligand position. Protein residues are rendered as a cartoon and non-water heteroatoms as element-coloured sticks."
+          : choice === "reference-pdb"
+            ? "This original PDB/mmCIF is rendered directly: protein residues as a cyan cartoon and non-water heteroatoms (including the native ligand) as element-coloured sticks. The viewer preserves source coordinates and does not align the file."
+            : choice === "docking-complex"
+              ? "PDBQT is used for Vina input, but it does not encode ligand bond orders/connectivity explicitly. The viewer may infer bonds from distances, so use the original PDB or SDF reference above to inspect native ligand chemistry. Coordinates are not aligned automatically."
+              : choice === "docking-ligand"
+                ? "PDBQT ligand connectivity may be inferred because the format does not encode explicit bond orders. Use an original PDB, SDF or MOL2 source to inspect the ligand's native connectivity."
+                : "Original and prepared structures are shown using their stored coordinates. Separate files are not automatically aligned to one another.";
       requestAnimationFrame(() => {
         if (molecularViewerReady) molecularViewer.resize();
       });
@@ -3567,6 +3635,67 @@
       renderMolecularViewer();
     }, 140);
   };
+
+  molecularViewerReferencePdb.addEventListener("change", () => {
+    const file = molecularViewerReferencePdb.files && molecularViewerReferencePdb.files[0];
+    if (file && !/\.(pdb|cif|mmcif)$/i.test(file.name)) {
+      molecularViewerReferencePdb.value = "";
+      molecularViewerReferenceFilename.textContent = "Choose a PDB, CIF or mmCIF file";
+      molecularViewerReferenceFilename.classList.remove("has-file");
+      setMolecularViewerStatus("Unsupported reference format · choose PDB or mmCIF", "error");
+      updateMolecularViewerAvailability();
+      scheduleMolecularViewerRefresh();
+      return;
+    }
+    if (file && file.size > FILE_LIMIT) {
+      molecularViewerReferencePdb.value = "";
+      molecularViewerReferenceFilename.textContent = "Reference structure exceeds 8 MiB";
+      molecularViewerReferenceFilename.classList.remove("has-file");
+      setMolecularViewerStatus("Reference file is larger than 8 MiB", "error");
+      updateMolecularViewerAvailability();
+      scheduleMolecularViewerRefresh();
+      return;
+    }
+    molecularViewerReferenceFilename.textContent = file
+      ? file.name + " · " + formatFileSize(file.size)
+      : "No reference structure selected";
+    molecularViewerReferenceFilename.classList.toggle("has-file", Boolean(file));
+    updateMolecularViewerAvailability();
+    molecularViewerSource.value = file ? "reference-pdb" : "auto";
+    scheduleMolecularViewerRefresh();
+  });
+
+  molecularViewerReferenceClear.addEventListener("click", () => {
+    molecularViewerReferencePdb.value = "";
+    molecularViewerReferenceFilename.textContent = "No reference structure selected";
+    molecularViewerReferenceFilename.classList.remove("has-file");
+    if (molecularViewerSource.value === "reference-pdb") molecularViewerSource.value = "auto";
+    updateMolecularViewerAvailability();
+    scheduleMolecularViewerRefresh();
+  });
+
+  molecularViewerToggle.addEventListener("click", () => {
+    const shouldOpen = molecularViewerPanel.hidden;
+    if (!shouldOpen) {
+      molecularViewerPanel.hidden = true;
+      molecularViewerToggle.setAttribute("aria-expanded", "false");
+      molecularViewerToggleLabel.textContent = "Open 3D structure viewer";
+      molecularViewerRequestId += 1;
+      return;
+    }
+
+    molecularViewerPanel.hidden = false;
+    molecularViewerToggle.setAttribute("aria-expanded", "true");
+    molecularViewerToggleLabel.textContent = "Close 3D structure viewer";
+    initializeMolecularViewer();
+    updateMolecularViewerAvailability();
+    window.requestAnimationFrame(() => {
+      if (!molecularViewerPanel.hidden && molecularViewerReady && molecularViewer) {
+        molecularViewer.resize();
+        scheduleMolecularViewerRefresh();
+      }
+    });
+  });
 
   molecularViewerSource.addEventListener("change", scheduleMolecularViewerRefresh);
   molecularViewerProteinStyle.addEventListener("change", scheduleMolecularViewerRefresh);
@@ -3597,9 +3726,7 @@
     molecularViewer.render();
   });
 
-  initializeMolecularViewer();
   updateMolecularViewerAvailability();
-  scheduleMolecularViewerRefresh();
 
   const validateDockingBoxAgainstReceptor = async (receptorFile, settings) => {
     const extent = await ensureDockingReceptorGeometry(receptorFile);

@@ -107,23 +107,44 @@ not a Vina affinity or experimental binding probability. Results and CSV/log
 artifacts are stored and processed locally. Blind docking, overlapping
 whole-protein search regions and co-crystal-ligand mapping remain future work.
 
-### Interactive molecular structure viewer (Dock 0.7.5)
+### Interactive molecular structure viewer (Dock 0.7.6)
 
-Step 03 includes an embedded 3D molecular viewer powered by the pinned
-3Dmol.js 2.5.5 browser library. Drag with the primary mouse button to rotate,
+Step 03 places a compact 3D molecular viewer directly below the six binding-site
+box centre and size fields. It is collapsed by default; click **Open 3D structure
+viewer** to expand it while editing the X/Y/Z values. The WebGL viewer is
+initialized only after opening and remains idle while collapsed. It uses the
+pinned 3Dmol.js 2.5.5 browser library. Drag with the primary mouse button to rotate,
 use the mouse wheel to zoom, or use one-finger rotation and pinch zoom on
-touchscreens. The viewer also provides fit, zoom and quarter-turn controls.
+touchscreens. Fit, zoom and quarter-turn controls are also provided.
 
 The structure selector can show the original protein, original ligand,
-original protein and ligand together as supplied, prepared receptor/ligand
-outputs, or the selected Step 03 receptor and ligand PDBQT files. The Step 03
-pair view can overlay the current Vina search box.
+original protein and ligand together as supplied, a separate reference PDB/mmCIF
+complex, prepared receptor/ligand outputs, or the selected Step 03 receptor
+and ligand PDBQT files. The Vina box overlay can be displayed with compatible
+coordinate sources.
 
-The viewer preserves the coordinates in the selected files. It does not
+**Original PDB reference (viewer only):** Load the original protein–ligand
+complex PDB/mmCIF using the dedicated reference-file control above the canvas.
+The viewer displays protein residues as a cyan cartoon and non-water
+heteroatoms, including the ligand, as element-coloured sticks. This file is
+read in the browser only: it is not sent to the local Dock runner and is not
+used as an AutoDock Vina input.
+
+PDBQT is the format required for Vina, but it does not encode explicit
+ligand bond orders/connectivity. A molecular viewer may infer bonds from
+interatomic distances, which can make a ligand look different from its native
+structure. Use the original reference PDB (with connectivity records where
+available), SDF or MOL2 to inspect ligand chemistry. PDB itself may also omit
+bond-order information when explicit connectivity is absent.
+
+The viewer preserves coordinates from each selected file. It does not
 translate, rotate or automatically align separate receptor and ligand
-structures. Before interpreting a combined view, confirm that both files use
-the same coordinate frame. The original ligand view is available independently
-so it can be inspected even when it has not been placed in the protein pocket.
+structures. Confirm that a reference PDB and the Vina box/receptor use the
+same coordinate frame before interpreting their relative placement.
+
+The viewer uses a compact dark canvas, cyan protein representation,
+element-coloured ligand atoms and a gold Vina box. Its selector controls use
+the BioToolsKit green palette.
 
 The pinned 3Dmol.js script is downloaded by the browser from jsDelivr. Molecular
 structure contents are read and rendered in the browser; they are not sent to

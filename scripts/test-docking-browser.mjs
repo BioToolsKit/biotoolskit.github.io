@@ -72,7 +72,7 @@ window.$3Dmol = {
     container.insertBefore(canvas, container.firstChild);
     const viewer = {
       state,
-      setBackgroundColor() {},
+      setBackgroundColor(color) { state.backgroundColor = color; },
       setDefaultCartoonQuality() {},
       clear() {
         state.models = [];
@@ -80,7 +80,18 @@ window.$3Dmol = {
         state.lines = [];
       },
       addModel(data, format) {
-        const model = { data, format, style: null, setStyle(selection, style) { this.style = style; } };
+        const model = {
+          data, format, style: null, styleCalls: [], elementColors: null,
+          selectedAtoms(selection = {}) {
+            const proteinMatch = /(?:ALA|ARG|ASN|ASP|CYS|GLU|GLN|GLY|HIS|ILE|LEU|LYS|MET|PHE|PRO|SER|THR|TRP|TYR|VAL)/.test(data);
+            const heteroMatch = /HETATM/.test(data);
+            if (selection.resn) return proteinMatch ? [{}] : [];
+            if (selection.not) return heteroMatch || !proteinMatch ? [{}] : [];
+            return [{}];
+          },
+          setStyle(selection, style, add = false) { this.styleCalls.push({ selection, style, add }); this.style = style; },
+          setColorByElement(selection, colors) { this.elementColors = { selection, colors }; }
+        };
         state.models.push(model);
         return model;
       },
@@ -199,8 +210,12 @@ window.$3Dmol = {
 
   // The Dock page must not pre-populate a plausible-looking but unverified box.
   await page.goto("http://127.0.0.1:" + port + "/molecular-docking.html");
-  await page.getByText("Choose a structure to display", { exact: true }).waitFor();
-  assert.equal(await page.locator("#docking-molecule-placeholder").isVisible(), true);
+  const viewerToggle = page.locator("#docking-molecular-viewer-toggle");
+  const viewerPanel = page.locator("#docking-molecular-review");
+  assert.equal(await viewerPanel.isHidden(), true, "the molecular viewer should be collapsed on initial load");
+  assert.equal(await viewerToggle.getAttribute("aria-expanded"), "false");
+  assert.equal(await viewerToggle.isDisabled(), true, "the Step 03 viewer toggle follows the Dock form's local-runner connection state");
+  assert.equal(await page.evaluate(() => window.__bt3dm.viewers.length), 0, "the WebGL viewer should initialize only after the user opens it");
   const boxIds = [
     "docking-center-x", "docking-center-y", "docking-center-z",
     "docking-size-x", "docking-size-y", "docking-size-z"
@@ -217,6 +232,14 @@ window.$3Dmol = {
   await page.locator("#runner-connect-button").click();
   await page.getByText("BioToolsKit Dock connected", { exact: true }).waitFor();
   assert.equal(await page.locator("#docking-submit-button").isDisabled(), false);
+  assert.equal(await viewerToggle.isDisabled(), false);
+  await viewerToggle.click();
+  await page.getByText("Choose a structure to display", { exact: true }).waitFor();
+  assert.equal(await viewerPanel.isVisible(), true);
+  assert.equal(await viewerToggle.getAttribute("aria-expanded"), "true");
+  assert.equal(await page.locator("#docking-molecule-placeholder").isVisible(), true);
+  const compactViewerHeight = await page.locator("#docking-molecule-canvas").evaluate(el => el.getBoundingClientRect().height);
+  assert.ok(compactViewerHeight <= 360 && compactViewerHeight >= 280, "the expanded molecular viewer should be compact enough to keep the box fields nearby");
 
   const receptorAtom = (x, y, z) =>
     "ATOM      1 C    LIG A   1    " +
@@ -264,10 +287,54 @@ window.$3Dmol = {
       viewer.state.models.some(model => model.format === "sdf");
   });
   assert.match(await page.locator("#docking-molecular-viewer-note").innerText(), /does not translate, rotate or align/i);
+  assert.equal(await page.locator("#docking-molecular-source option[value='reference-pdb']").isDisabled(), true);
+
+  const referenceComplexPdb = [
+    "HEADER    NATIVE PROTEIN-LIGAND COMPLEX",
+    "ATOM      1  CA  ALA A   1      10.000  10.000  10.000  1.00 20.00           C",
+    "ATOM      2  C   ALA A   1      11.200  10.000  10.000  1.00 20.00           C",
+    "HETATM    3  C1  LIG A 401      12.000  10.500  10.000  1.00 20.00           C",
+    "HETATM    4  O1  LIG A 401      13.200  10.500  10.000  1.00 20.00           O",
+    "CONECT    3    4",
+    "END",
+    ""
+  ].join("\n");
+  await page.locator("#docking-molecular-reference-pdb").setInputFiles({
+    name: "native_complex.pdb", mimeType: "chemical/x-pdb", buffer: Buffer.from(referenceComplexPdb)
+  });
+  assert.equal(await page.locator("#docking-molecular-source").inputValue(), "reference-pdb");
+  assert.equal(await page.locator("#docking-molecular-source option[value='reference-pdb']").isDisabled(), false);
+  assert.match(await page.locator("#docking-molecular-reference-filename").innerText(), /native_complex.pdb/);
+  await page.waitForFunction(() => {
+    const viewer = window.__bt3dm?.viewers?.[0];
+    return viewer && viewer.state.models.some(model =>
+      model.format === "pdb" && model.data.includes("HETATM") &&
+      model.styleCalls.some(call => call.style.cartoon) &&
+      model.styleCalls.some(call => call.style.stick) &&
+      model.elementColors?.colors?.O === "#ff625f"
+    );
+  });
+  assert.match(await page.locator("#docking-molecular-viewer-note").innerText(), /original PDB/i);
+  assert.equal(
+    await page.evaluate(() => window.__bt3dm.viewers[0].state.backgroundColor),
+    "#070b12"
+  );
+  const selectorColor = await page.locator("#docking-molecular-source").evaluate(el => getComputedStyle(el).color);
+  assert.equal(selectorColor, "rgb(22, 77, 59)");
+
   await page.locator("#docking-molecular-zoom-in").click();
   await page.locator("#docking-molecular-rotate-right").click();
   assert.ok(await page.evaluate(() => window.__bt3dm.viewers[0].state.zooms > 0));
   assert.ok(await page.evaluate(() => window.__bt3dm.viewers[0].state.rotations > 0));
+  const proteinSelectorColor = await page.locator("#docking-molecular-protein-style").evaluate(el => getComputedStyle(el).color);
+  assert.equal(proteinSelectorColor, "rgb(22, 77, 59)");
+  const selectorBorder = await page.locator("#docking-molecular-source").evaluate(el => getComputedStyle(el).borderColor);
+  assert.equal(selectorBorder, "rgb(120, 184, 95)");
+  await page.locator("#docking-molecular-reference-clear").click();
+  assert.equal(await page.locator("#docking-molecular-source").inputValue(), "auto");
+  assert.equal(await page.locator("#docking-molecular-source option[value='reference-pdb']").isDisabled(), true);
+  assert.equal(await page.locator("#docking-molecular-reference-pdb").inputValue(), "");
+  assert.equal(dockingPostCount, 0, "the reference PDB must remain viewer-only");
 
   await page.locator("#docking-receptor-file").setInputFiles({
     name: "receptor.pdbqt", mimeType: "text/plain", buffer: Buffer.from(atom)
@@ -289,10 +356,42 @@ window.$3Dmol = {
       viewer.state.boxes.length === 1 && viewer.state.lines.length === 12;
   });
   assert.equal(await page.locator("#docking-molecular-review-status").getAttribute("data-state"), "success");
+  assert.equal(
+    await page.evaluate(() => window.__bt3dm.viewers[0].state.boxes[0].center.x),
+    1501
+  );
+  await page.locator("#docking-center-x").fill("1503");
+  await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes[0]?.center.x === 1503);
+  await page.locator("#docking-center-x").fill("1501");
+  await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes[0]?.center.x === 1501);
+  assert.equal(
+    await page.evaluate(() => window.__bt3dm.viewers[0].state.boxes[0].color),
+    "#ffd166"
+  );
   await page.locator("#docking-molecular-show-box").uncheck();
   await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 0);
   await page.locator("#docking-molecular-show-box").check();
   await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 1);
+  const rendersBeforeClose = await page.evaluate(() => window.__bt3dm.viewers[0].state.renders);
+  await viewerToggle.click();
+  assert.equal(await viewerPanel.isHidden(), true);
+  assert.equal(await viewerToggle.getAttribute("aria-expanded"), "false");
+  await page.locator("#docking-center-x").fill("1502");
+  await page.waitForTimeout(220);
+  assert.equal(
+    await page.evaluate(() => window.__bt3dm.viewers[0].state.renders),
+    rendersBeforeClose,
+    "a collapsed viewer must not keep rendering when box values change"
+  );
+  await viewerToggle.click();
+  assert.equal(await viewerPanel.isVisible(), true);
+  await page.waitForFunction(previousRenderCount =>
+    window.__bt3dm.viewers[0].state.renders > previousRenderCount &&
+    window.__bt3dm.viewers[0].state.boxes.length === 1,
+    rendersBeforeClose
+  );
+  await page.locator("#docking-center-x").fill("1501");
+  await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes[0]?.center.x === 1501);
   assert.ok(
     await page.evaluate(() => window.__bt3dm.viewers[0].state.viewRestores > 0),
     "refreshing the Vina box overlay should preserve the user's current camera angle and zoom"
@@ -346,7 +445,7 @@ window.$3Dmol = {
   assert.equal(dockingPostCount, 1, "a reviewed and confirmed box should submit exactly one job");
 
   assert.deepEqual(pageErrors, [], "the Docking Studio should not produce uncaught browser errors");
-  console.log("Passed: homepage availability, blank initial box, runner pairing, original SDF ligand rendering, interactive viewer zoom/rotation, docking PDBQT pair rendering, live Vina search-box overlay, receptor-coordinate overlap, box dimensions, confirmation reset, and confirmed local job submission.");
+  console.log("Passed: homepage availability, blank initial box, runner pairing, original SDF ligand rendering, original complex PDB reference upload and protein/heteroatom styling, black viewer background and green selector styling, interactive viewer zoom/rotation, docking PDBQT pair rendering, gold Vina search-box overlay, camera preservation, receptor-coordinate overlap, box dimensions, confirmation reset, and confirmed local job submission.");
   await context.close();
 } catch (error) {
   console.error("Dock browser regression check failed:", error);
