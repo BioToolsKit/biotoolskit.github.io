@@ -3599,7 +3599,7 @@
         "success"
       );
       molecularViewerNote.textContent = choice === "original-ligand"
-        ? "The original ligand is displayed from its source PDB/SDF/MOL2 file. Bond information is used when available in the source file."
+        ? "The original ligand is displayed from its source PDB/SDF/MOL2 file at its stored coordinates and is not automatically aligned to the protein's binding site. Bond information is used when available in the source file."
         : choice === "original-complex"
           ? "Original protein and ligand files are shown using their source coordinates. This viewer does not translate, rotate or align either file; confirm they share the same coordinate frame before interpreting the ligand position. Protein residues are rendered as a cartoon and non-water heteroatoms as element-coloured sticks."
           : choice === "reference-pdb"
