@@ -212,9 +212,21 @@ if (!html.includes("3dmol@2.5.5/build/3Dmol-min.js")) {
   console.error("The interactive molecular viewer must load the pinned 3Dmol.js 2.5.5 release.");
   process.exitCode = 1;
 }
-if (!html.includes('option value="original-complex" disabled>Original protein + ligand · as supplied') ||
-    !html.includes('option value="reference-pdb" disabled>Reference PDB complex · viewer only')) {
-  console.error("The molecular viewer must expose separate original-pair and reference-PDB view modes.");
+if (!html.includes('option value="original-complex">Original protein + ligand · as supplied') ||
+    !html.includes('option value="reference-pdb">Reference PDB complex · viewer only')) {
+  console.error("The molecular viewer must expose selectable original-pair and reference-PDB view modes.");
+  process.exitCode = 1;
+}
+if (!/option value="original-receptor"(?! disabled)/.test(html) ||
+    !/option value="original-ligand"(?! disabled)/.test(html) ||
+    !/option value="prepared-receptor"(?! disabled)/.test(html) ||
+    !/option value="prepared-ligand"(?! disabled)/.test(html) ||
+    !/option value="docking-complex"(?! disabled)/.test(html) ||
+    !/option value="docking-receptor"(?! disabled)/.test(html) ||
+    !/option value="docking-ligand"(?! disabled)/.test(html) ||
+    !/option\.disabled = false/.test(source) ||
+    !/option\.dataset\.available = isAvailable \? "true" : "false"/.test(source)) {
+  console.error("All molecular viewer structure sources must remain visible and selectable with live availability guidance.");
   process.exitCode = 1;
 }
 if (!/if \(choice === "original-complex"\)/.test(source) ||
@@ -226,10 +238,10 @@ if (!/if \(choice === "original-complex"\)/.test(source) ||
   console.error("The molecular viewer must preserve reference coordinates, colour ligand atoms by element, and use the dark viewer palette.");
   process.exitCode = 1;
 }
-if (!html.includes("GUIDED PREPARATION · DOCK 0.8.0") ||
-    !html.includes("styles.css?v=dock080-review-ui-20261226") ||
-    !html.includes("docking-page.js?v=dock080-ligand-centred-fit-20261226")) {
-  console.error("Dock 0.8.0 must expose its release label and cache-busted viewer assets.");
+if (!html.includes("GUIDED PREPARATION · DOCK 0.8.1") ||
+    !html.includes("styles.css?v=dock081-viewer-alignment-20261226") ||
+    !html.includes("docking-page.js?v=dock081-source-options-20261226")) {
+  console.error("Dock 0.8.1 must expose its release label and cache-busted viewer assets.");
   process.exitCode = 1;
 }
 if (!/syncDockingBoxConfirmationAppearance/.test(source) ||

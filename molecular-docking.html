@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=dock080-review-ui-20261226">
+  <link rel="stylesheet" href="assets/css/styles.css?v=dock081-viewer-alignment-20261226">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -237,7 +237,7 @@ biotoolskit-dock serve</code></pre>
         <section class="docking-preparation-live-panel" id="preparation-live" aria-labelledby="preparation-live-title">
           <div class="docking-preparation-live-heading">
             <div>
-              <div class="eyebrow eyebrow-muted">GUIDED PREPARATION · DOCK 0.8.0</div>
+              <div class="eyebrow eyebrow-muted">GUIDED PREPARATION · DOCK 0.8.1</div>
               <h3 id="preparation-live-title">Review structures and create docking-ready inputs</h3>
               <span id="preparation-runtime-version" class="docking-runtime-version">Local Dock version: not connected</span>
             </div>
@@ -681,15 +681,15 @@ biotoolskit-dock check --pocket</code></pre>
             <label for="docking-molecular-source">Structure
               <select id="docking-molecular-source">
                 <option value="auto" selected>Auto · available structure</option>
-                <option value="original-receptor" disabled>Original protein · Step 02</option>
-                <option value="original-ligand" disabled>Original ligand · Step 02</option>
-                <option value="original-complex" disabled>Original protein + ligand · as supplied</option>
-                <option value="reference-pdb" disabled>Reference PDB complex · viewer only</option>
-                <option value="prepared-receptor" disabled>Prepared protein · PDBQT</option>
-                <option value="prepared-ligand" disabled>Prepared ligand · SDF / PDBQT</option>
-                <option value="docking-complex" disabled>Receptor + ligand PDBQT · Step 03</option>
-                <option value="docking-receptor" disabled>Docking receptor · PDBQT</option>
-                <option value="docking-ligand" disabled>Docking ligand · PDBQT</option>
+                <option value="original-receptor">Original protein · Step 02</option>
+                <option value="original-ligand">Original ligand · Step 02</option>
+                <option value="original-complex">Original protein + ligand · as supplied</option>
+                <option value="reference-pdb">Reference PDB complex · viewer only</option>
+                <option value="prepared-receptor">Prepared protein · PDBQT</option>
+                <option value="prepared-ligand">Prepared ligand · SDF / PDBQT</option>
+                <option value="docking-complex">Receptor + ligand PDBQT · Step 03</option>
+                <option value="docking-receptor">Docking receptor · PDBQT</option>
+                <option value="docking-ligand">Docking ligand · PDBQT</option>
               </select>
             </label>
             <label for="docking-molecular-protein-style">Protein display
@@ -866,6 +866,6 @@ biotoolskit-dock check --pocket</code></pre>
 
   <script src="assets/js/main.js?v=docking-page-version-052"></script>
   <script src="https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js"></script>
-  <script src="assets/js/docking-page.js?v=dock080-ligand-centred-fit-20261226"></script>
+  <script src="assets/js/docking-page.js?v=dock081-source-options-20261226"></script>
 </body>
 </html>

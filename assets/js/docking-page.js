@@ -3310,10 +3310,29 @@
       "docking-receptor": Boolean(dockingReceptor),
       "docking-ligand": Boolean(dockingLigand)
     };
+    const unavailableReasons = {
+      "original-receptor": "Choose an original protein file in Step 02 first.",
+      "original-ligand": preparationLigandMode.value === "smiles"
+        ? "SMILES has no source 3D coordinates. Prepare it in Step 02, then choose Prepared ligand."
+        : "Choose an original ligand structure file in Step 02 first.",
+      "original-complex": "Choose both the original protein and original ligand files in Step 02 first.",
+      "reference-pdb": "Upload an original complex PDB or mmCIF in the visualization-only reference row first.",
+      "prepared-receptor": "Complete receptor preparation in Step 02 first.",
+      "prepared-ligand": "Complete ligand preparation in Step 02 first.",
+      "docking-complex": "Choose both receptor and ligand PDBQT files in Step 03 first.",
+      "docking-receptor": "Choose a receptor PDBQT file in Step 03 first.",
+      "docking-ligand": "Choose a ligand PDBQT file in Step 03 first."
+    };
     Array.from(molecularViewerSource.options).forEach(option => {
-      if (option.value !== "auto") option.disabled = !available[option.value];
+      if (option.value === "auto") return;
+      const isAvailable = Boolean(available[option.value]);
+      // Keep every source visible and selectable. If its input is missing, the
+      // renderer shows the precise requirement instead of silently disabling it.
+      option.disabled = false;
+      option.dataset.available = isAvailable ? "true" : "false";
+      option.title = isAvailable ? "Available — select to display this structure."
+        : (unavailableReasons[option.value] || "The required structure is not available yet.");
     });
-    if (molecularViewerSource.selectedOptions[0]?.disabled) molecularViewerSource.value = "auto";
     molecularViewerFit.disabled = !molecularViewerReady;
     molecularViewerZoomIn.disabled = !molecularViewerReady;
     molecularViewerZoomOut.disabled = !molecularViewerReady;
