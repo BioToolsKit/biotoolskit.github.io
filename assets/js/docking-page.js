@@ -3236,7 +3236,7 @@
   };
 
   const getInputStructureFile = (input, role) => {
-    if (role === "ligand" && preparationLigandMode.value === "smiles") return null;
+    if (input === preparationLigandFile && role === "ligand" && preparationLigandMode.value === "smiles") return null;
     return input.files && input.files[0] ? input.files[0] : null;
   };
 
@@ -3266,6 +3266,7 @@
     Array.from(molecularViewerSource.options).forEach(option => {
       if (option.value !== "auto") option.disabled = !available[option.value];
     });
+    if (molecularViewerSource.selectedOptions[0]?.disabled) molecularViewerSource.value = "auto";
     molecularViewerFit.disabled = !molecularViewerReady;
     molecularViewerZoomIn.disabled = !molecularViewerReady;
     molecularViewerZoomOut.disabled = !molecularViewerReady;
@@ -3554,7 +3555,7 @@
   updateMolecularViewerAvailability();
   scheduleMolecularViewerRefresh();
 
-    const validateDockingBoxAgainstReceptor = async (receptorFile, settings) => {
+  const validateDockingBoxAgainstReceptor = async (receptorFile, settings) => {
     const extent = await ensureDockingReceptorGeometry(receptorFile);
     const centers = [settings.center_x, settings.center_y, settings.center_z];
     const dimensions = [settings.size_x, settings.size_y, settings.size_z];
