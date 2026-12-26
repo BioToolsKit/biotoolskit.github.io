@@ -23,7 +23,7 @@ The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` re
 
 ### Requirements
 
-- BioToolsKit Dock 0.5.2 or newer for receptor PDB/mmCIF and ligand SDF/MOL2/isolated PDB/SMILES conversion; the picker enables only the formats advertised by the connected backend.
+- BioToolsKit Dock 0.6.0 or newer for guided receptor preparation and SDF/MOL2/isolated PDB/SMILES ligand conversion; the picker enables only formats advertised by the connected backend.
 - BioToolsKit Dock 0.5.2 or newer plus the optional P2Rank 2.5.1 installation
   for local PDB/mmCIF pocket prediction.
 - Java 17+ and, on Windows, Git for Windows / Git Bash for P2Rank.
@@ -68,11 +68,11 @@ minimize with MMFF94s/UFF, then runs Meeko to create a ligand PDBQT.
 
 BioToolsKit does not yet provide dedicated validation or editing for the
 completeness/correctness of atom typing, partial charges or ligand torsion
-assignments. It also does not automate pH-based protonation or tautomer
-selection, missing-residue repair, or chain/water/ion/cofactor management.
-Treat the generated structures as initial conversion outputs, inspect the
-associated metadata and logs, and do not assume a completed PDBQT file alone
-means the structure is fully prepared for a scientific docking study.
+assignments. Dock 0.6.0 adds reviewed receptor model/chain/component selection,
+PDBFixer/OpenMM repair assessment, selected-pH hydrogen placement and optional
+ligand protomer/tautomer/stereochemistry enumeration. These are explicit,
+reviewable preparation steps, not a guarantee of biological correctness.
+Inspect the generated structures, metadata and logs before docking.
 
 ### Local P2Rank pocket discovery (Dock 0.5.2+)
 
@@ -133,7 +133,7 @@ does not accept filesystem paths, shell commands or executable paths.
 
 #
 
-## Initial local structure conversion (Dock 0.5.2+)
+## Guided local structure preparation (Dock 0.6.0+)
 
 The preparation workspace keeps receptor and ligand conversion jobs independent.
 Each has its own output panel, downloads and cleanup control. Adding a generated
