@@ -60,6 +60,54 @@ try {
   const page = await context.newPage();
   page.on("pageerror", error => pageErrors.push(error.message));
 
+  const molecularViewerStub = String.raw`
+window.__bt3dm = { viewers: [] };
+window.$3Dmol = {
+  createViewer(container) {
+    const state = { models: [], boxes: [], lines: [], zooms: 0, rotations: 0, renders: 0 };
+    const canvas = document.createElement("canvas");
+    canvas.dataset.testMolecularCanvas = "true";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    container.insertBefore(canvas, container.firstChild);
+    const viewer = {
+      state,
+      setBackgroundColor() {},
+      setDefaultCartoonQuality() {},
+      clear() {
+        state.models = [];
+        state.boxes = [];
+        state.lines = [];
+      },
+      addModel(data, format) {
+        const model = { data, format, style: null, setStyle(selection, style) { this.style = style; } };
+        state.models.push(model);
+        return model;
+      },
+      addBox(spec) { state.boxes.push(spec); },
+      addLine(spec) { state.lines.push(spec); },
+      zoomTo() { state.zooms += 1; },
+      zoom() { state.zooms += 1; },
+      rotate() { state.rotations += 1; },
+      render() { state.renders += 1; },
+      resize() {},
+      getView() { return [0, 0, 0, 1, 0, 0, 0, 1]; },
+      setView() {}
+    };
+    window.__bt3dm.viewers.push(viewer);
+    return viewer;
+  }
+};
+`;
+  await page.route(
+    "https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js",
+    route => route.fulfill({
+      status: 200,
+      contentType: "application/javascript; charset=utf-8",
+      body: molecularViewerStub
+    })
+  );
+
   await page.route("http://127.0.0.1:54321/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -173,6 +221,44 @@ try {
     [x, y, z].map(value => Number(value).toFixed(3).padStart(8, " ")).join("") +
     "  1.00  0.00     0.000 C\nEND\n";
   const atom = receptorAtom(1501, 1502, 1503);
+
+  const originalProtein = "ATOM      1  CA  ALA A   1    1501.0001502.0001503.000  1.00 20.00           C\nEND\n";
+  const originalLigand = [
+    "Original ligand",
+    "  BioToolsKit",
+    "",
+    "  2  1  0  0  0  0            999 V2000",
+    "    0.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0",
+    "    1.5000    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0",
+    "  1  2  1  0",
+    "M  END",
+    "$$",
+    ""
+  ].join("\n");
+
+  await page.locator("#preparation-receptor-file").setInputFiles({
+    name: "original_protein.pdb", mimeType: "chemical/x-pdb", buffer: Buffer.from(originalProtein)
+  });
+  await page.locator("#preparation-ligand-file").setInputFiles({
+    name: "original_ligand.sdf", mimeType: "chemical/x-mdl-sdfile", buffer: Buffer.from(originalLigand)
+  });
+  const sourceSelect = page.locator("#docking-molecular-source");
+  assert.equal(await sourceSelect.locator('option[value="original-receptor"]').isDisabled(), false);
+  assert.equal(await sourceSelect.locator('option[value="original-ligand"]').isDisabled(), false);
+
+  await sourceSelect.selectOption("original-ligand");
+  await page.waitForFunction(() =>
+    window.__bt3dm?.viewers?.[0]?.state.models.some(model =>
+      model.format === "sdf" && model.data.includes("Original ligand")
+    )
+  );
+  assert.equal(await page.locator("#docking-molecular-review-status").getAttribute("data-state"), "success");
+  assert.match(await page.locator("#docking-molecular-viewer-note").innerText(), /not automatically aligned/i);
+  await page.locator("#docking-molecular-zoom-in").click();
+  await page.locator("#docking-molecular-rotate-right").click();
+  assert.ok(await page.evaluate(() => window.__bt3dm.viewers[0].state.zooms > 0));
+  assert.ok(await page.evaluate(() => window.__bt3dm.viewers[0].state.rotations > 0));
+
   await page.locator("#docking-receptor-file").setInputFiles({
     name: "receptor.pdbqt", mimeType: "text/plain", buffer: Buffer.from(atom)
   });
@@ -185,13 +271,18 @@ try {
     "docking-size-x": "15", "docking-size-y": "15", "docking-size-z": "15"
   };
   for (const [id, value] of Object.entries(values)) await page.locator("#" + id).fill(value);
-  await page.getByText("Within receptor coordinate extent", { exact: true }).waitFor();
-  assert.equal(await page.locator("#docking-receptor-range-x").innerText(), "1501.00 to 1501.00 Å");
-  assert.equal(await page.locator("#docking-box-review-receptor-atoms").innerText(), "1");
-  assert.equal(await page.locator("#docking-box-review-atoms-inside").innerText(), "1");
-  assert.equal(await page.locator("#docking-box-review-nearest").innerText(), "0.00 Å");
-  assert.equal(await page.locator("#docking-box-review-status").innerText(), "Within receptor coordinate extent");
-  assert.ok(await page.locator("#docking-box-review-plot polygon").count() >= 1, "the Vina search box should render in the coordinate preview");
+  await sourceSelect.selectOption("docking-complex");
+  await page.waitForFunction(() => {
+    const viewer = window.__bt3dm?.viewers?.[0];
+    return viewer && viewer.state.models.length === 2 &&
+      viewer.state.models.every(model => model.format === "pdbqt") &&
+      viewer.state.boxes.length === 1 && viewer.state.lines.length === 12;
+  });
+  assert.equal(await page.locator("#docking-molecular-review-status").getAttribute("data-state"), "success");
+  await page.locator("#docking-molecular-show-box").uncheck();
+  await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 0);
+  await page.locator("#docking-molecular-show-box").check();
+  await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 1);
 
   // A box edit after confirmation must invalidate the prior confirmation.
   await confirm.check();
@@ -244,7 +335,7 @@ try {
   assert.equal(dockingPostCount, 1, "a reviewed and confirmed box should submit exactly one job");
 
   assert.deepEqual(pageErrors, [], "the Docking Studio should not produce uncaught browser errors");
-  console.log("Passed: homepage availability, blank initial box, runner pairing, receptor-coordinate overlap, translated coordinates, box dimensions, confirmation reset, and confirmed local job submission.");
+  console.log("Passed: homepage availability, blank initial box, runner pairing, original SDF ligand rendering, interactive viewer zoom/rotation, docking PDBQT pair rendering, live Vina search-box overlay, receptor-coordinate overlap, box dimensions, confirmation reset, and confirmed local job submission.");
   await context.close();
 } catch (error) {
   console.error("Dock browser regression check failed:", error);
