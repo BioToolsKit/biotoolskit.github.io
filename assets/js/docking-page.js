@@ -3257,6 +3257,7 @@
     const available = {
       "original-receptor": Boolean(originalReceptor),
       "original-ligand": Boolean(originalLigand),
+      "original-complex": Boolean(originalReceptor && originalLigand),
       "prepared-receptor": hasPreparedMolecularFile("receptor"),
       "prepared-ligand": hasPreparedMolecularFile("ligand"),
       "docking-complex": Boolean(dockingReceptor && dockingLigand),
@@ -3341,6 +3342,17 @@
         throw new Error("SMILES describes connectivity, not 3D coordinates. Prepare it first, then view the generated prepared ligand.");
       }
       return [await sourceFile(getInputStructureFile(preparationLigandFile, "ligand"), "ligand", "Original ligand")];
+    }
+    if (choice === "original-complex") {
+      const receptor = getInputStructureFile(preparationReceptorFile, "receptor");
+      const ligand = getInputStructureFile(preparationLigandFile, "ligand");
+      if (!receptor || !ligand) {
+        throw new Error("Choose both the original protein and ligand in Step 02 to view them together.");
+      }
+      return [
+        await sourceFile(receptor, "protein", "Original protein"),
+        await sourceFile(ligand, "ligand", "Original ligand")
+      ];
     }
     if (choice === "prepared-receptor") {
       return [await preparedFile("receptor", "prepared_receptor.pdbqt")];
@@ -3496,9 +3508,11 @@
       );
       molecularViewerNote.textContent = choice === "original-ligand"
         ? "Original ligand coordinates are shown as supplied. They are not automatically aligned to the protein's binding site."
-        : choice === "docking-complex"
-          ? "The exact Step 03 receptor and ligand coordinates are shown with the Vina box. The viewer does not translate or align files; verify that both PDBQT files use the same coordinate frame before interpreting their placement."
-          : "Original and prepared structures are shown using their stored coordinates. Separate files are not automatically aligned to one another.";
+        : choice === "original-complex"
+          ? "The original protein and ligand are shown together using their source-file coordinates. This viewer does not translate, rotate or align either file; confirm they share the same coordinate frame before interpreting the ligand position."
+          : choice === "docking-complex"
+            ? "The exact Step 03 receptor and ligand coordinates are shown with the Vina box. The viewer does not translate or align files; verify that both PDBQT files use the same coordinate frame before interpreting their placement."
+            : "Original and prepared structures are shown using their stored coordinates. Separate files are not automatically aligned to one another.";
       requestAnimationFrame(() => {
         if (molecularViewerReady) molecularViewer.resize();
       });
