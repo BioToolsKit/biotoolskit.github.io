@@ -547,6 +547,9 @@
   };
 
   dockingBoxConfirmation.addEventListener("change", syncDockingBoxConfirmationAppearance);
+  dockingForm.addEventListener("reset", () => {
+    window.requestAnimationFrame(syncDockingBoxConfirmationAppearance);
+  });
   syncDockingBoxConfirmationAppearance();
 
   const resetDockingBoxConfirmation = () => {
