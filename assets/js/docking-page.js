@@ -3564,6 +3564,7 @@
       dockingCleanupButton.hidden = true;
       setFormDisabled(false);
       dockingForm.reset();
+      loadDockingReceptorGeometry(null);
       $("docking-receptor-filename").textContent = "No file selected";
       $("docking-ligand-filename").textContent = "No file selected";
       $("docking-receptor-filename").classList.remove("has-file");
