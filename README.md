@@ -109,8 +109,11 @@ whole-protein search regions and co-crystal-ligand mapping remain future work.
 
 ### Interactive molecular structure viewer (Dock 0.7.6)
 
-Step 03 includes an embedded 3D molecular viewer powered by the pinned
-3Dmol.js 2.5.5 browser library. Drag with the primary mouse button to rotate,
+Step 03 places a compact 3D molecular viewer directly below the six binding-site
+box centre and size fields. It is collapsed by default; click **Open 3D structure
+viewer** to expand it while editing the X/Y/Z values. The WebGL viewer is
+initialized only after opening and remains idle while collapsed. It uses the
+pinned 3Dmol.js 2.5.5 browser library. Drag with the primary mouse button to rotate,
 use the mouse wheel to zoom, or use one-finger rotation and pinch zoom on
 touchscreens. Fit, zoom and quarter-turn controls are also provided.
 
@@ -139,9 +142,9 @@ translate, rotate or automatically align separate receptor and ligand
 structures. Confirm that a reference PDB and the Vina box/receptor use the
 same coordinate frame before interpreting their relative placement.
 
-The viewer uses a dark canvas, cyan protein representation, element-coloured
-ligand atoms and a gold Vina box. Its selector controls use the BioToolsKit
-green palette.
+The viewer uses a compact dark canvas, cyan protein representation,
+element-coloured ligand atoms and a gold Vina box. Its selector controls use
+the BioToolsKit green palette.
 
 The pinned 3Dmol.js script is downloaded by the browser from jsDelivr. Molecular
 structure contents are read and rendered in the browser; they are not sent to
