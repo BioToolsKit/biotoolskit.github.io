@@ -6128,10 +6128,12 @@ main .join-inner .button { font-size: 16px; }
 .docking-page-body .docking-box-confirmation input {
   accent-color: #e36b6b !important;
 }
-.docking-page-body .docking-box-confirmation.is-confirmed {
+.docking-page-body .docking-box-confirmation.is-confirmed,
+.docking-page-body .docking-box-confirmation:has(input:checked) {
   color: #70b7ff !important;
 }
-.docking-page-body .docking-box-confirmation.is-confirmed input {
+.docking-page-body .docking-box-confirmation.is-confirmed input,
+.docking-page-body .docking-box-confirmation:has(input:checked) input {
   accent-color: #4b9cff !important;
 }
 
