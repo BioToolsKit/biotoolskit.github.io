@@ -78,11 +78,6 @@ if (!/const installNumberSteppers = root =>/.test(source) ||
   process.exitCode = 1;
 }
 
-if (!/const defaultModel = models\.find\(model => Number\(model\.model_number\) === 1\) \|\| models\[0\] \|\| null/.test(source) ||
-    !/preparationReceptorModel\.value = String\(defaultModel\.model_number\)/.test(source)) {
-  console.error("Receptor inspection must consistently default to Model 1 (or the first available model).");
-  process.exitCode = 1;
-}
 
 
 const requiredResetIds = [
@@ -147,6 +142,31 @@ const pagesWorkflow = readFileSync(".github/workflows/pages.yml", "utf8");
 if (!/Cache-bust Dock page assets for this commit/.test(pagesWorkflow) ||
     !/ASSET_VERSION:\s*\$\{\{ github\.sha \}\}/.test(pagesWorkflow)) {
   console.error("Pages deployment must automatically cache-bust Dock CSS/JS assets on every main commit.");
+  process.exitCode = 1;
+}
+
+
+const requiredResultUiIds = [
+  "docking-best-complex",
+  "docking-best-complex-detail",
+  "docking-best-complex-download"
+];
+const missingResultUiIds = requiredResultUiIds.filter(id => !html.includes('id="' + id + '"'));
+if (missingResultUiIds.length) {
+  console.error("Best-affinity PDB result UI elements are missing:");
+  for (const id of missingResultUiIds) console.error(" - #" + id);
+  process.exitCode = 1;
+}
+if (/const defaultModel\s*=|option\.selected\s*=\s*Boolean\(defaultModel/.test(source) ||
+    !/placeholder\.selected\s*=\s*true/.test(source) ||
+    !/preparationReceptorModel\.value\s*=\s*""/.test(source)) {
+  console.error("Receptor coordinate models must remain unselected until the user chooses one.");
+  process.exitCode = 1;
+}
+if (!/best_affinity_complex\.pdb/.test(source) ||
+    !/docked_poses\.pdb/.test(source) ||
+    /run\.json/.test(source)) {
+  console.error("Docking downloads must expose PDB poses and best-affinity complex, but not the JSON report.");
   process.exitCode = 1;
 }
 

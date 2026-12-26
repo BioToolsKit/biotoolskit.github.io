@@ -5662,3 +5662,63 @@ main .join-inner .button { font-size: 16px; }
   font-weight: 650;
   letter-spacing: .01em;
 }
+
+
+/* Prominent one-row best-affinity receptor–ligand complex download. */
+.docking-page-body .docking-best-complex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  width: 100%;
+  margin: 18px 0;
+  padding: 22px 24px;
+  border: 1px solid rgba(177, 226, 151, .42);
+  border-radius: 15px;
+  background: linear-gradient(110deg, rgba(14, 64, 39, .92), rgba(26, 82, 49, .78));
+  box-shadow: 0 12px 28px rgba(3, 18, 11, .18), inset 0 1px rgba(232, 255, 220, .08);
+}
+.docking-page-body .docking-best-complex[hidden] {
+  display: none !important;
+}
+.docking-best-complex-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.docking-best-complex-eyebrow {
+  color: #bce992;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+.docking-page-body .docking-best-complex h4 {
+  margin: 0;
+  color: #f0f8e9;
+  font-size: 17px;
+  font-weight: 850;
+}
+.docking-page-body .docking-best-complex p {
+  margin: 0;
+  color: #c5dec2;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.docking-best-complex .docking-download-action {
+  flex: 0 0 auto;
+  min-width: 190px;
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  .docking-page-body .docking-best-complex {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 15px;
+    padding: 18px;
+  }
+  .docking-best-complex .docking-download-action {
+    width: 100%;
+  }
+}

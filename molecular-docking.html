@@ -237,7 +237,7 @@ biotoolskit-dock serve</code></pre>
         <section class="docking-preparation-live-panel" id="preparation-live" aria-labelledby="preparation-live-title">
           <div class="docking-preparation-live-heading">
             <div>
-              <div class="eyebrow eyebrow-muted">GUIDED PREPARATION · DOCK 0.6.0</div>
+              <div class="eyebrow eyebrow-muted">GUIDED PREPARATION · DOCK 0.7.1</div>
               <h3 id="preparation-live-title">Review structures and create docking-ready inputs</h3>
               <span id="preparation-runtime-version" class="docking-runtime-version">Local Dock version: not connected</span>
             </div>
@@ -288,7 +288,7 @@ biotoolskit-dock serve</code></pre>
                       <select id="preparation-receptor-model"></select>
                     </label>
                     <label class="docking-preparation-select-label" for="preparation-receptor-chains">Chains to retain
-                      <select id="preparation-receptor-chains" multiple size="4"></select>
+                      <select id="preparation-receptor-chains" multiple size="4" disabled></select>
                       <small>All detected chains are initially selected. Use Ctrl/Cmd to change the selection.</small>
                     </label>
                     <label class="docking-preparation-select-label" for="preparation-receptor-altloc">Alternate-location policy
@@ -372,8 +372,8 @@ biotoolskit-dock serve</code></pre>
                 <label class="docking-preparation-select-label" for="preparation-ligand-mode">Ligand input type
                   <select id="preparation-ligand-mode">
                     <option value="sdf" selected>SDF file</option>
-                    <option value="mol2" disabled>MOL2 file (one molecule)</option>
-                    <option value="pdb" disabled>PDB file (one isolated ligand residue)</option>
+                    <option value="mol2" disabled>MOL2 file</option>
+                    <option value="pdb" disabled>PDB file</option>
                     <option value="smiles">SMILES string</option>
                   </select>
                 </label>
@@ -505,7 +505,7 @@ biotoolskit-dock serve</code></pre>
 biotoolskit-dock check --pocket</code></pre>
             <div class="docking-setup-actions">
               <button class="button button-quiet" type="button" data-copy-source="pocket-install-command-text" data-copy-status="pocket-install-copy-status">Copy P2Rank install commands</button>
-              <span class="docking-setup-copy-status" id="pocket-install-copy-status" role="status" aria-live="polite">Run in CMD after updating Dock to 0.6.0 or newer. Restart Dock and reconnect after installation.</span>
+              <span class="docking-setup-copy-status" id="pocket-install-copy-status" role="status" aria-live="polite">Run in CMD after updating Dock to 0.7.1 or newer. Restart Dock and reconnect after installation.</span>
             </div>
           </div>
 
@@ -742,6 +742,14 @@ biotoolskit-dock check --pocket</code></pre>
                 <tbody id="docking-affinity-body"></tbody>
               </table>
             </div>
+          </div>
+          <div id="docking-best-complex" class="docking-best-complex" hidden>
+            <div class="docking-best-complex-info">
+              <span class="docking-best-complex-eyebrow">BEST-AFFINITY RESULT</span>
+              <h4>Protein–ligand complex (PDB)</h4>
+              <p id="docking-best-complex-detail">The prepared receptor combined with the ligand pose having the lowest Vina affinity score.</p>
+            </div>
+            <button class="docking-download-action" id="docking-best-complex-download" type="button">Download complex PDB</button>
           </div>
           <div id="docking-downloads" class="docking-downloads" hidden>
             <h4>Downloads</h4>
