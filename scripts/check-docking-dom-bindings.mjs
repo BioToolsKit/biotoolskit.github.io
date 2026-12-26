@@ -124,6 +124,32 @@ if (!/if \(ligandStateCandidates\.length === 1\)[\s\S]*?applyLigandStateCandidat
   process.exitCode = 1;
 }
 
+
+const requiredFormatUiIds = [
+  "preparation-runtime-version",
+  "preparation-ligand-file-group",
+  "preparation-ligand-file-button",
+  "preparation-ligand-file-help"
+];
+const missingFormatUiIds = requiredFormatUiIds.filter(id => !html.includes('id="' + id + '"'));
+if (missingFormatUiIds.length) {
+  console.error("Dock runtime/ligand-format UI elements are missing:");
+  for (const id of missingFormatUiIds) console.error(" - #" + id);
+  process.exitCode = 1;
+}
+if (!/capabilities\.preparation\.ligand_file_formats/.test(source) ||
+    !/supportedLigandFileFormats\.has\(option\.value\)/.test(source) ||
+    !/input_format:\s*mode/.test(source)) {
+  console.error("Ligand file formats must be capability-driven and preserve the selected input_format.");
+  process.exitCode = 1;
+}
+const pagesWorkflow = readFileSync(".github/workflows/pages.yml", "utf8");
+if (!/Cache-bust Dock page assets for this commit/.test(pagesWorkflow) ||
+    !/ASSET_VERSION:\s*\$\{\{ github\.sha \}\}/.test(pagesWorkflow)) {
+  console.error("Pages deployment must automatically cache-bust Dock CSS/JS assets on every main commit.");
+  process.exitCode = 1;
+}
+
 const missing = Array.from(uiIdentifiers).filter(name => !declaredIdentifiers.has(name));
 
 if (missing.length) {
