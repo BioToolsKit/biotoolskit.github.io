@@ -265,10 +265,24 @@ window.$3Dmol = {
   assert.equal(await page.locator("#docking-submit-button").isDisabled(), false);
   await confirm.check();
   assert.equal(await confirm.isChecked(), true);
+  const confirmationDebug = await confirm.evaluate(el => {
+    const label = el.closest(".docking-box-confirmation");
+    return {
+      checked: el.checked,
+      disabled: el.disabled,
+      labelFound: Boolean(label),
+      labelClass: label?.className || "",
+      inlineColor: label?.style.color || "",
+      checkboxAccent: el.style.accentColor || "",
+      hasCheckedSelector: Boolean(label?.matches(":has(input:checked)")),
+      computedColor: label ? getComputedStyle(label).color : "missing"
+    };
+  });
+  console.log("Dock 0.8.0 confirmation state:", JSON.stringify(confirmationDebug));
   assert.equal(
-    await confirm.evaluate(el => el.closest(".docking-box-confirmation").classList.contains("is-confirmed")),
+    confirmationDebug.labelClass.includes("is-confirmed"),
     true,
-    "checking the box should mark the review instruction as confirmed"
+    "checking the box should mark the review instruction as confirmed: " + JSON.stringify(confirmationDebug)
   );
   assert.equal(
     await confirm.evaluate(el => getComputedStyle(el.closest(".docking-box-confirmation")).color),
