@@ -315,6 +315,14 @@ window.$3Dmol = {
   await page.locator("#preparation-ligand-file").setInputFiles({
     name: "original_ligand.sdf", mimeType: "chemical/x-mdl-sdfile", buffer: Buffer.from(originalLigand)
   });
+  const conformerSeedLabel = page.locator('label[for="preparation-ligand-seed"]');
+  const meekoChargeLabel = page.locator('label[for="preparation-ligand-charge-model"]');
+  for (const property of ["fontFamily", "fontSize", "fontWeight", "lineHeight"]) {
+    const conformerStyle = await conformerSeedLabel.evaluate((el, key) => getComputedStyle(el)[key], property);
+    const meekoStyle = await meekoChargeLabel.evaluate((el, key) => getComputedStyle(el)[key], property);
+    assert.equal(conformerStyle, meekoStyle, "Conformer seed must match Meeko charge model " + property);
+  }
+
   const sourceSelect = page.locator("#docking-molecular-source");
   assert.equal(await sourceSelect.locator('option[value="original-receptor"]').isDisabled(), false);
   assert.equal(await sourceSelect.locator('option[value="original-ligand"]').isDisabled(), false);
@@ -380,7 +388,8 @@ window.$3Dmol = {
   const originalPdbTitleSize = await page.locator(".docking-molecular-reference-field").evaluate(el => parseFloat(getComputedStyle(el).fontSize));
   const referenceTag = page.locator(".docking-molecular-reference-tag");
   const referenceTagSize = await referenceTag.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
-  assert.ok(originalPdbTitleSize < 11 && referenceTagSize < originalPdbTitleSize);
+  assert.ok(originalPdbTitleSize >= 11 && referenceTagSize < originalPdbTitleSize,
+    "Original complex heading should be comfortably readable, with a smaller visualization-only tag.");
   assert.equal(await referenceTag.evaluate(el => getComputedStyle(el).display), "inline-flex");
   const clearReferenceHeight = await page.locator("#docking-molecular-reference-clear").evaluate(el => el.getBoundingClientRect().height);
   const referenceControlHeight = await page.locator(".docking-molecular-reference-row .docking-file-control").evaluate(el => el.getBoundingClientRect().height);
