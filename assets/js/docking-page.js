@@ -234,8 +234,8 @@
   const molecularWaterResidues = ["HOH","WAT","H2O","DOD"];
   const molecularLigandElementColors = {
     C: "#f4a340", N: "#4d9dff", O: "#ff625f", S: "#ffd34f",
-    P: "#ff9948", F: "#69d391", CL: "#69d391", BR: "#b48cff",
-    I: "#b48cff", H: "#dbe3ee"
+    P: "#ff9948", F: "#69d391", CL: "#69d391", Cl: "#69d391",
+    BR: "#b48cff", Br: "#b48cff", I: "#b48cff", H: "#dbe3ee"
   };
   const molecularViewerColors = {
     background: "#070b12",
@@ -3634,7 +3634,7 @@
 
   molecularViewerReferencePdb.addEventListener("change", () => {
     const file = molecularViewerReferencePdb.files && molecularViewerReferencePdb.files[0];
-    if (file && !/\\.(pdb|cif|mmcif)$/i.test(file.name)) {
+    if (file && !/\.(pdb|cif|mmcif)$/i.test(file.name)) {
       molecularViewerReferencePdb.value = "";
       molecularViewerReferenceFilename.textContent = "Choose a PDB, CIF or mmCIF file";
       molecularViewerReferenceFilename.classList.remove("has-file");
