@@ -363,15 +363,23 @@ window.$3Dmol = {
   await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 0);
   await page.locator("#docking-molecular-show-box").check();
   await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 1);
+  const rendersBeforeClose = await page.evaluate(() => window.__bt3dm.viewers[0].state.renders);
   await viewerToggle.click();
   assert.equal(await viewerPanel.isHidden(), true);
   assert.equal(await viewerToggle.getAttribute("aria-expanded"), "false");
   await page.locator("#docking-center-x").fill("1502");
   await page.waitForTimeout(220);
-  assert.equal(await page.evaluate(() => window.__bt3dm.viewers[0].state.boxes.length), 0, "a hidden viewer must not keep rendering when box values change");
+  assert.equal(
+    await page.evaluate(() => window.__bt3dm.viewers[0].state.renders),
+    rendersBeforeClose,
+    "a collapsed viewer must not keep rendering when box values change"
+  );
   await viewerToggle.click();
   assert.equal(await viewerPanel.isVisible(), true);
-  await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 1);
+  await page.waitForFunction(() =>
+    window.__bt3dm.viewers[0].state.renders > rendersBeforeClose &&
+    window.__bt3dm.viewers[0].state.boxes.length === 1
+  );
   await page.locator("#docking-center-x").fill("1501");
   await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes[0]?.center.x === 1501);
   assert.ok(
