@@ -238,10 +238,14 @@ if (!/if \(choice === "original-complex"\)/.test(source) ||
   console.error("The molecular viewer must preserve reference coordinates, colour ligand atoms by element, and use the dark viewer palette.");
   process.exitCode = 1;
 }
-if (!html.includes("GUIDED PREPARATION · DOCK 0.8.1") ||
-    !html.includes("styles.css?v=dock081-viewer-alignment-20261226") ||
-    !html.includes("docking-page.js?v=dock081-source-options-20261226")) {
-  console.error("Dock 0.8.1 must expose its release label and cache-busted viewer assets.");
+if (!html.includes("GUIDED PREPARATION · DOCK 0.8.2") ||
+    !html.includes("styles.css?v=dock082-conformer-label-20261226") ||
+    !html.includes("docking-page.js?v=dock082-conformer-label-20261226")) {
+  console.error("Dock 0.8.2 must expose its release label and cache-busted viewer assets.");
+  process.exitCode = 1;
+}
+if (!html.includes('<label class="docking-preparation-select-label" for="preparation-ligand-seed">Conformer seed')) {
+  console.error("The Conformer seed label must use the same typography class as Meeko charge model.");
   process.exitCode = 1;
 }
 if (!/syncDockingBoxConfirmationAppearance/.test(source) ||
