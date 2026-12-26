@@ -6123,7 +6123,6 @@ main .join-inner .button { font-size: 16px; }
   color: #ef7474 !important;
   font-size: 13.5px !important;
   font-weight: 800 !important;
-  transition: color .16s ease;
 }
 .docking-page-body .docking-box-confirmation input {
   accent-color: #e36b6b !important;
