@@ -10,7 +10,7 @@ on this one page: BioToolsKit Dock connection, receptor/ligand selection, Vina
 settings, job progress, results, downloads and cleanup. It uses inline
 sections rather than nested modal pop-ups.
 
-The page provides **initial local structure conversion** for PDB/SDF/SMILES
+The page provides **initial local structure conversion** for PDB/mmCIF/SDF/MOL2/isolated PDB-ligand/SMILES
 inputs, optional local P2Rank pocket discovery, and AutoDock Vina execution.
 The current receptor and ligand conversion steps are preliminary: they do not
 constitute complete, fully validated scientific preparation.
@@ -23,7 +23,7 @@ The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` re
 
 ### Requirements
 
-- BioToolsKit Dock 0.5.2 or newer for initial local receptor PDB and ligand SDF/SMILES conversion.
+- BioToolsKit Dock 0.5.2 or newer for receptor PDB/mmCIF and ligand SDF/MOL2/isolated PDB/SMILES conversion; the picker enables only the formats advertised by the connected backend.
 - BioToolsKit Dock 0.5.2 or newer plus the optional P2Rank 2.5.1 installation
   for local PDB/mmCIF pocket prediction.
 - Java 17+ and, on Windows, Git for Windows / Git Bash for P2Rank.
@@ -146,7 +146,7 @@ and a diagnostic log. The current workflow does not provide guided chain,
 alternate-location, water, ion or cofactor editing, missing-residue repair,
 mmCIF receptor conversion or a curated review of receptor atom parameters.
 
-**Ligand (one SDF molecule or SMILES):** RDKit adds explicit hydrogens,
+**Ligand (one SDF/MOL2 molecule, isolated single-residue PDB, or SMILES):** RDKit adds explicit hydrogens,
 generates 3D coordinates when needed and can optionally minimize geometry with
 MMFF94s or UFF. Meeko then writes the ligand PDBQT, including its baseline
 AutoDock atom typing, charge and torsion-tree fields, plus metadata, report and
@@ -170,7 +170,7 @@ tautomer/stereochemistry, cofactors, waters and relevant structural
 assumptions before docking. Vina scores are computational estimates, not
 experimental binding affinities.
 
-The current interface prepares PDB receptor and SDF/SMILES ligand inputs
+The current interface prepares PDB/mmCIF receptors and SDF/MOL2/isolated PDB/SMILES ligand inputs
 locally and can optionally rank pockets with P2Rank. Automated structural
 repair, blind docking, pose inspection and interaction analysis remain future
 milestones.

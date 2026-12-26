@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=dock06-reset-inline-progress-20261226">
+  <link rel="stylesheet" href="assets/css/styles.css?v=dock06-formats-version-autodeploy-20261226">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -239,13 +239,14 @@ biotoolskit-dock serve</code></pre>
             <div>
               <div class="eyebrow eyebrow-muted">GUIDED PREPARATION · DOCK 0.6 DEVELOPMENT</div>
               <h3 id="preparation-live-title">Review structures and create docking-ready inputs</h3>
+              <span id="preparation-runtime-version" class="docking-runtime-version">Local Dock version: not connected</span>
             </div>
             <span class="docking-roadmap-status docking-roadmap-status-current">Local execution</span>
           </div>
 
           
           <p class="runner-feedback" id="preparation-feedback" role="status" aria-live="polite">
-            Inspect original PDB/mmCIF and SDF/SMILES inputs first. The original structures are preserved; cleanup and chemical-state choices are reviewed before preparation.
+            Inspect original PDB/mmCIF and SDF, MOL2, isolated PDB-ligand or SMILES inputs. The original structures are preserved; cleanup and chemical-state choices are reviewed before preparation.
           </p>
 
           <div class="docking-live-preparation-grid">
@@ -371,17 +372,19 @@ biotoolskit-dock serve</code></pre>
                 <label class="docking-preparation-select-label" for="preparation-ligand-mode">Ligand input type
                   <select id="preparation-ligand-mode">
                     <option value="sdf" selected>SDF file</option>
+                    <option value="mol2" disabled>MOL2 file (one molecule)</option>
+                    <option value="pdb" disabled>PDB file (one isolated ligand residue)</option>
                     <option value="smiles">SMILES string</option>
                   </select>
                 </label>
-                <div id="preparation-ligand-sdf-group">
-                  <label class="docking-file-field" for="preparation-ligand-file">Original ligand structure (.sdf)
-                    <input class="docking-file-input" id="preparation-ligand-file" type="file" accept=".sdf">
+                <div id="preparation-ligand-file-group">
+                  <label class="docking-file-field" for="preparation-ligand-file">Original ligand structure file
+                    <input class="docking-file-input" id="preparation-ligand-file" type="file" accept=".sdf,.mol2,.pdb">
                     <span class="docking-file-control" aria-hidden="true">
-                      <span class="docking-file-button">Browse SDF</span>
+                      <span class="docking-file-button" id="preparation-ligand-file-button">Browse SDF</span>
                       <span class="docking-file-name" id="preparation-ligand-filename">No file selected</span>
                     </span>
-                    <small>Maximum 8 MiB. Exactly one molecule per SDF file.</small>
+                    <small id="preparation-ligand-file-help">Maximum 8 MiB. Exactly one molecule per SDF file.</small>
                   </label>
                 </div>
                 <div id="preparation-ligand-smiles-group" hidden>
@@ -485,7 +488,7 @@ biotoolskit-dock serve</code></pre>
                 <div>
                   <div class="eyebrow eyebrow-muted">BINDING-SITE DISCOVERY · LOCAL P2RANK 2.5.1</div>
                   <h3 id="pocket-discovery-title">Find and rank protein binding pockets</h3>
-                  <p>Predict candidate ligand-binding pockets on your computer. Review the pocket score, probability, nearby residues and a suggested AutoDock Vina search box.</p>
+                  <p>Predict and rank binding pockets locally. Review scores, nearby residues and suggested Vina search boxes.</p>
                 </div>
                 <span class="docking-roadmap-status">Optional local tool</span>
               </div>
@@ -765,6 +768,6 @@ biotoolskit-dock check --pocket</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page-version-052"></script>
-  <script src="assets/js/docking-page.js?v=dock06-reset-inline-progress-20261226"></script>
+  <script src="assets/js/docking-page.js?v=dock06-formats-version-autodeploy-20261226"></script>
 </body>
 </html>

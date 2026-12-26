@@ -44,6 +44,7 @@
   const dockingDownloads = $("docking-downloads");
   const dockingDownloadList = $("docking-download-list");
 
+  const preparationRuntimeVersion = $("preparation-runtime-version");
   const preparationReceptorForm = $("preparation-receptor-form");
   const preparationReceptorResetButton = $("preparation-receptor-reset");
   const preparationReceptorFields = $("preparation-receptor-fields");
@@ -77,7 +78,9 @@
   const preparationLigandResetButton = $("preparation-ligand-reset");
   const preparationLigandFields = $("preparation-ligand-fields");
   const preparationLigandMode = $("preparation-ligand-mode");
-  const preparationLigandSdfGroup = $("preparation-ligand-sdf-group");
+  const preparationLigandFileGroup = $("preparation-ligand-file-group");
+  const preparationLigandFileButton = $("preparation-ligand-file-button");
+  const preparationLigandFileHelp = $("preparation-ligand-file-help");
   const preparationLigandSmilesGroup = $("preparation-ligand-smiles-group");
   const preparationLigandFile = $("preparation-ligand-file");
   const preparationLigandFilename = $("preparation-ligand-filename");
@@ -172,6 +175,7 @@
   let ligandStateCandidates = [];
   let ligandChosenCandidateId = null;
   let ligandEnumerationSupported = false;
+  let supportedLigandFileFormats = new Set(["sdf"]);
   let pocketSupported = false;
   let pocketBusy = false;
   let pocketJobInProgress = false;
@@ -357,6 +361,36 @@
     updatePocketControls();
   };
 
+  const updateLigandInputMode = () => {
+    const mode = preparationLigandMode.value;
+    const isSmiles = mode === "smiles";
+    preparationLigandFileGroup.hidden = isSmiles;
+    preparationLigandSmilesGroup.hidden = !isSmiles;
+    if (isSmiles) return;
+
+    const fileOptions = {
+      sdf: {
+        accept: ".sdf",
+        button: "Browse SDF",
+        help: "Maximum 8 MiB. Exactly one molecule per SDF file."
+      },
+      mol2: {
+        accept: ".mol2",
+        button: "Browse MOL2",
+        help: "Maximum 8 MiB. Exactly one @<TRIPOS>MOLECULE record is allowed."
+      },
+      pdb: {
+        accept: ".pdb",
+        button: "Browse ligand PDB",
+        help: "Maximum 8 MiB. Upload one isolated ligand residue only, not a protein or protein–ligand complex. PDB bond orders may need review."
+      }
+    };
+    const option = fileOptions[mode] || fileOptions.sdf;
+    preparationLigandFile.accept = option.accept;
+    preparationLigandFileButton.textContent = option.button;
+    preparationLigandFileHelp.textContent = option.help;
+  };
+
   const setPreparationAvailability = capabilities => {
     const operations = new Set(
       capabilities && Array.isArray(capabilities.operations) ? capabilities.operations : []
@@ -376,6 +410,26 @@
       structureTools.ligand_state_enumeration_enabled === true &&
       operations.has("enumerate_ligand_states")
     );
+    preparationRuntimeVersion.textContent = capabilities && capabilities.runner_version
+      ? "Connected Dock " + capabilities.runner_version
+      : "Local Dock version: not connected";
+    const advertisedFormats = capabilities && capabilities.preparation &&
+      Array.isArray(capabilities.preparation.ligand_file_formats)
+      ? capabilities.preparation.ligand_file_formats
+      : ["sdf"];
+    supportedLigandFileFormats = new Set(
+      advertisedFormats.filter(format => ["sdf", "mol2", "pdb"].includes(format))
+    );
+    preparationLigandMode.querySelectorAll('option[value="sdf"], option[value="mol2"], option[value="pdb"]').forEach(option => {
+      option.disabled = !supportedLigandFileFormats.has(option.value);
+    });
+    if (
+      preparationLigandMode.value !== "smiles" &&
+      !supportedLigandFileFormats.has(preparationLigandMode.value)
+    ) {
+      preparationLigandMode.value = supportedLigandFileFormats.has("sdf") ? "sdf" : "smiles";
+    }
+    updateLigandInputMode();
     updatePreparationControls();
     setPocketAvailability(capabilities);
   };
@@ -2026,9 +2080,9 @@
     preparationLigandFile.value = "";
     preparationLigandFilename.textContent = "No file selected";
     preparationLigandFilename.classList.remove("has-file");
-    preparationLigandMode.value = "sdf";
-    preparationLigandSdfGroup.hidden = false;
-    preparationLigandSmilesGroup.hidden = true;
+    preparationLigandMode.value = supportedLigandFileFormats.has("sdf") ? "sdf" : "smiles";
+    updateLigandInputMode();
+    preparationLigandFile.value = "";
     preparationLigandSmiles.value = "";
     preparationLigandName.value = "ligand";
     preparationLigandPHLow.value = "7.4";
@@ -2054,14 +2108,21 @@
 
   const currentLigandInput = async () => {
     const mode = preparationLigandMode.value;
-    if (mode === "sdf") {
+    if (mode !== "smiles") {
+      if (!supportedLigandFileFormats.has(mode)) {
+        throw new Error("The connected BioToolsKit Dock version does not support " + mode.toUpperCase() + " ligand files. Update Dock and reconnect.");
+      }
       const file = preparationLigandFile.files && preparationLigandFile.files[0];
-      if (!file || !file.name.toLowerCase().endsWith(".sdf") || !file.size || file.size > FILE_LIMIT) {
-        throw new Error("Choose one non-empty SDF file no larger than 8 MiB.");
+      const expectedSuffix = "." + mode;
+      if (
+        !file || !file.name.toLowerCase().endsWith(expectedSuffix) ||
+        !file.size || file.size > FILE_LIMIT
+      ) {
+        throw new Error("Choose one non-empty " + mode.toUpperCase() + " ligand file no larger than 8 MiB.");
       }
       return {
         structure_type: "ligand",
-        input_format: "sdf",
+        input_format: mode,
         filename: file.name,
         file_base64: await fileToBase64(file)
       };
@@ -2109,15 +2170,17 @@
       ? file.name + " · " + formatFileSize(file.size)
       : "No file selected";
     preparationLigandFilename.classList.toggle("has-file", Boolean(file));
-    resetLigandReview("SDF changed. Inspect the selected ligand before preparing it.");
+    resetLigandReview("Ligand file changed. Inspect the selected structure before preparing it.");
   });
 
   preparationLigandMode.addEventListener("change", () => {
-    const useSdf = preparationLigandMode.value === "sdf";
-    preparationLigandSdfGroup.hidden = !useSdf;
-    preparationLigandSmilesGroup.hidden = useSdf;
-    resetLigandReview("Ligand input type changed. Inspect the selected input before preparing it.");
+    preparationLigandFile.value = "";
+    preparationLigandFilename.textContent = "No file selected";
+    preparationLigandFilename.classList.remove("has-file");
+    updateLigandInputMode();
+    resetLigandReview("Ligand input type changed. Select a matching file or enter SMILES, then inspect the input.");
   });
+  updateLigandInputMode();
 
   preparationLigandSmiles.addEventListener("input", () => resetLigandReview(
     "SMILES input changed. Inspect the updated ligand before preparing it."
@@ -2168,8 +2231,8 @@
       automatic ? "Auto-selected" : "Selected"
     );
     preparationLigandMode.value = "sdf";
-    preparationLigandSdfGroup.hidden = false;
-    preparationLigandSmilesGroup.hidden = true;
+    preparationLigandFile.value = "";
+    updateLigandInputMode();
     preparationLigandFilename.textContent =
       "Selected generated MolScrub candidate · " + candidate.candidate_id;
     preparationLigandFilename.classList.add("has-file");
@@ -2362,14 +2425,23 @@
           optimize,
           charge_model: chargeModel
         }, "ligand");
-      } else if (preparationLigandMode.value === "sdf") {
+      } else if (preparationLigandMode.value !== "smiles") {
+        const mode = preparationLigandMode.value;
         const file = preparationLigandFile.files && preparationLigandFile.files[0];
-        if (!file || !file.name.toLowerCase().endsWith(".sdf") || !file.size || file.size > FILE_LIMIT) {
-          throw new Error("Choose one non-empty SDF file no larger than 8 MiB.");
+        const expectedSuffix = "." + mode;
+        if (!supportedLigandFileFormats.has(mode)) {
+          throw new Error("The connected BioToolsKit Dock version does not support " + mode.toUpperCase() + " ligand files. Update Dock and reconnect.");
+        }
+        if (
+          !file || !file.name.toLowerCase().endsWith(expectedSuffix) ||
+          !file.size || file.size > FILE_LIMIT
+        ) {
+          throw new Error("Choose one non-empty " + mode.toUpperCase() + " ligand file no larger than 8 MiB.");
         }
         await submitPreparation({
           structure_type: "ligand",
-          input_format: "sdf",
+          input_format: mode,
+          filename: file.name,
           file_base64: await fileToBase64(file),
           seed,
           optimize,
