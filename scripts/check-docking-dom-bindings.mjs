@@ -146,6 +146,32 @@ if (!/Cache-bust Dock page assets for this commit/.test(pagesWorkflow) ||
 }
 
 
+const requiredBoxReviewIds = [
+  "docking-box-review",
+  "docking-box-review-status",
+  "docking-box-review-plot",
+  "docking-receptor-range-x",
+  "docking-receptor-range-y",
+  "docking-receptor-range-z",
+  "docking-box-range-x",
+  "docking-box-range-y",
+  "docking-box-range-z",
+  "docking-box-review-atoms-inside",
+  "docking-box-review-nearest"
+];
+const missingBoxReviewIds = requiredBoxReviewIds.filter(id => !html.includes('id="' + id + '"'));
+if (missingBoxReviewIds.length) {
+  console.error("Docking-box review UI elements are missing:");
+  for (const id of missingBoxReviewIds) console.error(" - #" + id);
+  process.exitCode = 1;
+}
+if (!/const readPdbqtCoordinateGeometry = async/.test(source) ||
+    !/const renderDockingBoxProjection =/.test(source) ||
+    !/const updateDockingBoxReview =/.test(source)) {
+  console.error("Docking-box review must be driven by receptor PDBQT coordinates and live box values.");
+  process.exitCode = 1;
+}
+
 const requiredResultUiIds = [
   "docking-best-complex",
   "docking-best-complex-detail",
