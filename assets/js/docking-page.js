@@ -51,6 +51,16 @@
   const dockingBestComplexDetail = $("docking-best-complex-detail");
   const dockingBestComplexDownload = $("docking-best-complex-download");
   const dockingBoxConfirmation = $("docking-box-confirmation");
+  const dockingBoxReview = $("docking-box-review");
+  const dockingBoxReviewStatus = $("docking-box-review-status");
+  const dockingBoxReviewPlot = $("docking-box-review-plot");
+  const dockingBoxReviewReceptorAtoms = $("docking-box-review-receptor-atoms");
+  const dockingBoxReviewAtomsInside = $("docking-box-review-atoms-inside");
+  const dockingBoxReviewNearest = $("docking-box-review-nearest");
+  const dockingBoxReviewRangeIds = {
+    receptor: ["docking-receptor-range-x", "docking-receptor-range-y", "docking-receptor-range-z"],
+    box: ["docking-box-range-x", "docking-box-range-y", "docking-box-range-z"]
+  };
   const dockingBoxFieldIds = [
     "docking-center-x", "docking-center-y", "docking-center-z",
     "docking-size-x", "docking-size-y", "docking-size-z"
@@ -199,6 +209,11 @@
   let pocketClockTimer = null;
   let pocketStartedAtMs = null;
   let pocketDownloadUrls = [];
+  let dockingReceptorGeometry = null;
+  let dockingReceptorGeometryFile = null;
+  let dockingReceptorGeometryPromise = null;
+  let dockingReceptorGeometryError = null;
+  let dockingReceptorGeometryRequest = 0;
 
   const setRunnerFeedback = (message, type = "") => {
     runnerFeedback.textContent = message;
@@ -500,6 +515,7 @@
         "The binding-site box changed. Review the new coordinates and dimensions, then confirm them before docking."
       );
     }
+    updateDockingBoxReview();
   };
 
   dockingBoxFieldIds.forEach(id => {
@@ -735,6 +751,7 @@
       label.textContent = file ? file.name + " · " + formatFileSize(file.size) : "No file selected";
       label.title = file ? file.name : "";
       label.classList.toggle("has-file", Boolean(file));
+      if (inputId === "docking-receptor-file") loadDockingReceptorGeometry(file);
     });
   });
 
@@ -3129,11 +3146,11 @@
     return value;
   };
 
-  const readPdbqtCoordinateExtent = async receptorFile => {
+  const readPdbqtCoordinateGeometry = async receptorFile => {
     const content = await receptorFile.text();
     const minimum = [Infinity, Infinity, Infinity];
     const maximum = [-Infinity, -Infinity, -Infinity];
-    let atomCount = 0;
+    const coordinatesList = [];
 
     for (const [index, line] of content.split(/\r?\n/).entries()) {
       if (!line.startsWith("ATOM  ") && !line.startsWith("HETATM")) continue;
@@ -3151,17 +3168,235 @@
         minimum[axis] = Math.min(minimum[axis], value);
         maximum[axis] = Math.max(maximum[axis], value);
       });
-      atomCount += 1;
+      coordinatesList.push(coordinates);
     }
 
-    if (!atomCount) {
+    if (!coordinatesList.length) {
       throw new Error("The receptor PDBQT contains no usable atom coordinates.");
     }
-    return { minimum, maximum };
+    return { minimum, maximum, coordinates: coordinatesList, atomCount: coordinatesList.length };
+  };
+
+  const ensureDockingReceptorGeometry = async receptorFile => {
+    if (dockingReceptorGeometryFile === receptorFile && dockingReceptorGeometry) {
+      return dockingReceptorGeometry;
+    }
+    if (dockingReceptorGeometryFile === receptorFile && dockingReceptorGeometryPromise) {
+      return dockingReceptorGeometryPromise;
+    }
+
+    dockingReceptorGeometryFile = receptorFile;
+    dockingReceptorGeometry = null;
+    dockingReceptorGeometryError = null;
+    const pending = readPdbqtCoordinateGeometry(receptorFile);
+    dockingReceptorGeometryPromise = pending;
+    try {
+      const geometry = await pending;
+      if (dockingReceptorGeometryFile === receptorFile) {
+        dockingReceptorGeometry = geometry;
+        dockingReceptorGeometryError = null;
+      }
+      return geometry;
+    } catch (error) {
+      if (dockingReceptorGeometryFile === receptorFile) dockingReceptorGeometryError = error;
+      throw error;
+    } finally {
+      if (dockingReceptorGeometryPromise === pending) dockingReceptorGeometryPromise = null;
+    }
+  };
+
+  const loadDockingReceptorGeometry = async receptorFile => {
+    const request = ++dockingReceptorGeometryRequest;
+    if (!receptorFile) {
+      dockingReceptorGeometry = null;
+      dockingReceptorGeometryFile = null;
+      dockingReceptorGeometryPromise = null;
+      dockingReceptorGeometryError = null;
+      updateDockingBoxReview();
+      return;
+    }
+    dockingBoxReviewStatus.textContent = "Reading receptor coordinates…";
+    dockingBoxReview.dataset.state = "loading";
+    try {
+      await ensureDockingReceptorGeometry(receptorFile);
+      if (request === dockingReceptorGeometryRequest) updateDockingBoxReview();
+    } catch (error) {
+      if (request === dockingReceptorGeometryRequest) {
+        dockingReceptorGeometryError = error;
+        updateDockingBoxReview();
+      }
+    }
+  };
+
+  const formatReviewCoordinate = value => Number(value).toFixed(2);
+  const formatReviewRange = (minimum, maximum) =>
+    formatReviewCoordinate(minimum) + " to " + formatReviewCoordinate(maximum) + " Å";
+
+  const createReviewSvgElement = (name, attributes = {}, textContent = null) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
+    if (textContent !== null) element.textContent = textContent;
+    return element;
+  };
+
+  const renderDockingBoxProjection = (geometry, boxMinimum = null, boxMaximum = null) => {
+    const svg = dockingBoxReviewPlot;
+    svg.replaceChildren();
+    const add = (name, attributes, textContent = null) => {
+      const element = createReviewSvgElement(name, attributes, textContent);
+      svg.appendChild(element);
+      return element;
+    };
+    add("title", {}, "Isometric view of receptor coordinates and Vina search box");
+    add("desc", {}, "Green points represent receptor atoms, a dashed light-green cuboid represents receptor coordinate bounds, and a solid green cuboid represents the Vina search box.");
+    add("rect", { x:0, y:0, width:560, height:360, rx:14, fill:"#f8fcf8" });
+
+    const project = point => [
+      0.8660254038 * (point[0] - point[1]),
+      0.5 * (point[0] + point[1]) - point[2]
+    ];
+    const makeCorners = (minimum, maximum) => {
+      const corners = {};
+      for (const x of [0,1]) for (const y of [0,1]) for (const z of [0,1]) {
+        const key = String(x) + String(y) + String(z);
+        const point = [
+          x ? maximum[0] : minimum[0],
+          y ? maximum[1] : minimum[1],
+          z ? maximum[2] : minimum[2]
+        ];
+        corners[key] = { point, projected: project(point) };
+      }
+      return corners;
+    };
+    const receptorCorners = makeCorners(geometry.minimum, geometry.maximum);
+    const boxCorners = boxMinimum && boxMaximum ? makeCorners(boxMinimum, boxMaximum) : null;
+    const projected = [
+      ...Object.values(receptorCorners).map(item => item.projected),
+      ...(boxCorners ? Object.values(boxCorners).map(item => item.projected) : [])
+    ];
+    let minX = Math.min(...projected.map(point => point[0]));
+    let maxX = Math.max(...projected.map(point => point[0]));
+    let minY = Math.min(...projected.map(point => point[1]));
+    let maxY = Math.max(...projected.map(point => point[1]));
+    const padX = Math.max((maxX-minX)*0.12,2), padY = Math.max((maxY-minY)*0.12,2);
+    minX-=padX; maxX+=padX; minY-=padY; maxY+=padY;
+    const left=34, right=526, top=28, bottom=310;
+    const spanX=Math.max(maxX-minX,1), spanY=Math.max(maxY-minY,1);
+    const scale=Math.min((right-left)/spanX,(bottom-top)/spanY);
+    const usedWidth=spanX*scale, usedHeight=spanY*scale;
+    const offsetX=left+((right-left)-usedWidth)/2;
+    const offsetY=top+((bottom-top)-usedHeight)/2;
+    const mapPoint=point=>[
+      offsetX+(point[0]-minX)*scale,
+      offsetY+(maxY-point[1])*scale
+    ];
+    const edges=[
+      ["000","100"],["000","010"],["000","001"],["100","110"],
+      ["100","101"],["010","110"],["010","011"],["001","101"],
+      ["001","011"],["110","111"],["101","111"],["011","111"]
+    ];
+
+    for(let i=1;i<=4;i+=1){
+      const x=left+i*(right-left)/5, y=top+i*(bottom-top)/5;
+      add("line",{x1:x,y1:top,x2:x,y2:bottom,stroke:"#dceedd","stroke-width":1});
+      add("line",{x1:left,y1:y,x2:right,y2:y,stroke:"#dceedd","stroke-width":1});
+    }
+    edges.forEach(([start,end])=>{
+      const a=mapPoint(receptorCorners[start].projected), b=mapPoint(receptorCorners[end].projected);
+      add("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#72b64b","stroke-width":1.5,"stroke-dasharray":"5 5",opacity:0.9});
+    });
+
+    if(boxCorners){
+      const faces=[
+        ["000","100","110","010"],["001","101","111","011"],
+        ["000","010","011","001"],["100","110","111","101"],
+        ["000","100","101","001"],["010","110","111","011"]
+      ];
+      faces.forEach((face,index)=>{
+        const points=face.map(key=>mapPoint(boxCorners[key].projected).map(v=>v.toFixed(2)).join(",")).join(" ");
+        add("polygon",{points,fill:index%2?"#a5d56d":"#72b64b","fill-opacity":0.16,stroke:"#164d3b","stroke-width":1.4,"stroke-linejoin":"round"});
+      });
+    }
+
+    const coordinates=geometry.coordinates, stride=Math.max(1,Math.ceil(coordinates.length/480));
+    for(let i=0;i<coordinates.length;i+=stride){
+      const point=mapPoint(project(coordinates[i]));
+      add("circle",{cx:point[0],cy:point[1],r:2,fill:"#2f8a43",opacity:0.72});
+    }
+    if(boxCorners){
+      edges.forEach(([start,end])=>{
+        const a=mapPoint(boxCorners[start].projected), b=mapPoint(boxCorners[end].projected);
+        add("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#164d3b","stroke-width":2.2,"stroke-linecap":"round"});
+      });
+      const center=boxMinimum.map((value,axis)=>(value+boxMaximum[axis])/2);
+      const point=mapPoint(project(center));
+      add("circle",{cx:point[0],cy:point[1],r:5,fill:"#a5d56d",stroke:"#0c3d30","stroke-width":2});
+    }
+    add("text",{x:34,y:342,fill:"#61766d","font-size":11},"Isometric coordinate projection · X / Y / Z");
+  };
+
+  const updateDockingBoxReview = () => {
+    const geometry=dockingReceptorGeometry;
+    if(!geometry){
+      dockingBoxReviewStatus.textContent=dockingReceptorGeometryError
+        ? "Unable to read receptor"
+        : dockingReceptorGeometryFile ? "Reading receptor coordinates…" : "Select a receptor PDBQT";
+      dockingBoxReview.dataset.state=dockingReceptorGeometryError?"error":dockingReceptorGeometryFile?"loading":"empty";
+      dockingBoxReviewReceptorAtoms.textContent="—";
+      dockingBoxReviewAtomsInside.textContent="—";
+      dockingBoxReviewNearest.textContent="—";
+      Object.values(dockingBoxReviewRangeIds).flat().forEach(id=>{ $(id).textContent="—"; });
+      dockingBoxReviewPlot.replaceChildren();
+      const background=createReviewSvgElement("rect",{x:0,y:0,width:560,height:360,rx:14,fill:"#f8fcf8"});
+      const message=createReviewSvgElement("text",{x:280,y:180,"text-anchor":"middle",fill:"#61766d","font-size":13},
+        dockingReceptorGeometryError?dockingReceptorGeometryError.message:"Select a receptor PDBQT to preview coordinates");
+      dockingBoxReviewPlot.append(background,message);
+      return;
+    }
+
+    dockingBoxReviewReceptorAtoms.textContent=geometry.atomCount.toLocaleString();
+    geometry.minimum.forEach((value,axis)=>{
+      $(dockingBoxReviewRangeIds.receptor[axis]).textContent=formatReviewRange(value,geometry.maximum[axis]);
+    });
+    const values=dockingBoxFieldIds.map(id=>{
+      const raw=$(id).value.trim();
+      return raw===""?NaN:Number(raw);
+    });
+    const boxReady=values.every(Number.isFinite)&&values.slice(3).every(value=>value>0);
+    if(!boxReady){
+      dockingBoxReviewStatus.textContent=values.some(Number.isFinite)?"Complete all six box values":"Receptor loaded · box not set";
+      dockingBoxReview.dataset.state="partial";
+      dockingBoxReviewAtomsInside.textContent="—";
+      dockingBoxReviewNearest.textContent="—";
+      dockingBoxReviewRangeIds.box.forEach(id=>{ $(id).textContent="—"; });
+      renderDockingBoxProjection(geometry);
+      return;
+    }
+
+    const centers=values.slice(0,3), dimensions=values.slice(3,6);
+    const boxMinimum=centers.map((value,axis)=>value-dimensions[axis]/2);
+    const boxMaximum=centers.map((value,axis)=>value+dimensions[axis]/2);
+    boxMinimum.forEach((value,axis)=>{
+      $(dockingBoxReviewRangeIds.box[axis]).textContent=formatReviewRange(value,boxMaximum[axis]);
+    });
+    const intersectsExtent=boxMaximum.every((value,axis)=>
+      value>=geometry.minimum[axis]&&boxMinimum[axis]<=geometry.maximum[axis]
+    );
+    let atomsInside=0, nearestDistance=Infinity;
+    geometry.coordinates.forEach(point=>{
+      const gaps=point.map((value,axis)=>Math.max(boxMinimum[axis]-value,0,value-boxMaximum[axis]));
+      if(gaps.every(gap=>gap===0)) atomsInside+=1;
+      nearestDistance=Math.min(nearestDistance,Math.hypot(gaps[0],gaps[1],gaps[2]));
+    });
+    dockingBoxReviewAtomsInside.textContent=atomsInside.toLocaleString();
+    dockingBoxReviewNearest.textContent=formatReviewCoordinate(nearestDistance)+" Å";
+    dockingBoxReviewStatus.textContent=intersectsExtent?"Within receptor coordinate extent":"Outside receptor coordinate extent";
+    dockingBoxReview.dataset.state=intersectsExtent?"overlap":"outside";
+    renderDockingBoxProjection(geometry,boxMinimum,boxMaximum);
   };
 
   const validateDockingBoxAgainstReceptor = async (receptorFile, settings) => {
-    const extent = await readPdbqtCoordinateExtent(receptorFile);
+    const extent = await ensureDockingReceptorGeometry(receptorFile);
     const centers = [settings.center_x, settings.center_y, settings.center_z];
     const dimensions = [settings.size_x, settings.size_y, settings.size_z];
     for (let axis = 0; axis < 3; axis += 1) {
@@ -3175,6 +3410,8 @@
       }
     }
   };
+
+  updateDockingBoxReview();
 
   const collectSettings = () => {
     const settings = {
@@ -3327,6 +3564,7 @@
       dockingCleanupButton.hidden = true;
       setFormDisabled(false);
       dockingForm.reset();
+      loadDockingReceptorGeometry(null);
       $("docking-receptor-filename").textContent = "No file selected";
       $("docking-ligand-filename").textContent = "No file selected";
       $("docking-receptor-filename").classList.remove("has-file");

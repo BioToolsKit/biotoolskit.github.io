@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=dock06-formats-version-autodeploy-20261226">
+  <link rel="stylesheet" href="assets/css/styles.css?v=dock074-box-review-20261226">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -237,7 +237,7 @@ biotoolskit-dock serve</code></pre>
         <section class="docking-preparation-live-panel" id="preparation-live" aria-labelledby="preparation-live-title">
           <div class="docking-preparation-live-heading">
             <div>
-              <div class="eyebrow eyebrow-muted">GUIDED PREPARATION · DOCK 0.7.2</div>
+              <div class="eyebrow eyebrow-muted">GUIDED PREPARATION · DOCK 0.7.4</div>
               <h3 id="preparation-live-title">Review structures and create docking-ready inputs</h3>
               <span id="preparation-runtime-version" class="docking-runtime-version">Local Dock version: not connected</span>
             </div>
@@ -660,6 +660,61 @@ biotoolskit-dock check --pocket</code></pre>
                   <input id="docking-size-z" type="number" step="any" min="1" max="50" placeholder="Size Z" required>
                 </label>
               </div>
+              <section class="docking-box-review" id="docking-box-review" data-state="empty" aria-labelledby="docking-box-review-title">
+                <div class="docking-box-review-heading">
+                  <div>
+                    <span class="docking-box-review-eyebrow">LIVE RECEPTOR REVIEW</span>
+                    <h4 id="docking-box-review-title">Docking-box preview</h4>
+                    <p>Isometric view of the selected receptor and the current Vina search box.</p>
+                  </div>
+                  <span class="docking-box-review-status" id="docking-box-review-status" role="status" aria-live="polite">Select a receptor PDBQT</span>
+                </div>
+                <div class="docking-box-review-layout">
+                  <div class="docking-box-review-visual">
+                    <svg id="docking-box-review-plot" viewBox="0 0 560 360" role="img" aria-label="Isometric receptor and docking-box preview">
+                      <rect x="0" y="0" width="560" height="360" rx="14" fill="#f8fcf8"></rect>
+                      <text x="280" y="180" text-anchor="middle" fill="#61766d" font-size="13">Select a receptor PDBQT to preview coordinates</text>
+                    </svg>
+                    <div class="docking-box-review-legend" aria-label="Preview legend">
+                      <span><i class="docking-legend-atom"></i> Receptor atoms</span>
+                      <span><i class="docking-legend-extent"></i> Receptor extent</span>
+                      <span><i class="docking-legend-box"></i> Vina search box</span>
+                    </div>
+                  </div>
+                  <div class="docking-box-review-details">
+                    <div class="docking-box-review-metric">
+                      <span class="docking-box-review-label">Receptor coordinate extent</span>
+                      <dl class="docking-box-review-ranges">
+                        <div><dt>X</dt><dd id="docking-receptor-range-x">—</dd></div>
+                        <div><dt>Y</dt><dd id="docking-receptor-range-y">—</dd></div>
+                        <div><dt>Z</dt><dd id="docking-receptor-range-z">—</dd></div>
+                      </dl>
+                    </div>
+                    <div class="docking-box-review-metric">
+                      <span class="docking-box-review-label">Docking-box extent</span>
+                      <dl class="docking-box-review-ranges">
+                        <div><dt>X</dt><dd id="docking-box-range-x">—</dd></div>
+                        <div><dt>Y</dt><dd id="docking-box-range-y">—</dd></div>
+                        <div><dt>Z</dt><dd id="docking-box-range-z">—</dd></div>
+                      </dl>
+                    </div>
+                    <div class="docking-box-review-stats">
+                      <div>
+                        <span class="docking-box-review-label">Receptor atoms</span>
+                        <strong id="docking-box-review-receptor-atoms">—</strong>
+                      </div>
+                      <div>
+                        <span class="docking-box-review-label">Atoms inside box</span>
+                        <strong id="docking-box-review-atoms-inside">—</strong>
+                      </div>
+                      <div class="docking-box-review-stat-wide">
+                        <span class="docking-box-review-label">Nearest atom-to-box distance</span>
+                        <strong id="docking-box-review-nearest">—</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
               <label class="docking-preparation-checkbox docking-box-confirmation" for="docking-box-confirmation">
                 <input id="docking-box-confirmation" type="checkbox">
                 I have reviewed this binding-site box against the selected protein and ligand.
@@ -780,6 +835,6 @@ biotoolskit-dock check --pocket</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page-version-052"></script>
-  <script src="assets/js/docking-page.js?v=dock06-formats-version-autodeploy-20261226"></script>
+  <script src="assets/js/docking-page.js?v=dock074-box-review-20261226"></script>
 </body>
 </html>
