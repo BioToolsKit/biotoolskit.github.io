@@ -220,6 +220,8 @@
   let molecularViewerRefreshTimer = null;
   let molecularViewerRequestId = 0;
   let molecularViewerInitialView = null;
+  let molecularViewerLastChoice = null;
+  let molecularViewerLastSourceKeys = [];
   const molecularFileTextCache = new WeakMap();
   const preparedMolecularTextCache = new Map();
 
@@ -3214,6 +3216,7 @@
     }
 
     dockingReceptorGeometryFile = receptorFile;
+    dockingReceptorGeometry = null;
     const pending = readPdbqtCoordinateGeometry(receptorFile);
     dockingReceptorGeometryPromise = pending;
     try {
@@ -3320,6 +3323,7 @@
 
   const resolveMolecularViewerSources = async choice => {
     const sourceFile = async (file, kind, label) => ({
+      key: file,
       kind,
       label,
       filename: file.name,
@@ -3327,6 +3331,7 @@
       data: await readMolecularFile(file)
     });
     const preparedFile = async (role, filename) => ({
+      key: "prepared:" + role + ":" + preparationRecords[role]?.id + ":" + filename,
       kind: role === "receptor" ? "protein" : "ligand",
       label: role === "receptor" ? "Prepared protein" : "Prepared ligand",
       filename,
@@ -3475,6 +3480,11 @@
     try {
       const sources = await resolveMolecularViewerSources(choice);
       if (requestId !== molecularViewerRequestId) return;
+      const sourceKeys = sources.map(source => source.key);
+      const canPreserveView = molecularViewerLastChoice === choice &&
+        molecularViewerLastSourceKeys.length === sourceKeys.length &&
+        sourceKeys.every((key, index) => key === molecularViewerLastSourceKeys[index]);
+      const previousView = canPreserveView ? molecularViewer.getView() : null;
       molecularViewer.clear();
       sources.forEach(source => {
         const model = molecularViewer.addModel(source.data, source.format);
@@ -3497,8 +3507,14 @@
 
       let boxShown = false;
       if (choice === "docking-complex") boxShown = addMolecularSearchBox();
-      molecularViewer.zoomTo();
+      if (previousView) {
+        molecularViewer.setView(previousView);
+      } else {
+        molecularViewer.zoomTo();
+      }
       molecularViewer.render();
+      molecularViewerLastChoice = choice;
+      molecularViewerLastSourceKeys = sourceKeys;
       molecularViewerInitialView = molecularViewer.getView();
       molecularViewerPanel.dataset.state = "loaded";
       const names = sources.map(source => source.label).join(" + ");
@@ -3520,6 +3536,8 @@
       if (requestId !== molecularViewerRequestId) return;
       molecularViewer.clear();
       molecularViewer.render();
+      molecularViewerLastChoice = null;
+      molecularViewerLastSourceKeys = [];
       molecularViewerPanel.dataset.state = "error";
       setMolecularViewerStatus(error.message, "error");
       molecularViewerNote.textContent =
