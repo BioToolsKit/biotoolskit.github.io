@@ -5739,7 +5739,7 @@ main .join-inner .button { font-size: 16px; }
 
 
 
-/* Dock 0.7.5: high-contrast interactive molecular viewer in the BioToolsKit palette. */
+/* Dock 0.7.6: high-contrast molecular viewer with original PDB reference support. */
 .docking-molecular-review {
   margin: 0 0 22px;
   padding: 20px;
@@ -5804,21 +5804,21 @@ main .join-inner .button { font-size: 16px; }
   flex: 1 1 190px;
   flex-direction: column;
   gap: 5px;
-  color: #d9ead2;
+  color: #c5e9c1;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 850;
 }
 .docking-molecular-toolbar select {
   width: 100%;
   min-height: 39px;
   padding: 7px 32px 7px 10px;
-  border: 1px solid #b7d1b0;
+  border: 1.5px solid #78b85f;
   border-radius: 9px;
   outline: none;
-  background-color: #f8fcf8;
-  color: #183b31;
+  background-color: #eff8ed;
+  color: #164d3b;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
 }
 .docking-molecular-toolbar select:focus-visible {
   border-color: #a5d56d;
@@ -5834,12 +5834,12 @@ main .join-inner .button { font-size: 16px; }
   align-items: center;
   gap: 8px;
   padding: 0 11px;
-  border: 1px solid rgba(165,213,109,.34);
+  border: 1px solid rgba(165,213,109,.5);
   border-radius: 9px;
-  background: rgba(165,213,109,.09);
-  color: #e3f3d8;
+  background: rgba(165,213,109,.13);
+  color: #c5e9c1;
   font-size: 10px;
-  font-weight: 750;
+  font-weight: 800;
 }
 .docking-molecular-box-toggle input {
   width: 15px;
@@ -5847,11 +5847,59 @@ main .join-inner .button { font-size: 16px; }
   margin: 0;
   accent-color: #a5d56d;
 }
+.docking-molecular-reference-row {
+  margin: 0 0 13px;
+  padding: 12px 13px;
+  border: 1px solid rgba(120,184,95,.35);
+  border-radius: 11px;
+  background: rgba(9,28,24,.52);
+}
+.docking-molecular-reference-field {
+  display: block;
+  color: #c5e9c1;
+  font-size: 10px;
+  font-weight: 850;
+}
+.docking-molecular-reference-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 7px;
+  border: 1px solid rgba(165,213,109,.36);
+  border-radius: 999px;
+  color: #a5d56d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.docking-molecular-reference-row .docking-file-control {
+  min-height: 42px;
+  margin-top: 7px;
+  border-color: #78b85f;
+  background: #eff8ed;
+}
+.docking-molecular-reference-row .docking-file-button {
+  border-color: #9fc48e;
+  background: #dceedd;
+  color: #164d3b;
+}
+.docking-molecular-reference-row .docking-file-name,
+.docking-molecular-reference-row .docking-file-name.has-file {
+  color: #164d3b;
+}
+.docking-molecular-reference-field small {
+  display: block;
+  margin-top: 7px;
+  color: #a8c1b1;
+  font-size: 10px;
+  font-weight: 550;
+  line-height: 1.5;
+}
 .docking-molecular-viewer-shell {
   overflow: hidden;
-  border: 1px solid rgba(220,238,221,.85);
+  border: 1px solid #314153;
   border-radius: 15px;
-  background: #f8fcf8;
+  background: #070b12;
 }
 .docking-molecular-viewer {
   position: relative;
@@ -5860,7 +5908,7 @@ main .join-inner .button { font-size: 16px; }
   min-height: 360px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 42%, rgba(220,238,221,.75), rgba(248,252,248,.98) 68%);
+    radial-gradient(circle at 50% 42%, rgba(28,48,70,.55), rgba(7,11,18,1) 70%);
   touch-action: none;
 }
 .docking-molecular-viewer canvas {
@@ -5880,8 +5928,8 @@ main .join-inner .button { font-size: 16px; }
   flex-direction: column;
   gap: 8px;
   padding: 25px;
-  background: linear-gradient(145deg, #f8fcf8, #edf6ee);
-  color: #183b31;
+  background: linear-gradient(145deg, #0d1623, #070b12);
+  color: #d7ead9;
   text-align: center;
   pointer-events: none;
 }
@@ -5891,21 +5939,21 @@ main .join-inner .button { font-size: 16px; }
   width: 46px;
   height: 46px;
   place-items: center;
-  border: 1px solid #c5dfbd;
+  border: 1px solid #4d775c;
   border-radius: 14px;
-  background: #dceedd;
-  color: #2f8a43;
+  background: #172b27;
+  color: #a5d56d;
   font-size: 24px;
 }
 .docking-molecular-viewer-placeholder strong {
   max-width: 440px;
-  color: #183b31;
+  color: #e3f2e5;
   font-size: 14px;
   font-weight: 850;
 }
 .docking-molecular-viewer-placeholder span:last-child {
   max-width: 510px;
-  color: #61766d;
+  color: #a8b9b4;
   font-size: 11px;
   line-height: 1.6;
 }
@@ -5915,25 +5963,25 @@ main .join-inner .button { font-size: 16px; }
   align-items: center;
   gap: 8px;
   padding: 10px 13px;
-  border-top: 1px solid #dceedd;
-  background: #edf6ee;
+  border-top: 1px solid #2e4254;
+  background: #101a28;
 }
 .docking-molecular-viewer-controls .button {
   min-height: 34px;
   margin: 0;
   padding: 6px 12px;
-  border: 1px solid #c6ddc0;
+  border: 1px solid #486a58;
   border-radius: 8px;
-  background: #fff;
-  color: #164d3b;
+  background: #1b2a35;
+  color: #d9efd8;
   font-size: 10px;
   font-weight: 800;
   line-height: 1.2;
 }
 .docking-molecular-viewer-controls .button:hover {
-  border-color: #72b64b;
-  background: #f3f9f0;
-  color: #0c3d30;
+  border-color: #78b85f;
+  background: #223b33;
+  color: #eaffdf;
 }
 .docking-molecular-viewer-controls .button:disabled {
   cursor: not-allowed;
@@ -5945,9 +5993,9 @@ main .join-inner .button { font-size: 16px; }
   align-items: center;
   gap: 8px 18px;
   margin-top: 12px;
-  color: #d9ead2;
+  color: #c6d7d0;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 750;
 }
 .docking-molecular-legend span {
   display: inline-flex;
@@ -5960,17 +6008,17 @@ main .join-inner .button { font-size: 16px; }
   height: 10px;
   border-radius: 50%;
 }
-.docking-molecular-legend-protein { background: #2f8a43; }
+.docking-molecular-legend-protein { background: #63c4ec; }
 .docking-molecular-legend-ligand {
-  border: 1px solid #ffffff;
-  background: #c27a42;
+  border: 1px solid #fff0d8;
+  background: #f4a340;
 }
 .docking-molecular-legend-box {
   width: 13px !important;
   height: 10px !important;
-  border: 1px solid #a5d56d;
+  border: 1px solid #ffd166;
   border-radius: 3px !important;
-  background: rgba(165,213,109,.35);
+  background: rgba(255,209,102,.35);
 }
 .docking-molecular-legend .docking-molecular-legend-note {
   margin-left: auto;
@@ -5980,12 +6028,12 @@ main .join-inner .button { font-size: 16px; }
 }
 .docking-molecular-viewer-note {
   margin: 11px 0 0;
-  color: #c6dec1;
+  color: #b7c8c3;
   font-size: 10.5px;
   line-height: 1.6;
 }
 .docking-molecular-review[data-state="error"] .docking-molecular-viewer {
-  background: #f8fcf8;
+  background: #070b12;
 }
 @media (max-width: 760px) {
   .docking-molecular-review { padding: 15px; }
