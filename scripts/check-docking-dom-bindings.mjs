@@ -1,6 +1,19 @@
 import { readFileSync } from "node:fs";
 
 const source = readFileSync("assets/js/docking-page.js", "utf8");
+
+const stylesheet = readFileSync("assets/css/styles.css", "utf8");
+for (const [name, pattern] of [
+  ["single-select chevron inset", /background-position:\s*right 15px center/],
+  ["chain-list scrollbar styling", /select\[multiple\]::-webkit-scrollbar-track/],
+  ["shortened P2Rank divider", /docking-pocket-disclosure-content::before[\s\S]*?width:\s*min\(76%,\s*760px\)/]
+]) {
+  if (!pattern.test(stylesheet)) {
+    console.error("Missing Dock UI style: " + name);
+    process.exitCode = 1;
+  }
+}
+
 const html = readFileSync("molecular-docking.html", "utf8");
 
 const identifierPattern = /\b(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
@@ -56,6 +69,21 @@ if (!/preparationLigandSubmit\.disabled\s*=\s*[\s\S]{0,100}!ligandInspectionRead
   console.error("Ligand submit button must be gated by ligand inspection readiness.");
   process.exitCode = 1;
 }
+
+if (!/const installNumberSteppers = root =>/.test(source) ||
+    !/installNumberSteppers\(preparationReceptorForm\)/.test(source) ||
+    !/installNumberSteppers\(preparationLigandForm\)/.test(source) ||
+    !/installNumberSteppers\(pocketForm\)/.test(source)) {
+  console.error("Step 02 receptor, ligand and P2Rank numeric fields must use the shared Step 03 steppers.");
+  process.exitCode = 1;
+}
+
+if (!/const defaultModel = models\.find\(model => Number\(model\.model_number\) === 1\) \|\| models\[0\] \|\| null/.test(source) ||
+    !/preparationReceptorModel\.value = String\(defaultModel\.model_number\)/.test(source)) {
+  console.error("Receptor inspection must consistently default to Model 1 (or the first available model).");
+  process.exitCode = 1;
+}
+
 const missing = Array.from(uiIdentifiers).filter(name => !declaredIdentifiers.has(name));
 
 if (missing.length) {
