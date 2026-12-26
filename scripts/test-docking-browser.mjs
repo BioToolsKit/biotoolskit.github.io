@@ -286,7 +286,7 @@ window.$3Dmol = {
     "CONECT    3    4",
     "END",
     ""
-  ].join("\\n");
+  ].join("\n");
   await page.locator("#docking-molecular-reference-pdb").setInputFiles({
     name: "native_complex.pdb", mimeType: "chemical/x-pdb", buffer: Buffer.from(referenceComplexPdb)
   });
