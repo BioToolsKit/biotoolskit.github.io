@@ -613,6 +613,70 @@ biotoolskit-dock check --pocket</code></pre>
           </div>
         </div>
 
+        <section class="docking-molecular-review" id="docking-molecular-review" aria-labelledby="docking-molecular-review-title">
+          <div class="docking-molecular-review-head">
+            <div>
+              <div class="eyebrow eyebrow-muted">INTERACTIVE MOLECULAR VIEWER · LOCAL STRUCTURES</div>
+              <h3 id="docking-molecular-review-title">Explore protein and ligand structures</h3>
+              <p>Drag to rotate · Scroll or pinch to zoom · Use the controls to fit, rotate and inspect your structures.</p>
+            </div>
+            <span class="docking-molecular-review-badge" id="docking-molecular-review-status" role="status" aria-live="polite">Choose a structure to display</span>
+          </div>
+
+          <div class="docking-molecular-toolbar">
+            <label for="docking-molecular-source">Structure
+              <select id="docking-molecular-source">
+                <option value="auto" selected>Auto · available structure</option>
+                <option value="original-receptor" disabled>Original protein · Step 02</option>
+                <option value="original-ligand" disabled>Original ligand · Step 02</option>
+                <option value="prepared-receptor" disabled>Prepared protein · PDBQT</option>
+                <option value="prepared-ligand" disabled>Prepared ligand · SDF / PDBQT</option>
+                <option value="docking-complex" disabled>Docking receptor + ligand · Step 03</option>
+                <option value="docking-receptor" disabled>Docking receptor · PDBQT</option>
+                <option value="docking-ligand" disabled>Docking ligand · PDBQT</option>
+              </select>
+            </label>
+            <label for="docking-molecular-protein-style">Protein display
+              <select id="docking-molecular-protein-style">
+                <option value="cartoon" selected>Cartoon</option>
+                <option value="stick">Sticks</option>
+                <option value="line">Lines</option>
+              </select>
+            </label>
+            <label class="docking-molecular-box-toggle" for="docking-molecular-show-box">
+              <input id="docking-molecular-show-box" type="checkbox" checked>
+              Show Vina search box
+            </label>
+          </div>
+
+          <div class="docking-molecular-viewer-shell">
+            <div class="docking-molecular-viewer" id="docking-molecule-canvas" role="img" aria-label="Interactive three-dimensional molecular structure viewer">
+              <div class="docking-molecular-viewer-placeholder" id="docking-molecule-placeholder">
+                <span class="docking-molecular-placeholder-mark" aria-hidden="true">✦</span>
+                <strong>Select or upload a receptor or ligand structure</strong>
+                <span>Original PDB, mmCIF, SDF, MOL2 and docking PDBQT files are supported.</span>
+              </div>
+            </div>
+            <div class="docking-molecular-viewer-controls" aria-label="Molecular viewer controls">
+              <button class="button button-quiet" id="docking-molecular-fit" type="button" title="Fit all displayed atoms">Fit</button>
+              <button class="button button-quiet" id="docking-molecular-zoom-in" type="button" title="Zoom in">+</button>
+              <button class="button button-quiet" id="docking-molecular-zoom-out" type="button" title="Zoom out">−</button>
+              <button class="button button-quiet" id="docking-molecular-rotate-left" type="button" title="Rotate left">↶ 90°</button>
+              <button class="button button-quiet" id="docking-molecular-rotate-right" type="button" title="Rotate right">↷ 90°</button>
+            </div>
+          </div>
+
+          <div class="docking-molecular-legend" aria-label="Structure display legend">
+            <span><i class="docking-molecular-legend-protein"></i> Protein</span>
+            <span><i class="docking-molecular-legend-ligand"></i> Ligand</span>
+            <span><i class="docking-molecular-legend-box"></i> Vina search box</span>
+            <span class="docking-molecular-legend-note">3Dmol.js · BSD-3-Clause · coordinates remain in this browser</span>
+          </div>
+          <p class="docking-molecular-viewer-note" id="docking-molecular-viewer-note">
+            Original ligand files can be viewed independently. The original ligand is not automatically moved into the protein's binding site; use the docking PDBQT view to inspect the actual docking coordinate frame.
+          </p>
+        </section>
+
         <form id="docking-form" class="docking-form">
           <fieldset id="docking-form-fields" disabled>
             <div class="docking-form-section">
@@ -660,62 +724,7 @@ biotoolskit-dock check --pocket</code></pre>
                   <input id="docking-size-z" type="number" step="any" min="1" max="50" placeholder="Size Z" required>
                 </label>
               </div>
-              <section class="docking-box-review" id="docking-box-review" data-state="empty" aria-labelledby="docking-box-review-title">
-                <div class="docking-box-review-heading">
-                  <div>
-                    <span class="docking-box-review-eyebrow">LIVE RECEPTOR REVIEW</span>
-                    <h4 id="docking-box-review-title">Docking-box preview</h4>
-                    <p>Isometric view of the selected receptor and the current Vina search box.</p>
-                  </div>
-                  <span class="docking-box-review-status" id="docking-box-review-status" role="status" aria-live="polite">Select a receptor PDBQT</span>
-                </div>
-                <div class="docking-box-review-layout">
-                  <div class="docking-box-review-visual">
-                    <svg id="docking-box-review-plot" viewBox="0 0 560 360" role="img" aria-label="Isometric receptor and docking-box preview">
-                      <rect x="0" y="0" width="560" height="360" rx="14" fill="#f8fcf8"></rect>
-                      <text x="280" y="180" text-anchor="middle" fill="#61766d" font-size="13">Select a receptor PDBQT to preview coordinates</text>
-                    </svg>
-                    <div class="docking-box-review-legend" aria-label="Preview legend">
-                      <span><i class="docking-legend-atom"></i> Receptor atoms</span>
-                      <span><i class="docking-legend-extent"></i> Receptor extent</span>
-                      <span><i class="docking-legend-box"></i> Vina search box</span>
-                    </div>
-                  </div>
-                  <div class="docking-box-review-details">
-                    <div class="docking-box-review-metric">
-                      <span class="docking-box-review-label">Receptor coordinate extent</span>
-                      <dl class="docking-box-review-ranges">
-                        <div><dt>X</dt><dd id="docking-receptor-range-x">—</dd></div>
-                        <div><dt>Y</dt><dd id="docking-receptor-range-y">—</dd></div>
-                        <div><dt>Z</dt><dd id="docking-receptor-range-z">—</dd></div>
-                      </dl>
-                    </div>
-                    <div class="docking-box-review-metric">
-                      <span class="docking-box-review-label">Docking-box extent</span>
-                      <dl class="docking-box-review-ranges">
-                        <div><dt>X</dt><dd id="docking-box-range-x">—</dd></div>
-                        <div><dt>Y</dt><dd id="docking-box-range-y">—</dd></div>
-                        <div><dt>Z</dt><dd id="docking-box-range-z">—</dd></div>
-                      </dl>
-                    </div>
-                    <div class="docking-box-review-stats">
-                      <div>
-                        <span class="docking-box-review-label">Receptor atoms</span>
-                        <strong id="docking-box-review-receptor-atoms">—</strong>
-                      </div>
-                      <div>
-                        <span class="docking-box-review-label">Atoms inside box</span>
-                        <strong id="docking-box-review-atoms-inside">—</strong>
-                      </div>
-                      <div class="docking-box-review-stat-wide">
-                        <span class="docking-box-review-label">Nearest atom-to-box distance</span>
-                        <strong id="docking-box-review-nearest">—</strong>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-              <label class="docking-preparation-checkbox docking-box-confirmation" for="docking-box-confirmation">
+                            <label class="docking-preparation-checkbox docking-box-confirmation" for="docking-box-confirmation">
                 <input id="docking-box-confirmation" type="checkbox">
                 I have reviewed this binding-site box against the selected protein and ligand.
               </label>
@@ -835,6 +844,7 @@ biotoolskit-dock check --pocket</code></pre>
   </footer>
 
   <script src="assets/js/main.js?v=docking-page-version-052"></script>
-  <script src="assets/js/docking-page.js?v=dock074-box-review-20261226"></script>
+  <script src="https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js"></script>
+  <script src="assets/js/docking-page.js?v=dock075-interactive-molecular-viewer-20261226"></script>
 </body>
 </html>
