@@ -19,7 +19,7 @@ constitute complete, fully validated scientific preparation.
 
 The setup panel near the top of the page provides separate first-time installation and service-start commands for Windows, Linux and macOS. Run the installation block once per computer. Use the separate `biotoolskit-dock serve` block whenever you start the local service again; it prints the local pairing URL and one-time code. If the same Dock process is still running and the browser has its saved session, use **Connect / Verify runner** without reinstalling or requesting a new code.
 
-The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` remains available as a compatibility alias for existing scripts. The GitHub repository URL remains `BioToolsKit/local-runner` so existing clones and links continue to work.
+The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` remains available as a compatibility alias for existing scripts. The canonical backend repository is `BioToolsKit/biotoolskit-dock`. Existing clones continue to work through GitHub's rename redirect; new installations should use the renamed repository URL.
 
 ### Requirements
 

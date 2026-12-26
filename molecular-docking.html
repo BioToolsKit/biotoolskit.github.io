@@ -40,7 +40,7 @@
         <a href="#runner-connection">Connect Computer</a>
         <a href="#preparation-pipeline">Prepare structures</a>
         <a href="#docking-workflow">Docking workflow</a>
-        <a href="https://github.com/BioToolsKit/local-runner" target="_blank" rel="noreferrer">Dock documentation ↗</a>
+        <a href="https://github.com/BioToolsKit/biotoolskit-dock" target="_blank" rel="noreferrer">Dock documentation ↗</a>
       </nav>
     </div>
   </header>
@@ -78,7 +78,7 @@
                   <p>Requires Git and 64-bit Python 3.11 with the Windows Python Launcher. Run in CMD, not PowerShell. The setup script installs RDKit, Meeko and the managed AutoDock Vina 1.2.7 executable.</p>
                 </div>
                 <pre class="docking-command-block"><code id="windows-install-command-text">cd /d %USERPROFILE%
-git clone https://github.com/BioToolsKit/local-runner.git biotoolskit-dock
+git clone https://github.com/BioToolsKit/biotoolskit-dock.git biotoolskit-dock
 cd /d %USERPROFILE%\biotoolskit-dock
 call setup_windows.bat
 biotoolskit-dock --version
@@ -110,7 +110,7 @@ biotoolskit-dock serve</code></pre>
                 <div class="docking-setup-intro">
                   <p>Requires Git and Conda (or Miniforge/Mamba) with shell activation configured. The environment file installs Python 3.11, RDKit, Meeko and the supporting chemistry packages; Vina 1.2.7 is installed from conda-forge.</p>
                 </div>
-                <pre class="docking-command-block"><code id="linux-install-command-text">git clone https://github.com/BioToolsKit/local-runner.git biotoolskit-dock
+                <pre class="docking-command-block"><code id="linux-install-command-text">git clone https://github.com/BioToolsKit/biotoolskit-dock.git biotoolskit-dock
 cd "$HOME/biotoolskit-dock"
 conda env create -f environment.yml
 conda activate biotoolskit-dock
@@ -145,7 +145,7 @@ biotoolskit-dock serve</code></pre>
                 <div class="docking-setup-intro">
                   <p>Requires Git and Conda (or Miniforge/Mamba) with shell activation configured. The same conda-forge environment supports both Apple silicon and Intel macOS installations.</p>
                 </div>
-                <pre class="docking-command-block"><code id="macos-install-command-text">git clone https://github.com/BioToolsKit/local-runner.git biotoolskit-dock
+                <pre class="docking-command-block"><code id="macos-install-command-text">git clone https://github.com/BioToolsKit/biotoolskit-dock.git biotoolskit-dock
 cd "$HOME/biotoolskit-dock"
 conda env create -f environment.yml
 conda activate biotoolskit-dock
