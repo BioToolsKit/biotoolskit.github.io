@@ -210,8 +210,12 @@ window.$3Dmol = {
 
   // The Dock page must not pre-populate a plausible-looking but unverified box.
   await page.goto("http://127.0.0.1:" + port + "/molecular-docking.html");
-  await page.getByText("Choose a structure to display", { exact: true }).waitFor();
-  assert.equal(await page.locator("#docking-molecule-placeholder").isVisible(), true);
+  const viewerToggle = page.locator("#docking-molecular-viewer-toggle");
+  const viewerPanel = page.locator("#docking-molecular-review");
+  assert.equal(await viewerPanel.isHidden(), true, "the molecular viewer should be collapsed on initial load");
+  assert.equal(await viewerToggle.getAttribute("aria-expanded"), "false");
+  assert.equal(await viewerToggle.isDisabled(), true, "the Step 03 viewer toggle follows the Dock form's local-runner connection state");
+  assert.equal(await page.evaluate(() => window.__bt3dm.viewers.length), 0, "the WebGL viewer should initialize only after the user opens it");
   const boxIds = [
     "docking-center-x", "docking-center-y", "docking-center-z",
     "docking-size-x", "docking-size-y", "docking-size-z"
@@ -228,6 +232,14 @@ window.$3Dmol = {
   await page.locator("#runner-connect-button").click();
   await page.getByText("BioToolsKit Dock connected", { exact: true }).waitFor();
   assert.equal(await page.locator("#docking-submit-button").isDisabled(), false);
+  assert.equal(await viewerToggle.isDisabled(), false);
+  await viewerToggle.click();
+  await page.getByText("Choose a structure to display", { exact: true }).waitFor();
+  assert.equal(await viewerPanel.isVisible(), true);
+  assert.equal(await viewerToggle.getAttribute("aria-expanded"), "true");
+  assert.equal(await page.locator("#docking-molecule-placeholder").isVisible(), true);
+  const compactViewerHeight = await page.locator("#docking-molecule-canvas").evaluate(el => el.getBoundingClientRect().height);
+  assert.ok(compactViewerHeight <= 360 && compactViewerHeight >= 280, "the expanded molecular viewer should be compact enough to keep the box fields nearby");
 
   const receptorAtom = (x, y, z) =>
     "ATOM      1 C    LIG A   1    " +
@@ -336,6 +348,14 @@ window.$3Dmol = {
   });
   assert.equal(await page.locator("#docking-molecular-review-status").getAttribute("data-state"), "success");
   assert.equal(
+    await page.evaluate(() => window.__bt3dm.viewers[0].state.boxes[0].center.x),
+    1501
+  );
+  await page.locator("#docking-center-x").fill("1503");
+  await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes[0]?.center.x === 1503);
+  await page.locator("#docking-center-x").fill("1501");
+  await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes[0]?.center.x === 1501);
+  assert.equal(
     await page.evaluate(() => window.__bt3dm.viewers[0].state.boxes[0].color),
     "#ffd166"
   );
@@ -343,6 +363,17 @@ window.$3Dmol = {
   await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 0);
   await page.locator("#docking-molecular-show-box").check();
   await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 1);
+  await viewerToggle.click();
+  assert.equal(await viewerPanel.isHidden(), true);
+  assert.equal(await viewerToggle.getAttribute("aria-expanded"), "false");
+  await page.locator("#docking-center-x").fill("1502");
+  await page.waitForTimeout(220);
+  assert.equal(await page.evaluate(() => window.__bt3dm.viewers[0].state.boxes.length), 0, "a hidden viewer must not keep rendering when box values change");
+  await viewerToggle.click();
+  assert.equal(await viewerPanel.isVisible(), true);
+  await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes.length === 1);
+  await page.locator("#docking-center-x").fill("1501");
+  await page.waitForFunction(() => window.__bt3dm.viewers[0].state.boxes[0]?.center.x === 1501);
   assert.ok(
     await page.evaluate(() => window.__bt3dm.viewers[0].state.viewRestores > 0),
     "refreshing the Vina box overlay should preserve the user's current camera angle and zoom"
