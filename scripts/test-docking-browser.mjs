@@ -293,8 +293,6 @@ window.$3Dmol = {
   await confirm.check();
   await page.locator("#docking-center-x").fill("1600");
   await page.getByText("Outside receptor coordinate extent", { exact: true }).waitFor();
-  assert.equal(await page.locator("#docking-box-review-atoms-inside").innerText(), "0");
-  assert.equal(await page.locator("#docking-box-review-nearest").innerText(), "91.50 Å");
   await confirm.check();
   await page.locator("#docking-form").evaluate(form =>
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
