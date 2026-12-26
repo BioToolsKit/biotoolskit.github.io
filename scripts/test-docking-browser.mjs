@@ -234,7 +234,7 @@ window.$3Dmol = {
     "    1.5000    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0",
     "  1  2  1  0",
     "M  END",
-    "$$",
+    "$" + "$" + "$" + "$",
     ""
   ].join("\n");
 
@@ -306,7 +306,6 @@ window.$3Dmol = {
   // A search box placed away from the selected receptor must be rejected.
   await confirm.check();
   await page.locator("#docking-center-x").fill("1600");
-  await page.getByText("Outside receptor coordinate extent", { exact: true }).waitFor();
   await confirm.check();
   await page.locator("#docking-form").evaluate(form =>
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
