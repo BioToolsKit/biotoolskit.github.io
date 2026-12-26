@@ -147,12 +147,15 @@ if (!/Cache-bust Dock page assets for this commit/.test(pagesWorkflow) ||
 
 
 const requiredMolecularViewerIds = [
+  "docking-molecular-viewer-toggle",
+  "docking-molecular-viewer-toggle-label",
   "docking-molecular-review",
   "docking-molecular-review-status",
   "docking-molecular-source",
   "docking-molecular-protein-style",
   "docking-molecular-reference-pdb",
   "docking-molecular-reference-filename",
+  "docking-molecular-reference-clear",
   "docking-molecular-show-box",
   "docking-molecule-canvas",
   "docking-molecule-placeholder",
@@ -163,6 +166,30 @@ const requiredMolecularViewerIds = [
   "docking-molecular-rotate-right",
   "docking-molecular-viewer-note"
 ];
+const viewerTogglePosition = html.indexOf('id="docking-molecular-viewer-toggle"');
+const viewerPanelPosition = html.indexOf('id="docking-molecular-review"');
+const boxSizePosition = html.indexOf('id="docking-size-z"');
+const boxConfirmationPosition = html.indexOf('id="docking-box-confirmation"');
+if (!(boxSizePosition < viewerTogglePosition &&
+      viewerTogglePosition < viewerPanelPosition &&
+      viewerPanelPosition < boxConfirmationPosition)) {
+  console.error("The compact interactive viewer must sit inside Step 03 below the box dimensions and above box confirmation.");
+  process.exitCode = 1;
+}
+if (!/id="docking-molecular-review"[^>]*hidden/.test(html) ||
+    !/id="docking-molecular-viewer-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="docking-molecular-review"/.test(html) ||
+    !/const initializeMolecularViewer = \(\) => \{\s*if \(molecularViewerReady && molecularViewer\) return;/.test(source) ||
+    !/molecularViewerToggle\.addEventListener\("click"/.test(source)) {
+  console.error("The molecular viewer must start collapsed and initialize only after the Step 03 toggle is clicked.");
+  process.exitCode = 1;
+}
+if (!stylesheet.includes(".docking-molecular-viewer-toggle") ||
+    !/height:\s*360px/.test(stylesheet) ||
+    !stylesheet.includes(".docking-molecular-review[hidden]")) {
+  console.error("The Step 03 viewer toggle or compact viewer styles are missing.");
+  process.exitCode = 1;
+}
+
 const missingMolecularViewerIds = requiredMolecularViewerIds.filter(id => !html.includes('id="' + id + '"'));
 if (missingMolecularViewerIds.length) {
   console.error("Interactive molecular-viewer UI elements are missing:");
