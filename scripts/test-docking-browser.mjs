@@ -80,7 +80,7 @@ window.$3Dmol = {
         state.lines = [];
       },
       addModel(data, format) {
-        const atoms = data.split(/\\r?\\n/).filter(line =>
+        const atoms = data.split(/\r?\n/).filter(line =>
           line.startsWith("ATOM  ") || line.startsWith("HETATM")
         ).map(line => ({
           record: line.slice(0, 6).trim(),
