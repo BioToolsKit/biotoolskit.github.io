@@ -237,7 +237,8 @@ if (!/syncDockingBoxConfirmationAppearance/.test(source) ||
     !stylesheet.includes(".docking-page-body .docking-box-confirmation") ||
     !stylesheet.includes(".docking-page-body .docking-box-confirmation.is-confirmed") ||
     !stylesheet.includes("#ef7474") ||
-    !stylesheet.includes("#70b7ff")) {
+    !stylesheet.includes("#70b7ff") ||
+    !stylesheet.includes(":has(input:checked)")) {
   console.error("The binding-site review instruction must have red unchecked and blue checked states.");
   process.exitCode = 1;
 }
