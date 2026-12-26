@@ -264,6 +264,12 @@ window.$3Dmol = {
   await page.getByText("BioToolsKit Dock connected", { exact: true }).waitFor();
   assert.equal(await page.locator("#docking-submit-button").isDisabled(), false);
   await confirm.check();
+  assert.equal(await confirm.isChecked(), true);
+  assert.equal(
+    await confirm.evaluate(el => el.closest(".docking-box-confirmation").classList.contains("is-confirmed")),
+    true,
+    "checking the box should mark the review instruction as confirmed"
+  );
   assert.equal(
     await confirm.evaluate(el => getComputedStyle(el.closest(".docking-box-confirmation")).color),
     "rgb(112, 183, 255)",
