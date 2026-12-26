@@ -84,6 +84,46 @@ if (!/const defaultModel = models\.find\(model => Number\(model\.model_number\) 
   process.exitCode = 1;
 }
 
+
+const requiredResetIds = [
+  "preparation-receptor-reset",
+  "preparation-ligand-reset",
+  "pocket-reset-button"
+];
+const missingResetIds = requiredResetIds.filter(id => !html.includes('id="' + id + '"'));
+if (missingResetIds.length) {
+  console.error("Dock preparation reset controls are missing:");
+  for (const id of missingResetIds) console.error(" - #" + id);
+  process.exitCode = 1;
+}
+for (const [label, pattern] of [
+  ["receptor reset handler", /preparationReceptorResetButton\.addEventListener\("click", resetReceptorPreparationInputs\)/],
+  ["ligand reset handler", /preparationLigandResetButton\.addEventListener\("click", resetLigandPreparationInputs\)/],
+  ["P2Rank reset handler", /pocketResetButton\.addEventListener\("click", resetPocketInputs\)/]
+]) {
+  if (!pattern.test(source)) {
+    console.error("Missing Dock UI behavior: " + label);
+    process.exitCode = 1;
+  }
+}
+if (!/const positionPreparationProgress = role =>[\s\S]*?form\.insertAdjacentElement\("afterend", preparationProgressPanel\)/.test(source)) {
+  console.error("Preparation progress must be placed directly after the active receptor/ligand form.");
+  process.exitCode = 1;
+}
+if (!/const scrollToPreparationResults = role =>[\s\S]*?target\.scrollIntoView/.test(source)) {
+  console.error("Completed preparation must navigate to its role-specific results panel.");
+  process.exitCode = 1;
+}
+if (!/preparationReceptorSubmit\.textContent = busy \? "Preparing protein…" : "Prepare protein locally"/.test(source) ||
+    !html.includes('id="preparation-receptor-submit" type="submit" disabled>Prepare protein locally')) {
+  console.error("Receptor preparation button must keep one stable idle label.");
+  process.exitCode = 1;
+}
+if (!/if \(ligandStateCandidates\.length === 1\)[\s\S]*?applyLigandStateCandidate\(ligandStateCandidates\[0\], true\)/.test(source)) {
+  console.error("A single generated ligand chemical state must be selected automatically.");
+  process.exitCode = 1;
+}
+
 const missing = Array.from(uiIdentifiers).filter(name => !declaredIdentifiers.has(name));
 
 if (missing.length) {
