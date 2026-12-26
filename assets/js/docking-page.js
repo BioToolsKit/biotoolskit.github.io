@@ -51,16 +51,19 @@
   const dockingBestComplexDetail = $("docking-best-complex-detail");
   const dockingBestComplexDownload = $("docking-best-complex-download");
   const dockingBoxConfirmation = $("docking-box-confirmation");
-  const dockingBoxReview = $("docking-box-review");
-  const dockingBoxReviewStatus = $("docking-box-review-status");
-  const dockingBoxReviewPlot = $("docking-box-review-plot");
-  const dockingBoxReviewReceptorAtoms = $("docking-box-review-receptor-atoms");
-  const dockingBoxReviewAtomsInside = $("docking-box-review-atoms-inside");
-  const dockingBoxReviewNearest = $("docking-box-review-nearest");
-  const dockingBoxReviewRangeIds = {
-    receptor: ["docking-receptor-range-x", "docking-receptor-range-y", "docking-receptor-range-z"],
-    box: ["docking-box-range-x", "docking-box-range-y", "docking-box-range-z"]
-  };
+  const molecularViewerPanel = $("docking-molecular-review");
+  const molecularViewerCanvas = $("docking-molecule-canvas");
+  const molecularViewerPlaceholder = $("docking-molecule-placeholder");
+  const molecularViewerStatus = $("docking-molecular-review-status");
+  const molecularViewerSource = $("docking-molecular-source");
+  const molecularViewerProteinStyle = $("docking-molecular-protein-style");
+  const molecularViewerShowBox = $("docking-molecular-show-box");
+  const molecularViewerFit = $("docking-molecular-fit");
+  const molecularViewerZoomIn = $("docking-molecular-zoom-in");
+  const molecularViewerZoomOut = $("docking-molecular-zoom-out");
+  const molecularViewerRotateLeft = $("docking-molecular-rotate-left");
+  const molecularViewerRotateRight = $("docking-molecular-rotate-right");
+  const molecularViewerNote = $("docking-molecular-viewer-note");
   const dockingBoxFieldIds = [
     "docking-center-x", "docking-center-y", "docking-center-z",
     "docking-size-x", "docking-size-y", "docking-size-z"
@@ -212,8 +215,14 @@
   let dockingReceptorGeometry = null;
   let dockingReceptorGeometryFile = null;
   let dockingReceptorGeometryPromise = null;
-  let dockingReceptorGeometryError = null;
-  let dockingReceptorGeometryRequest = 0;
+  let molecularViewer = null;
+  let molecularViewerReady = false;
+  let molecularViewerRefreshTimer = null;
+  let molecularViewerRequestId = 0;
+  let molecularViewerLastChoice = null;
+  let molecularViewerLastSourceKeys = [];
+  const molecularFileTextCache = new WeakMap();
+  const preparedMolecularTextCache = new Map();
 
   const setRunnerFeedback = (message, type = "") => {
     runnerFeedback.textContent = message;
@@ -515,7 +524,7 @@
         "The binding-site box changed. Review the new coordinates and dimensions, then confirm them before docking."
       );
     }
-    updateDockingBoxReview();
+    scheduleMolecularViewerRefresh();
   };
 
   dockingBoxFieldIds.forEach(id => {
@@ -751,7 +760,8 @@
       label.textContent = file ? file.name + " · " + formatFileSize(file.size) : "No file selected";
       label.title = file ? file.name : "";
       label.classList.toggle("has-file", Boolean(file));
-      if (inputId === "docking-receptor-file") loadDockingReceptorGeometry(file);
+      updateMolecularViewerAvailability();
+      scheduleMolecularViewerRefresh();
     });
   });
 
@@ -1488,6 +1498,8 @@
     if (job.status === "failed" && !record.files.length) {
       preparationTransferControl(role).textContent = "";
     }
+    updateMolecularViewerAvailability();
+    scheduleMolecularViewerRefresh();
   };
 
   const positionPreparationProgress = role => {
@@ -1663,9 +1675,13 @@
           renderPreparationResult(item.job, item.role);
         }
       }
+      updateMolecularViewerAvailability();
+      scheduleMolecularViewerRefresh();
 
       const active = restored.find(item => item && ["queued", "running"].includes(item.job.status));
       savePreparationRecords();
+      updateMolecularViewerAvailability();
+      scheduleMolecularViewerRefresh();
       if (active) {
         activePreparationRole = active.role;
         activePreparationId = ids[active.role];
@@ -2010,6 +2026,8 @@
     preparationReceptorChains.disabled = true;
     preparationReceptorCompounds.replaceChildren();
     resetReceptorRepairReview("Inspect the original structure before preparation.");
+    updateMolecularViewerAvailability();
+    scheduleMolecularViewerRefresh();
   });
 
   preparationReceptorInspect.addEventListener("click", async () => {
@@ -2177,6 +2195,8 @@
     preparationLigandSeed.value = "2026";
     preparationLigandChargeModel.value = "gasteiger";
     preparationLigandOptimize.checked = true;
+    updateMolecularViewerAvailability();
+    scheduleMolecularViewerRefresh();
     preparationLigandInspect.disabled = false;
     preparationLigandInspect.textContent = "Inspect ligand input";
     preparationLigandEnumerate.disabled = false;
@@ -2258,6 +2278,8 @@
       : "No file selected";
     preparationLigandFilename.classList.toggle("has-file", Boolean(file));
     resetLigandReview("Ligand file changed. Inspect the selected structure before preparing it.");
+    updateMolecularViewerAvailability();
+    scheduleMolecularViewerRefresh();
   });
 
   preparationLigandMode.addEventListener("change", () => {
@@ -2266,6 +2288,8 @@
     preparationLigandFilename.classList.remove("has-file");
     updateLigandInputMode();
     resetLigandReview("Ligand input type changed. Select a matching file or enter SMILES, then inspect the input.");
+    updateMolecularViewerAvailability();
+    scheduleMolecularViewerRefresh();
   });
   updateLigandInputMode();
 
@@ -2569,12 +2593,17 @@
         setPreparationBusy(false);
       }
       forgetPreparationRecord(role);
+      preparedMolecularTextCache.clear();
       clearPreparationDownloads(role);
       preparationResultPanel(role).hidden = true;
+      updateMolecularViewerAvailability();
+      scheduleMolecularViewerRefresh();
       preparationTransferControl(role).textContent = "";
       if (!preparationRecords.receptor && !preparationRecords.ligand && !preparationBusy) {
         preparationProgressPanel.hidden = true;
       }
+      updateMolecularViewerAvailability();
+      scheduleMolecularViewerRefresh();
       preparationFeedback.textContent =
         (role === "receptor" ? "Protein" : "Ligand") +
         " outputs were deleted. The other structure's files were left untouched.";
@@ -3150,7 +3179,7 @@
     const content = await receptorFile.text();
     const minimum = [Infinity, Infinity, Infinity];
     const maximum = [-Infinity, -Infinity, -Infinity];
-    const coordinatesList = [];
+    let atomCount = 0;
 
     for (const [index, line] of content.split(/\r?\n/).entries()) {
       if (!line.startsWith("ATOM  ") && !line.startsWith("HETATM")) continue;
@@ -3168,13 +3197,13 @@
         minimum[axis] = Math.min(minimum[axis], value);
         maximum[axis] = Math.max(maximum[axis], value);
       });
-      coordinatesList.push(coordinates);
+      atomCount += 1;
     }
 
-    if (!coordinatesList.length) {
+    if (!atomCount) {
       throw new Error("The receptor PDBQT contains no usable atom coordinates.");
     }
-    return { minimum, maximum, coordinates: coordinatesList, atomCount: coordinatesList.length };
+    return { minimum, maximum, atomCount };
   };
 
   const ensureDockingReceptorGeometry = async receptorFile => {
@@ -3187,213 +3216,390 @@
 
     dockingReceptorGeometryFile = receptorFile;
     dockingReceptorGeometry = null;
-    dockingReceptorGeometryError = null;
     const pending = readPdbqtCoordinateGeometry(receptorFile);
     dockingReceptorGeometryPromise = pending;
     try {
       const geometry = await pending;
-      if (dockingReceptorGeometryFile === receptorFile) {
-        dockingReceptorGeometry = geometry;
-        dockingReceptorGeometryError = null;
-      }
+      if (dockingReceptorGeometryFile === receptorFile) dockingReceptorGeometry = geometry;
       return geometry;
-    } catch (error) {
-      if (dockingReceptorGeometryFile === receptorFile) dockingReceptorGeometryError = error;
-      throw error;
     } finally {
       if (dockingReceptorGeometryPromise === pending) dockingReceptorGeometryPromise = null;
     }
   };
 
-  const loadDockingReceptorGeometry = async receptorFile => {
-    const request = ++dockingReceptorGeometryRequest;
-    if (!receptorFile) {
-      dockingReceptorGeometry = null;
-      dockingReceptorGeometryFile = null;
-      dockingReceptorGeometryPromise = null;
-      dockingReceptorGeometryError = null;
-      updateDockingBoxReview();
-      return;
-    }
-    dockingBoxReviewStatus.textContent = "Reading receptor coordinates…";
-    dockingBoxReview.dataset.state = "loading";
+  const molecularFileFormat = filename => {
+    const name = String(filename || "").toLowerCase();
+    if (name.endsWith(".pdbqt")) return "pdbqt";
+    if (name.endsWith(".pdb")) return "pdb";
+    if (name.endsWith(".cif") || name.endsWith(".mmcif")) return "cif";
+    if (name.endsWith(".sdf") || name.endsWith(".mol")) return "sdf";
+    if (name.endsWith(".mol2")) return "mol2";
+    throw new Error("Unsupported molecular structure format: " + (filename || "unknown file"));
+  };
+
+  const getInputStructureFile = (input, role) => {
+    if (input === preparationLigandFile && role === "ligand" && preparationLigandMode.value === "smiles") return null;
+    return input.files && input.files[0] ? input.files[0] : null;
+  };
+
+  const hasPreparedMolecularFile = role => {
+    const record = preparationRecords[role];
+    if (!record || record.status !== "completed" || !Array.isArray(record.files)) return false;
+    return role === "receptor"
+      ? record.files.includes("prepared_receptor.pdbqt")
+      : record.files.includes("prepared_ligand.normalized.sdf") ||
+        record.files.includes("prepared_ligand.pdbqt");
+  };
+
+  const updateMolecularViewerAvailability = () => {
+    const originalReceptor = getInputStructureFile(preparationReceptorFile, "receptor");
+    const originalLigand = getInputStructureFile(preparationLigandFile, "ligand");
+    const dockingReceptor = getInputStructureFile($("docking-receptor-file"), "receptor");
+    const dockingLigand = getInputStructureFile($("docking-ligand-file"), "ligand");
+    const available = {
+      "original-receptor": Boolean(originalReceptor),
+      "original-ligand": Boolean(originalLigand),
+      "original-complex": Boolean(originalReceptor && originalLigand),
+      "prepared-receptor": hasPreparedMolecularFile("receptor"),
+      "prepared-ligand": hasPreparedMolecularFile("ligand"),
+      "docking-complex": Boolean(dockingReceptor && dockingLigand),
+      "docking-receptor": Boolean(dockingReceptor),
+      "docking-ligand": Boolean(dockingLigand)
+    };
+    Array.from(molecularViewerSource.options).forEach(option => {
+      if (option.value !== "auto") option.disabled = !available[option.value];
+    });
+    if (molecularViewerSource.selectedOptions[0]?.disabled) molecularViewerSource.value = "auto";
+    molecularViewerFit.disabled = !molecularViewerReady;
+    molecularViewerZoomIn.disabled = !molecularViewerReady;
+    molecularViewerZoomOut.disabled = !molecularViewerReady;
+    molecularViewerRotateLeft.disabled = !molecularViewerReady;
+    molecularViewerRotateRight.disabled = !molecularViewerReady;
+  };
+
+  const readMolecularFile = async file => {
+    if (!file) throw new Error("Choose the structure file you want to display.");
+    if (!file.size) throw new Error("The selected structure file is empty.");
+    if (molecularFileTextCache.has(file)) return molecularFileTextCache.get(file);
+    const pending = file.text();
+    molecularFileTextCache.set(file, pending);
+    return pending;
+  };
+
+  const readPreparedMolecularFile = async (role, filename) => {
+    const record = preparationRecords[role];
+    const cacheKey = role + ":" + (record?.id || "missing") + ":" + filename;
+    if (preparedMolecularTextCache.has(cacheKey)) return preparedMolecularTextCache.get(cacheKey);
+    const pending = (async () => {
+      const blob = await fetchPreparationFile(filename, role);
+      return blob.text();
+    })();
+    preparedMolecularTextCache.set(cacheKey, pending);
     try {
-      await ensureDockingReceptorGeometry(receptorFile);
-      if (request === dockingReceptorGeometryRequest) updateDockingBoxReview();
+      return await pending;
     } catch (error) {
-      if (request === dockingReceptorGeometryRequest) {
-        dockingReceptorGeometryError = error;
-        updateDockingBoxReview();
-      }
+      preparedMolecularTextCache.delete(cacheKey);
+      throw error;
     }
   };
 
-  const formatReviewCoordinate = value => Number(value).toFixed(2);
-  const formatReviewRange = (minimum, maximum) =>
-    formatReviewCoordinate(minimum) + " to " + formatReviewCoordinate(maximum) + " Å";
-
-  const createReviewSvgElement = (name, attributes = {}, textContent = null) => {
-    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
-    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
-    if (textContent !== null) element.textContent = textContent;
-    return element;
+  const getMolecularViewerChoice = () => {
+    const selected = molecularViewerSource.value;
+    if (selected !== "auto") return selected;
+    const originalLigand = getInputStructureFile(preparationLigandFile, "ligand");
+    const originalReceptor = getInputStructureFile(preparationReceptorFile, "receptor");
+    const dockingReceptor = getInputStructureFile($("docking-receptor-file"), "receptor");
+    const dockingLigand = getInputStructureFile($("docking-ligand-file"), "ligand");
+    if (dockingReceptor && dockingLigand) return "docking-complex";
+    if (originalLigand) return "original-ligand";
+    if (originalReceptor) return "original-receptor";
+    if (hasPreparedMolecularFile("ligand")) return "prepared-ligand";
+    if (hasPreparedMolecularFile("receptor")) return "prepared-receptor";
+    if (dockingLigand) return "docking-ligand";
+    if (dockingReceptor) return "docking-receptor";
+    return "auto";
   };
 
-  const renderDockingBoxProjection = (geometry, boxMinimum = null, boxMaximum = null) => {
-    const svg = dockingBoxReviewPlot;
-    svg.replaceChildren();
-    const add = (name, attributes, textContent = null) => {
-      const element = createReviewSvgElement(name, attributes, textContent);
-      svg.appendChild(element);
-      return element;
-    };
-    add("title", {}, "Isometric view of receptor coordinates and Vina search box");
-    add("desc", {}, "Green points represent receptor atoms, a dashed light-green cuboid represents receptor coordinate bounds, and a solid green cuboid represents the Vina search box.");
-    add("rect", { x:0, y:0, width:560, height:360, rx:14, fill:"#f8fcf8" });
+  const resolveMolecularViewerSources = async choice => {
+    const sourceFile = async (file, kind, label) => ({
+      key: file,
+      kind,
+      label,
+      filename: file.name,
+      format: molecularFileFormat(file.name),
+      data: await readMolecularFile(file)
+    });
+    const preparedFile = async (role, filename) => ({
+      key: "prepared:" + role + ":" + preparationRecords[role]?.id + ":" + filename,
+      kind: role === "receptor" ? "protein" : "ligand",
+      label: role === "receptor" ? "Prepared protein" : "Prepared ligand",
+      filename,
+      format: molecularFileFormat(filename),
+      data: await readPreparedMolecularFile(role, filename)
+    });
 
-    const project = point => [
-      0.8660254038 * (point[0] - point[1]),
-      0.5 * (point[0] + point[1]) - point[2]
-    ];
-    const makeCorners = (minimum, maximum) => {
-      const corners = {};
-      for (const x of [0,1]) for (const y of [0,1]) for (const z of [0,1]) {
-        const key = String(x) + String(y) + String(z);
-        const point = [
-          x ? maximum[0] : minimum[0],
-          y ? maximum[1] : minimum[1],
-          z ? maximum[2] : minimum[2]
-        ];
-        corners[key] = { point, projected: project(point) };
+    if (choice === "original-receptor") {
+      return [await sourceFile(getInputStructureFile(preparationReceptorFile, "receptor"), "protein", "Original protein")];
+    }
+    if (choice === "original-ligand") {
+      if (preparationLigandMode.value === "smiles") {
+        throw new Error("SMILES describes connectivity, not 3D coordinates. Prepare it first, then view the generated prepared ligand.");
       }
-      return corners;
-    };
-    const receptorCorners = makeCorners(geometry.minimum, geometry.maximum);
-    const boxCorners = boxMinimum && boxMaximum ? makeCorners(boxMinimum, boxMaximum) : null;
-    const projected = [
-      ...Object.values(receptorCorners).map(item => item.projected),
-      ...(boxCorners ? Object.values(boxCorners).map(item => item.projected) : [])
-    ];
-    let minX = Math.min(...projected.map(point => point[0]));
-    let maxX = Math.max(...projected.map(point => point[0]));
-    let minY = Math.min(...projected.map(point => point[1]));
-    let maxY = Math.max(...projected.map(point => point[1]));
-    const padX = Math.max((maxX-minX)*0.12,2), padY = Math.max((maxY-minY)*0.12,2);
-    minX-=padX; maxX+=padX; minY-=padY; maxY+=padY;
-    const left=34, right=526, top=28, bottom=310;
-    const spanX=Math.max(maxX-minX,1), spanY=Math.max(maxY-minY,1);
-    const scale=Math.min((right-left)/spanX,(bottom-top)/spanY);
-    const usedWidth=spanX*scale, usedHeight=spanY*scale;
-    const offsetX=left+((right-left)-usedWidth)/2;
-    const offsetY=top+((bottom-top)-usedHeight)/2;
-    const mapPoint=point=>[
-      offsetX+(point[0]-minX)*scale,
-      offsetY+(maxY-point[1])*scale
-    ];
-    const edges=[
+      return [await sourceFile(getInputStructureFile(preparationLigandFile, "ligand"), "ligand", "Original ligand")];
+    }
+    if (choice === "original-complex") {
+      const receptor = getInputStructureFile(preparationReceptorFile, "receptor");
+      const ligand = getInputStructureFile(preparationLigandFile, "ligand");
+      if (!receptor || !ligand) {
+        throw new Error("Choose both the original protein and ligand in Step 02 to view them together.");
+      }
+      return [
+        await sourceFile(receptor, "protein", "Original protein"),
+        await sourceFile(ligand, "ligand", "Original ligand")
+      ];
+    }
+    if (choice === "prepared-receptor") {
+      return [await preparedFile("receptor", "prepared_receptor.pdbqt")];
+    }
+    if (choice === "prepared-ligand") {
+      const record = preparationRecords.ligand;
+      const filename = record?.files?.includes("prepared_ligand.normalized.sdf")
+        ? "prepared_ligand.normalized.sdf"
+        : "prepared_ligand.pdbqt";
+      return [await preparedFile("ligand", filename)];
+    }
+    if (choice === "docking-receptor") {
+      return [await sourceFile(getInputStructureFile($("docking-receptor-file"), "receptor"), "protein", "Docking receptor")];
+    }
+    if (choice === "docking-ligand") {
+      return [await sourceFile(getInputStructureFile($("docking-ligand-file"), "ligand"), "ligand", "Docking ligand")];
+    }
+    if (choice === "docking-complex") {
+      const receptor = getInputStructureFile($("docking-receptor-file"), "receptor");
+      const ligand = getInputStructureFile($("docking-ligand-file"), "ligand");
+      if (!receptor || !ligand) throw new Error("Select both the receptor and ligand PDBQT files in Step 03 to display the docking complex.");
+      return [
+        await sourceFile(receptor, "protein", "Docking receptor"),
+        await sourceFile(ligand, "ligand", "Docking ligand")
+      ];
+    }
+
+    throw new Error("Select an available molecular structure to view.");
+  };
+
+  const addMolecularSearchBox = () => {
+    if (!molecularViewerShowBox.checked) return false;
+    const values = dockingBoxFieldIds.map(id => {
+      const value = $(id).value.trim();
+      return value === "" ? NaN : Number(value);
+    });
+    if (!values.every(Number.isFinite) || values.slice(3).some(value => value <= 0)) return false;
+
+    const [centerX, centerY, centerZ, sizeX, sizeY, sizeZ] = values;
+    const halfX = sizeX / 2, halfY = sizeY / 2, halfZ = sizeZ / 2;
+    const corners = [];
+    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) {
+      corners.push({
+        key: (x > 0 ? "1" : "0") + (y > 0 ? "1" : "0") + (z > 0 ? "1" : "0"),
+        x: centerX + x * halfX,
+        y: centerY + y * halfY,
+        z: centerZ + z * halfZ
+      });
+    }
+    const pointByKey = Object.fromEntries(corners.map(point => [point.key, point]));
+    const edges = [
       ["000","100"],["000","010"],["000","001"],["100","110"],
       ["100","101"],["010","110"],["010","011"],["001","101"],
       ["001","011"],["110","111"],["101","111"],["011","111"]
     ];
-
-    for(let i=1;i<=4;i+=1){
-      const x=left+i*(right-left)/5, y=top+i*(bottom-top)/5;
-      add("line",{x1:x,y1:top,x2:x,y2:bottom,stroke:"#dceedd","stroke-width":1});
-      add("line",{x1:left,y1:y,x2:right,y2:y,stroke:"#dceedd","stroke-width":1});
-    }
-    edges.forEach(([start,end])=>{
-      const a=mapPoint(receptorCorners[start].projected), b=mapPoint(receptorCorners[end].projected);
-      add("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#72b64b","stroke-width":1.5,"stroke-dasharray":"5 5",opacity:0.9});
+    molecularViewer.addBox({
+      center: { x:centerX, y:centerY, z:centerZ },
+      dimensions: { w:sizeX, h:sizeY, d:sizeZ },
+      color: "#a5d56d",
+      opacity: 0.10
     });
-
-    if(boxCorners){
-      const faces=[
-        ["000","100","110","010"],["001","101","111","011"],
-        ["000","010","011","001"],["100","110","111","101"],
-        ["000","100","101","001"],["010","110","111","011"]
-      ];
-      faces.forEach((face,index)=>{
-        const points=face.map(key=>mapPoint(boxCorners[key].projected).map(v=>v.toFixed(2)).join(",")).join(" ");
-        add("polygon",{points,fill:index%2?"#a5d56d":"#72b64b","fill-opacity":0.16,stroke:"#164d3b","stroke-width":1.4,"stroke-linejoin":"round"});
+    edges.forEach(([start, end]) => {
+      const a = pointByKey[start], b = pointByKey[end];
+      molecularViewer.addLine({
+        start: { x:a.x, y:a.y, z:a.z },
+        end: { x:b.x, y:b.y, z:b.z },
+        color: "#2f8a43",
+        radius: 0.06
       });
-    }
-
-    const coordinates=geometry.coordinates, stride=Math.max(1,Math.ceil(coordinates.length/480));
-    for(let i=0;i<coordinates.length;i+=stride){
-      const point=mapPoint(project(coordinates[i]));
-      add("circle",{cx:point[0],cy:point[1],r:2,fill:"#2f8a43",opacity:0.72});
-    }
-    if(boxCorners){
-      edges.forEach(([start,end])=>{
-        const a=mapPoint(boxCorners[start].projected), b=mapPoint(boxCorners[end].projected);
-        add("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#164d3b","stroke-width":2.2,"stroke-linecap":"round"});
-      });
-      const center=boxMinimum.map((value,axis)=>(value+boxMaximum[axis])/2);
-      const point=mapPoint(project(center));
-      add("circle",{cx:point[0],cy:point[1],r:5,fill:"#a5d56d",stroke:"#0c3d30","stroke-width":2});
-    }
-    add("text",{x:34,y:342,fill:"#61766d","font-size":11},"Isometric coordinate projection · X / Y / Z");
+    });
+    return true;
   };
 
-  const updateDockingBoxReview = () => {
-    const geometry=dockingReceptorGeometry;
-    if(!geometry){
-      dockingBoxReviewStatus.textContent=dockingReceptorGeometryError
-        ? "Unable to read receptor"
-        : dockingReceptorGeometryFile ? "Reading receptor coordinates…" : "Select a receptor PDBQT";
-      dockingBoxReview.dataset.state=dockingReceptorGeometryError?"error":dockingReceptorGeometryFile?"loading":"empty";
-      dockingBoxReviewReceptorAtoms.textContent="—";
-      dockingBoxReviewAtomsInside.textContent="—";
-      dockingBoxReviewNearest.textContent="—";
-      Object.values(dockingBoxReviewRangeIds).flat().forEach(id=>{ $(id).textContent="—"; });
-      dockingBoxReviewPlot.replaceChildren();
-      const background=createReviewSvgElement("rect",{x:0,y:0,width:560,height:360,rx:14,fill:"#f8fcf8"});
-      const message=createReviewSvgElement("text",{x:280,y:180,"text-anchor":"middle",fill:"#61766d","font-size":13},
-        dockingReceptorGeometryError?dockingReceptorGeometryError.message:"Select a receptor PDBQT to preview coordinates");
-      dockingBoxReviewPlot.append(background,message);
-      return;
-    }
-
-    dockingBoxReviewReceptorAtoms.textContent=geometry.atomCount.toLocaleString();
-    geometry.minimum.forEach((value,axis)=>{
-      $(dockingBoxReviewRangeIds.receptor[axis]).textContent=formatReviewRange(value,geometry.maximum[axis]);
-    });
-    const values=dockingBoxFieldIds.map(id=>{
-      const raw=$(id).value.trim();
-      return raw===""?NaN:Number(raw);
-    });
-    const boxReady=values.every(Number.isFinite)&&values.slice(3).every(value=>value>0);
-    if(!boxReady){
-      dockingBoxReviewStatus.textContent=values.some(Number.isFinite)?"Complete all six box values":"Receptor loaded · box not set";
-      dockingBoxReview.dataset.state="partial";
-      dockingBoxReviewAtomsInside.textContent="—";
-      dockingBoxReviewNearest.textContent="—";
-      dockingBoxReviewRangeIds.box.forEach(id=>{ $(id).textContent="—"; });
-      renderDockingBoxProjection(geometry);
-      return;
-    }
-
-    const centers=values.slice(0,3), dimensions=values.slice(3,6);
-    const boxMinimum=centers.map((value,axis)=>value-dimensions[axis]/2);
-    const boxMaximum=centers.map((value,axis)=>value+dimensions[axis]/2);
-    boxMinimum.forEach((value,axis)=>{
-      $(dockingBoxReviewRangeIds.box[axis]).textContent=formatReviewRange(value,boxMaximum[axis]);
-    });
-    const intersectsExtent=boxMaximum.every((value,axis)=>
-      value>=geometry.minimum[axis]&&boxMinimum[axis]<=geometry.maximum[axis]
-    );
-    let atomsInside=0, nearestDistance=Infinity;
-    geometry.coordinates.forEach(point=>{
-      const gaps=point.map((value,axis)=>Math.max(boxMinimum[axis]-value,0,value-boxMaximum[axis]));
-      if(gaps.every(gap=>gap===0)) atomsInside+=1;
-      nearestDistance=Math.min(nearestDistance,Math.hypot(gaps[0],gaps[1],gaps[2]));
-    });
-    dockingBoxReviewAtomsInside.textContent=atomsInside.toLocaleString();
-    dockingBoxReviewNearest.textContent=formatReviewCoordinate(nearestDistance)+" Å";
-    dockingBoxReviewStatus.textContent=intersectsExtent?"Within receptor coordinate extent":"Outside receptor coordinate extent";
-    dockingBoxReview.dataset.state=intersectsExtent?"overlap":"outside";
-    renderDockingBoxProjection(geometry,boxMinimum,boxMaximum);
+  const setMolecularViewerStatus = (message, state = "") => {
+    molecularViewerStatus.textContent = message;
+    molecularViewerStatus.dataset.state = state;
   };
+
+  const initializeMolecularViewer = () => {
+    if (!window.$3Dmol || typeof window.$3Dmol.createViewer !== "function") {
+      setMolecularViewerStatus("3D viewer library unavailable", "error");
+      molecularViewerPlaceholder.hidden = false;
+      molecularViewerPlaceholder.querySelector("strong").textContent = "3D viewer could not be loaded";
+      molecularViewerPlaceholder.querySelector("span:last-child").textContent =
+        "Check that the browser can load the pinned 3Dmol.js library, then reload this page.";
+      return;
+    }
+    try {
+      molecularViewer = window.$3Dmol.createViewer(molecularViewerCanvas, {
+        backgroundColor: "#f8fcf8",
+        antialias: true
+      });
+      molecularViewer.setBackgroundColor("#f8fcf8");
+      molecularViewer.setDefaultCartoonQuality(10);
+      molecularViewerReady = true;
+      molecularViewerPlaceholder.hidden = true;
+      window.addEventListener("resize", () => {
+        if (molecularViewerReady && molecularViewer) molecularViewer.resize();
+      });
+      updateMolecularViewerAvailability();
+      setMolecularViewerStatus("Ready · select a structure", "ready");
+    } catch (error) {
+      molecularViewerReady = false;
+      setMolecularViewerStatus("WebGL viewer unavailable", "error");
+      molecularViewerPlaceholder.hidden = false;
+      molecularViewerPlaceholder.querySelector("strong").textContent = "This browser could not start the 3D viewer";
+      molecularViewerPlaceholder.querySelector("span:last-child").textContent =
+        error && error.message ? error.message : "Enable WebGL and reload the page.";
+    }
+  };
+
+  const renderMolecularViewer = async () => {
+    if (!molecularViewerReady || !molecularViewer) return;
+    const requestId = ++molecularViewerRequestId;
+    const choice = getMolecularViewerChoice();
+    if (choice === "auto") {
+      molecularViewer.clear();
+      molecularViewer.render();
+      molecularViewerLastChoice = null;
+      molecularViewerLastSourceKeys = [];
+      molecularViewerPanel.dataset.state = "empty";
+      molecularViewerPlaceholder.hidden = false;
+      molecularViewerPlaceholder.querySelector("strong").textContent = "Select or upload a receptor or ligand structure";
+      molecularViewerPlaceholder.querySelector("span:last-child").textContent =
+        "Choose an original, prepared or Step 03 structure from the selector above.";
+      setMolecularViewerStatus("Choose a structure to display");
+      return;
+    }
+    const choiceLabel = molecularViewerSource.selectedOptions[0]?.textContent || choice;
+    setMolecularViewerStatus("Loading " + choiceLabel + "…", "loading");
+    molecularViewerNote.textContent =
+      "The original ligand is displayed with its own file coordinates. It is not automatically moved into the protein's binding site.";
+    try {
+      const sources = await resolveMolecularViewerSources(choice);
+      if (requestId !== molecularViewerRequestId) return;
+      const sourceKeys = sources.map(source => source.key);
+      const canPreserveView = molecularViewerLastChoice === choice &&
+        molecularViewerLastSourceKeys.length === sourceKeys.length &&
+        sourceKeys.every((key, index) => key === molecularViewerLastSourceKeys[index]);
+      const previousView = canPreserveView ? molecularViewer.getView() : null;
+      molecularViewer.clear();
+      sources.forEach(source => {
+        const model = molecularViewer.addModel(source.data, source.format);
+        if (source.kind === "protein") {
+          const proteinStyle = molecularViewerProteinStyle.value;
+          if (proteinStyle === "stick") {
+            model.setStyle({}, { stick: { color: "#2f8a43", radius: 0.14 } });
+          } else if (proteinStyle === "line") {
+            model.setStyle({}, { line: { color: "#2f8a43" } });
+          } else {
+            model.setStyle({}, { cartoon: { color: "#2f8a43" } });
+          }
+        } else {
+          model.setStyle({}, {
+            stick: { color: "#c27a42", radius: 0.22 },
+            sphere: { color: "#c27a42", scale: 0.22 }
+          });
+        }
+      });
+
+      let boxShown = false;
+      if (choice === "docking-complex") boxShown = addMolecularSearchBox();
+      if (previousView) {
+        molecularViewer.setView(previousView);
+      } else {
+        molecularViewer.zoomTo();
+      }
+      molecularViewer.render();
+      molecularViewerLastChoice = choice;
+      molecularViewerLastSourceKeys = sourceKeys;
+      molecularViewerPlaceholder.hidden = true;
+      molecularViewerPanel.dataset.state = "loaded";
+      const names = sources.map(source => source.label).join(" + ");
+      setMolecularViewerStatus(
+        names + (boxShown ? " · Vina box shown" : "") + " · drag to rotate, scroll to zoom",
+        "success"
+      );
+      molecularViewerNote.textContent = choice === "original-ligand"
+        ? "Original ligand coordinates are shown as supplied. They are not automatically aligned to the protein's binding site."
+        : choice === "original-complex"
+          ? "The original protein and ligand are shown together using their source-file coordinates. This viewer does not translate, rotate or align either file; confirm they share the same coordinate frame before interpreting the ligand position."
+          : choice === "docking-complex"
+            ? "The exact Step 03 receptor and ligand coordinates are shown with the Vina box. The viewer does not translate or align files; verify that both PDBQT files use the same coordinate frame before interpreting their placement."
+            : "Original and prepared structures are shown using their stored coordinates. Separate files are not automatically aligned to one another.";
+      requestAnimationFrame(() => {
+        if (molecularViewerReady) molecularViewer.resize();
+      });
+    } catch (error) {
+      if (requestId !== molecularViewerRequestId) return;
+      molecularViewer.clear();
+      molecularViewer.render();
+      molecularViewerLastChoice = null;
+      molecularViewerLastSourceKeys = [];
+      molecularViewerPanel.dataset.state = "error";
+      molecularViewerPlaceholder.hidden = false;
+      molecularViewerPlaceholder.querySelector("strong").textContent = "Structure could not be displayed";
+      molecularViewerPlaceholder.querySelector("span:last-child").textContent = error.message;
+      setMolecularViewerStatus(error.message, "error");
+      molecularViewerNote.textContent =
+        "No structure was changed or uploaded by the viewer. Choose another available structure or check that the selected file contains supported molecular coordinates.";
+    }
+  };
+
+  const scheduleMolecularViewerRefresh = () => {
+    if (molecularViewerRefreshTimer !== null) window.clearTimeout(molecularViewerRefreshTimer);
+    molecularViewerRefreshTimer = window.setTimeout(() => {
+      molecularViewerRefreshTimer = null;
+      renderMolecularViewer();
+    }, 140);
+  };
+
+  molecularViewerSource.addEventListener("change", scheduleMolecularViewerRefresh);
+  molecularViewerProteinStyle.addEventListener("change", scheduleMolecularViewerRefresh);
+  molecularViewerShowBox.addEventListener("change", scheduleMolecularViewerRefresh);
+  molecularViewerFit.addEventListener("click", () => {
+    if (!molecularViewerReady || !molecularViewer) return;
+    molecularViewer.zoomTo();
+    molecularViewer.render();
+  });
+  molecularViewerZoomIn.addEventListener("click", () => {
+    if (!molecularViewerReady || !molecularViewer) return;
+    molecularViewer.zoom(1.25, 160);
+    molecularViewer.render();
+  });
+  molecularViewerZoomOut.addEventListener("click", () => {
+    if (!molecularViewerReady || !molecularViewer) return;
+    molecularViewer.zoom(0.8, 160);
+    molecularViewer.render();
+  });
+  molecularViewerRotateLeft.addEventListener("click", () => {
+    if (!molecularViewerReady || !molecularViewer) return;
+    molecularViewer.rotate(-90, "y", 180);
+    molecularViewer.render();
+  });
+  molecularViewerRotateRight.addEventListener("click", () => {
+    if (!molecularViewerReady || !molecularViewer) return;
+    molecularViewer.rotate(90, "y", 180);
+    molecularViewer.render();
+  });
+
+  initializeMolecularViewer();
+  updateMolecularViewerAvailability();
+  scheduleMolecularViewerRefresh();
 
   const validateDockingBoxAgainstReceptor = async (receptorFile, settings) => {
     const extent = await ensureDockingReceptorGeometry(receptorFile);
@@ -3410,8 +3616,6 @@
       }
     }
   };
-
-  updateDockingBoxReview();
 
   const collectSettings = () => {
     const settings = {
@@ -3564,7 +3768,8 @@
       dockingCleanupButton.hidden = true;
       setFormDisabled(false);
       dockingForm.reset();
-      loadDockingReceptorGeometry(null);
+      updateMolecularViewerAvailability();
+      scheduleMolecularViewerRefresh();
       $("docking-receptor-filename").textContent = "No file selected";
       $("docking-ligand-filename").textContent = "No file selected";
       $("docking-receptor-filename").classList.remove("has-file");

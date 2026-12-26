@@ -146,29 +146,62 @@ if (!/Cache-bust Dock page assets for this commit/.test(pagesWorkflow) ||
 }
 
 
-const requiredBoxReviewIds = [
-  "docking-box-review",
-  "docking-box-review-status",
-  "docking-box-review-plot",
-  "docking-receptor-range-x",
-  "docking-receptor-range-y",
-  "docking-receptor-range-z",
-  "docking-box-range-x",
-  "docking-box-range-y",
-  "docking-box-range-z",
-  "docking-box-review-atoms-inside",
-  "docking-box-review-nearest"
+const requiredMolecularViewerIds = [
+  "docking-molecular-review",
+  "docking-molecular-review-status",
+  "docking-molecular-source",
+  "docking-molecular-protein-style",
+  "docking-molecular-show-box",
+  "docking-molecule-canvas",
+  "docking-molecule-placeholder",
+  "docking-molecular-fit",
+  "docking-molecular-zoom-in",
+  "docking-molecular-zoom-out",
+  "docking-molecular-rotate-left",
+  "docking-molecular-rotate-right",
+  "docking-molecular-viewer-note"
 ];
-const missingBoxReviewIds = requiredBoxReviewIds.filter(id => !html.includes('id="' + id + '"'));
-if (missingBoxReviewIds.length) {
-  console.error("Docking-box review UI elements are missing:");
-  for (const id of missingBoxReviewIds) console.error(" - #" + id);
+const missingMolecularViewerIds = requiredMolecularViewerIds.filter(id => !html.includes('id="' + id + '"'));
+if (missingMolecularViewerIds.length) {
+  console.error("Interactive molecular-viewer UI elements are missing:");
+  for (const id of missingMolecularViewerIds) console.error(" - #" + id);
   process.exitCode = 1;
 }
-if (!/const readPdbqtCoordinateGeometry = async/.test(source) ||
-    !/const renderDockingBoxProjection =/.test(source) ||
-    !/const updateDockingBoxReview =/.test(source)) {
-  console.error("Docking-box review must be driven by receptor PDBQT coordinates and live box values.");
+for (const [label, pattern] of [
+  ["3Dmol viewer initialization", /const initializeMolecularViewer =/],
+  ["structure-source resolution", /const resolveMolecularViewerSources =/],
+  ["live molecular viewer refresh", /const scheduleMolecularViewerRefresh =/],
+  ["3Dmol model loading", /molecularViewer\.addModel\(/],
+  ["Vina search-box overlay", /molecularViewer\.addBox\(/]
+]) {
+  if (!pattern.test(source)) {
+    console.error("Missing interactive molecular-viewer behavior: " + label);
+    process.exitCode = 1;
+  }
+}
+if (!html.includes("3dmol@2.5.5/build/3Dmol-min.js")) {
+  console.error("The interactive molecular viewer must load the pinned 3Dmol.js 2.5.5 release.");
+  process.exitCode = 1;
+}
+if (!html.includes('option value="original-complex" disabled>Original protein + ligand · as supplied')) {
+  console.error("The molecular viewer must expose a separate original protein + ligand view mode.");
+  process.exitCode = 1;
+}
+if (!/if \(choice === "original-complex"\)/.test(source) ||
+    !/viewer does not translate, rotate or align either file/.test(source)) {
+  console.error("The original protein + ligand view must preserve source coordinates and warn against assumed alignment.");
+  process.exitCode = 1;
+}
+if (html.includes('id="docking-box-review-plot"') ||
+    source.includes("renderDockingBoxProjection") ||
+    stylesheet.includes(".docking-box-review")) {
+  console.error("The previous static SVG docking-box preview must be removed.");
+  process.exitCode = 1;
+}
+if (!stylesheet.includes(".docking-molecular-review") ||
+    !stylesheet.includes(".docking-molecular-viewer") ||
+    !stylesheet.includes(".docking-molecular-viewer-controls")) {
+  console.error("Interactive molecular-viewer styling is missing.");
   process.exitCode = 1;
 }
 

@@ -107,6 +107,29 @@ not a Vina affinity or experimental binding probability. Results and CSV/log
 artifacts are stored and processed locally. Blind docking, overlapping
 whole-protein search regions and co-crystal-ligand mapping remain future work.
 
+### Interactive molecular structure viewer (Dock 0.7.5)
+
+Step 03 includes an embedded 3D molecular viewer powered by the pinned
+3Dmol.js 2.5.5 browser library. Drag with the primary mouse button to rotate,
+use the mouse wheel to zoom, or use one-finger rotation and pinch zoom on
+touchscreens. The viewer also provides fit, zoom and quarter-turn controls.
+
+The structure selector can show the original protein, original ligand,
+original protein and ligand together as supplied, prepared receptor/ligand
+outputs, or the selected Step 03 receptor and ligand PDBQT files. The Step 03
+pair view can overlay the current Vina search box.
+
+The viewer preserves the coordinates in the selected files. It does not
+translate, rotate or automatically align separate receptor and ligand
+structures. Before interpreting a combined view, confirm that both files use
+the same coordinate frame. The original ligand view is available independently
+so it can be inspected even when it has not been placed in the protein pocket.
+
+The pinned 3Dmol.js script is downloaded by the browser from jsDelivr. Molecular
+structure contents are read and rendered in the browser; they are not sent to
+the CDN. Docking and structure-preparation files continue to be sent only to the
+paired local BioToolsKit Dock service at 127.0.0.1.
+
 ### Structure file inputs
 
 The upload controls use BioToolsKit's Montserrat typography and display the
