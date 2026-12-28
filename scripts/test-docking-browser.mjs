@@ -309,12 +309,34 @@ window.$3Dmol = {
     ""
   ].join("\n");
 
+  const values = {
+    "docking-center-x": "1501", "docking-center-y": "1502", "docking-center-z": "1503",
+    "docking-size-x": "15", "docking-size-y": "15", "docking-size-z": "15"
+  };
+  for (const [id, value] of Object.entries(values)) await page.locator("#" + id).fill(value);
+
   await page.locator("#preparation-receptor-file").setInputFiles({
     name: "original_protein.pdb", mimeType: "chemical/x-pdb", buffer: Buffer.from(originalProtein)
   });
   await page.locator("#preparation-ligand-file").setInputFiles({
     name: "original_ligand.sdf", mimeType: "chemical/x-mdl-sdfile", buffer: Buffer.from(originalLigand)
   });
+  await page.waitForFunction(() => {
+    const viewer = window.__bt3dm?.viewers?.[0];
+    return viewer && viewer.state.models.length === 2 &&
+      viewer.state.models.some(model => model.format === "pdb") &&
+      viewer.state.models.some(model => model.format === "sdf") &&
+      viewer.state.boxes.length === 1 && viewer.state.lines.length === 12;
+  });
+  assert.equal(await sourceSelect.inputValue(), "auto",
+    "Auto should combine the original Step 02 protein and ligand when prepared outputs are not ready.");
+  assert.equal(
+    await page.locator("#docking-molecular-review-status").getAttribute("data-state"),
+    "success"
+  );
+  assert.match(await page.locator("#docking-molecular-review-status").innerText(), /Vina box shown/i,
+    "the grid box should appear automatically with a complete Step 03 box.");
+
   const conformerSeedLabel = page.locator('label[for="preparation-ligand-seed"]');
   const meekoChargeLabel = page.locator('label[for="preparation-ligand-charge-model"]');
   for (const property of ["fontFamily", "fontSize", "fontWeight", "lineHeight"]) {
@@ -448,11 +470,6 @@ window.$3Dmol = {
     name: "ligand.pdbqt", mimeType: "text/plain", buffer: Buffer.from(atom)
   });
 
-  const values = {
-    "docking-center-x": "1501", "docking-center-y": "1502", "docking-center-z": "1503",
-    "docking-size-x": "15", "docking-size-y": "15", "docking-size-z": "15"
-  };
-  for (const [id, value] of Object.entries(values)) await page.locator("#" + id).fill(value);
   await sourceSelect.selectOption("docking-complex");
   await page.waitForFunction(() => {
     const viewer = window.__bt3dm?.viewers?.[0];
