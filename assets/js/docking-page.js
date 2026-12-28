@@ -3377,11 +3377,14 @@
     const dockingReceptor = getInputStructureFile($("docking-receptor-file"), "receptor");
     const dockingLigand = getInputStructureFile($("docking-ligand-file"), "ligand");
     if (molecularViewerReferencePdb.files && molecularViewerReferencePdb.files[0]) return "reference-pdb";
-    if (dockingReceptor && dockingLigand) return "docking-complex";
-    if (originalLigand) return "original-ligand";
-    if (originalReceptor) return "original-receptor";
+    // Prefer the chemically informative prepared ligand SDF alongside the
+    // prepared receptor PDBQT. PDBQT ligand connectivity is often inferred.
+    if (hasPreparedMolecularFile("receptor") && hasPreparedMolecularFile("ligand")) return "prepared-complex";
     if (hasPreparedMolecularFile("ligand")) return "prepared-ligand";
     if (hasPreparedMolecularFile("receptor")) return "prepared-receptor";
+    if (originalLigand) return "original-ligand";
+    if (originalReceptor) return "original-receptor";
+    if (dockingReceptor && dockingLigand) return "docking-complex";
     if (dockingLigand) return "docking-ligand";
     if (dockingReceptor) return "docking-receptor";
     return "auto";
@@ -3433,6 +3436,15 @@
     }
     if (choice === "prepared-receptor") {
       return [await preparedFile("receptor", "prepared_receptor.pdbqt")];
+    }
+    if (choice === "prepared-complex") {
+      const receptor = await preparedFile("receptor", "prepared_receptor.pdbqt");
+      const record = preparationRecords.ligand;
+      const ligandName = record?.files?.includes("prepared_ligand.normalized.sdf")
+        ? "prepared_ligand.normalized.sdf"
+        : "prepared_ligand.pdbqt";
+      const ligand = await preparedFile("ligand", ligandName);
+      return [receptor, ligand];
     }
     if (choice === "prepared-ligand") {
       const record = preparationRecords.ligand;
