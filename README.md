@@ -17,7 +17,7 @@ constitute complete, fully validated scientific preparation.
 
 ### Windows setup and update commands
 
-The setup panel provides a single PowerShell command for first-time Windows 10/11 installation. It installs Python 3.11 when needed, downloads the current backend source ZIP, creates the virtual environment, installs chemistry dependencies and verifies AutoDock Vina. Git is not required. The separate update command is for existing installations; close the Dock process before running it.
+The setup panel provides two short CMD commands for first-time Windows 10/11 installation. The first downloads the PowerShell installer; the second runs it. The installer installs Python 3.11 when needed, downloads the current backend source ZIP, creates the virtual environment, installs chemistry dependencies and verifies AutoDock Vina. Git is not required. The separate update command is for existing installations; close the Dock process before running it.
 
 
 
