@@ -3306,6 +3306,7 @@
       "reference-pdb": Boolean(molecularViewerReferencePdb.files && molecularViewerReferencePdb.files[0]),
       "prepared-receptor": hasPreparedMolecularFile("receptor"),
       "prepared-ligand": hasPreparedMolecularFile("ligand"),
+      "prepared-complex": hasPreparedMolecularFile("receptor") && hasPreparedMolecularFile("ligand"),
       "docking-complex": Boolean(dockingReceptor && dockingLigand),
       "docking-receptor": Boolean(dockingReceptor),
       "docking-ligand": Boolean(dockingLigand)
@@ -3319,6 +3320,7 @@
       "reference-pdb": "Upload an original complex PDB or mmCIF in the visualization-only reference row first.",
       "prepared-receptor": "Complete receptor preparation in Step 02 first.",
       "prepared-ligand": "Complete ligand preparation in Step 02 first.",
+      "prepared-complex": "Complete both receptor and ligand preparation in Step 02 first.",
       "docking-complex": "Choose both receptor and ligand PDBQT files in Step 03 first.",
       "docking-receptor": "Choose a receptor PDBQT file in Step 03 first.",
       "docking-ligand": "Choose a ligand PDBQT file in Step 03 first."
