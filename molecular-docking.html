@@ -68,7 +68,7 @@
           <div class="docking-setup-content">
             <div class="docking-setup-intro docking-first-install-note">
               <strong>First-time installation — run this once for your computer</strong>
-              <p>Choose your operating system below. The installation commands clone BioToolsKit Dock, create its environment, install the chemistry dependencies and verify AutoDock Vina. You do not need to repeat these steps every time you use the website.</p>
+              <p>Choose your operating system below. On Windows, you can install or update BioToolsKit Dock directly from a GitHub ZIP — Git is not required. Linux and macOS currently use Git with Conda/Miniforge. First-time installation creates the environment, installs the chemistry dependencies and verifies AutoDock Vina.</p>
             </div>
 
             <details class="docking-platform-details" open>
@@ -88,7 +88,24 @@ biotoolskit-dock --version
 biotoolskit-dock check --chemistry</code></pre>
                 <div class="docking-setup-actions">
                   <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Python install command</button>
-                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">First install Python. Then copy the download/setup block above separately.</span>
+                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">First install Python, then copy the download/setup block.</span>
+                </div>
+                <div class="docking-setup-actions">
+                  <button class="button button-quiet" type="button" data-copy-source="windows-install-download-command-text" data-copy-status="windows-install-download-copy-status">Copy Download &amp; Setup Commands</button>
+                  <span class="docking-setup-copy-status" id="windows-install-download-copy-status" role="status" aria-live="polite">Run this after Python installation in a new CMD window.</span>
+                </div>
+
+                <div class="docking-serve-block">
+                  <div class="docking-setup-intro">
+                    <strong>Update an existing installation</strong>
+                    <p>Use this when your installed CLI reports an older version. Close the running Dock service first; the updater downloads the latest source, preserves your existing virtual environment, reinstalls the package and prints the updated version. Git is not required.</p>
+                  </div>
+                  <pre class="docking-command-block"><code id="windows-update-command-text">cd /d %USERPROFILE%\\biotoolskit-dock
+call update_windows.bat</code></pre>
+                  <div class="docking-setup-actions">
+                    <button class="button button-quiet" type="button" data-copy-source="windows-update-command-text" data-copy-status="windows-update-copy-status">Copy Windows Update Commands</button>
+                    <span class="docking-setup-copy-status" id="windows-update-copy-status" role="status" aria-live="polite">This updates an existing Windows installation to the latest main version.</span>
+                  </div>
                 </div>
 
                 <div class="docking-serve-block">
@@ -870,6 +887,6 @@ biotoolskit-dock check --pocket</code></pre>
 
   <script src="assets/js/main.js?v=docking-page-version-052"></script>
   <script src="https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js"></script>
-  <script src="assets/js/docking-page.js?v=dock082-conformer-label-20261226"></script>
+  <script src="assets/js/docking-page.js?v=dock082-prepared-complex-20261228"></script>
 </body>
 </html>
