@@ -75,17 +75,20 @@
               <summary>Windows · Command Prompt (CMD)</summary>
               <div class="docking-platform-content">
                 <div class="docking-setup-intro">
-                  <p>Requires Git and 64-bit Python 3.11 with the Windows Python Launcher. Run in CMD, not PowerShell. The setup script installs RDKit, Meeko and the managed AutoDock Vina 1.2.7 executable.</p>
+                  <p>Designed for a new Windows 10/11 laptop. Git is not required. The first block installs Python 3.11 with Windows Package Manager; after opening a new CMD window, the second block downloads the Dock source directly from GitHub and runs the setup script.</p>
                 </div>
-                <pre class="docking-command-block"><code id="windows-install-command-text">cd /d %USERPROFILE%
-git clone https://github.com/BioToolsKit/biotoolskit-dock.git biotoolskit-dock
+                <pre class="docking-command-block"><code id="windows-install-command-text">winget install --id Python.Python.3.11 --exact --scope user
+</code></pre>
+                <p><strong>After installation, close CMD, open a new Command Prompt, then run:</strong></p>
+                <pre class="docking-command-block"><code id="windows-install-download-command-text">cd /d %USERPROFILE%
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$zip=Join-Path $env:TEMP 'biotoolskit-dock-main.zip'; $dest=Join-Path $env:USERPROFILE 'biotoolskit-dock'; Invoke-WebRequest 'https://codeload.github.com/BioToolsKit/biotoolskit-dock/zip/refs/heads/main' -OutFile $zip; if (Test-Path $dest) { throw 'The folder biotoolskit-dock already exists. Rename or move it before installing.' }; Expand-Archive -LiteralPath $zip -DestinationPath $env:TEMP -Force; Move-Item (Join-Path $env:TEMP 'biotoolskit-dock-main') $dest; Remove-Item $zip -Force"
 cd /d %USERPROFILE%\biotoolskit-dock
 call setup_windows.bat
 biotoolskit-dock --version
 biotoolskit-dock check --chemistry</code></pre>
                 <div class="docking-setup-actions">
-                  <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Windows install commands</button>
-                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Run once, after installing Git and Python 3.11.</span>
+                  <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Python install command</button>
+                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">First install Python. Then copy the download/setup block above separately.</span>
                 </div>
 
                 <div class="docking-serve-block">
@@ -686,6 +689,7 @@ biotoolskit-dock check --pocket</code></pre>
                 <option value="original-complex">Original protein + ligand · as supplied</option>
                 <option value="reference-pdb">Reference PDB complex · viewer only</option>
                 <option value="prepared-receptor">Prepared protein · PDBQT</option>
+                <option value="prepared-complex">Prepared protein + ligand · PDBQT + SDF</option>
                 <option value="prepared-ligand">Prepared ligand · SDF / PDBQT</option>
                 <option value="docking-complex">Receptor + ligand PDBQT · Step 03</option>
                 <option value="docking-receptor">Docking receptor · PDBQT</option>
