@@ -239,6 +239,14 @@ if (!/if \(choice === "original-complex"\)/.test(source) ||
   console.error("The molecular viewer must preserve reference coordinates, colour ligand atoms by element, and use the dark viewer palette.");
   process.exitCode = 1;
 }
+if (!/if \(hasPreparedMolecularFile\("receptor"\) && hasPreparedMolecularFile\("ligand"\)\) return "prepared-complex"/.test(source) ||
+    !/if \(originalReceptor && originalLigand\) return "original-complex"/.test(source) ||
+    !/const boxShown = addMolecularSearchBox\(\)/.test(source) ||
+    !/const getMolecularViewerFitZoomFactor =/.test(source) ||
+    !/sizes\.some\(value => value < MIN_DOCKING_BOX_SIZE \|\| value > MAX_DOCKING_BOX_SIZE\)/.test(source)) {
+  console.error("Automatic viewer mode must show a complete protein-ligand pair and draw the Vina box for every source when all six valid box values are supplied.");
+  process.exitCode = 1;
+}
 if (!html.includes("GUIDED PREPARATION · DOCK 0.8.2") ||
     !/styles\.css\?v=dock082-[a-z0-9-]+/.test(html) ||
     !/docking-page\.js\?v=dock082-[a-z0-9-]+/.test(html)) {
