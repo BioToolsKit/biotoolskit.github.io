@@ -238,6 +238,7 @@ window.$3Dmol = {
   await page.goto("http://127.0.0.1:" + port + "/molecular-docking.html");
   const viewerToggle = page.locator("#docking-molecular-viewer-toggle");
   const viewerPanel = page.locator("#docking-molecular-review");
+  const sourceSelect = page.locator("#docking-molecular-source");
   assert.equal(await viewerPanel.isHidden(), true, "the molecular viewer should be collapsed on initial load");
   assert.equal(await viewerToggle.getAttribute("aria-expanded"), "false");
   assert.equal(await viewerToggle.isDisabled(), true, "the Step 03 viewer toggle follows the Dock form's local-runner connection state");
@@ -349,7 +350,6 @@ window.$3Dmol = {
   assert.ok(Math.abs(conformerControlTop - chargeModelControlTop) <= 1,
     "Conformer seed and Meeko charge model controls must share the same top alignment.");
 
-  const sourceSelect = page.locator("#docking-molecular-source");
   assert.equal(await sourceSelect.locator('option[value="original-receptor"]').isDisabled(), false);
   assert.equal(await sourceSelect.locator('option[value="original-ligand"]').isDisabled(), false);
 
