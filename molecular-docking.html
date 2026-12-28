@@ -75,30 +75,17 @@
               <summary>Windows · Command Prompt (CMD)</summary>
               <div class="docking-platform-content">
                 <div class="docking-setup-intro">
-                  <p>Designed for a new Windows 10/11 laptop. Git is not required. The first block installs Python 3.11 with Windows Package Manager; after opening a new CMD window, the second block downloads the Dock source directly from GitHub and runs the setup script.</p>
+                  <p>One command installs Python 3.11 if needed, downloads BioToolsKit Dock, sets up the chemistry dependencies and verifies AutoDock Vina. Git is not required.</p>
                 </div>
-                <pre class="docking-command-block"><code id="windows-install-command-text">winget install --id Python.Python.3.11 --exact --scope user
-</code></pre>
-                <p><strong>After installation, close CMD, open a new Command Prompt, then run:</strong></p>
-                <pre class="docking-command-block"><code id="windows-install-download-command-text">cd /d %USERPROFILE%
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$zip=Join-Path $env:TEMP 'biotoolskit-dock-main.zip'; $dest=Join-Path $env:USERPROFILE 'biotoolskit-dock'; Invoke-WebRequest 'https://codeload.github.com/BioToolsKit/biotoolskit-dock/zip/refs/heads/main' -OutFile $zip; if (Test-Path $dest) { throw 'The folder biotoolskit-dock already exists. Rename or move it before installing.' }; Expand-Archive -LiteralPath $zip -DestinationPath $env:TEMP -Force; Move-Item (Join-Path $env:TEMP 'biotoolskit-dock-main') $dest; Remove-Item $zip -Force"
-cd /d %USERPROFILE%\biotoolskit-dock
-call setup_windows.bat
-biotoolskit-dock --version
-biotoolskit-dock check --chemistry</code></pre>
+                <pre class="docking-command-block"><code id="windows-install-command-text">powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; iex (iwr -UseBasicParsing 'https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/install_windows.ps1').Content"</code></pre>
                 <div class="docking-setup-actions">
-                  <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Python install command</button>
-                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">First install Python, then copy the download/setup block.</span>
-                </div>
-                <div class="docking-setup-actions">
-                  <button class="button button-quiet" type="button" data-copy-source="windows-install-download-command-text" data-copy-status="windows-install-download-copy-status">Copy Download &amp; Setup Commands</button>
-                  <span class="docking-setup-copy-status" id="windows-install-download-copy-status" role="status" aria-live="polite">Run this after Python installation in a new CMD window.</span>
+                  <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Windows Installation Command</button>
+                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Run once in Command Prompt. Python, BioToolsKit Dock and chemistry checks are handled automatically.</span>
                 </div>
 
                 <div class="docking-serve-block">
                   <div class="docking-setup-intro">
                     <strong>Update an existing installation</strong>
-                    <p>Use this when your installed CLI reports an older version. Close the running Dock service first. This bootstrap downloads the updater into older folders that do not have it yet; the updater then fetches the latest source, preserves your existing virtual environment, reinstalls the package and prints the updated version. Git is not required.</p>
                   </div>
                   <pre class="docking-command-block"><code id="windows-update-command-text">cd /d %USERPROFILE%\biotoolskit-dock
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; New-Item -ItemType Directory -Path 'scripts' -Force | Out-Null; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/update_windows.bat' -OutFile 'update_windows.bat'; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/scripts/update_windows.ps1' -OutFile 'scripts\update_windows.ps1'"
