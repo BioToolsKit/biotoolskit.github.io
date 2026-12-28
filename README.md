@@ -11,13 +11,13 @@ settings, job progress, results, downloads and cleanup. It uses inline
 sections rather than nested modal pop-ups.
 
 The page provides **guided local structure preparation** for PDB/mmCIF/SDF/MOL2/isolated PDB-ligand/SMILES
-inputs, optional local P2Rank pocket discovery, and AutoDock Vina execution.
+inputs, optional local P2Rank pocket discovery, and AutoDock Vina execution. The synchronized current BioToolsKit Dock release is **0.8.2**; the connected local runner's actual installed version is shown by the connection status.
 The current receptor and ligand conversion steps are preliminary: they do not
 constitute complete, fully validated scientific preparation.
 
-### Windows setup commands
+### Windows setup and update commands
 
-The setup panel near the top of the page provides separate first-time installation and service-start commands for Windows, Linux and macOS. Run the installation block once per computer. Use the separate `biotoolskit-dock serve` block whenever you start the local service again; it prints the local pairing URL and one-time code. If the same Dock process is still running and the browser has its saved session, use **Connect / Verify runner** without reinstalling or requesting a new code.
+The setup panel near the top of the page provides a Git-free first-time installation path for Windows 10/11, plus a Git-free updater for existing Windows installations. Run the installation block once per computer. To update an older local version, close the running Dock service, open CMD in `%USERPROFILE%\\biotoolskit-dock`, and run `call update_windows.bat`. The updater downloads the latest `main` source ZIP, preserves `.venv`, reinstalls the package and verifies AutoDock Vina. Use the separate `biotoolskit-dock serve` block whenever you start the local service again; it prints the local pairing URL and one-time code. If the same Dock process is still running and the browser has its saved session, use **Connect / Verify runner** without reinstalling or requesting a new code.
 
 The new `biotoolskit-dock` command is the preferred CLI. `biotoolskit-runner` remains available as a compatibility alias for existing scripts. The canonical backend repository is `BioToolsKit/biotoolskit-dock`. Existing clones continue to work through GitHub's rename redirect; new installations should use the renamed repository URL.
 
