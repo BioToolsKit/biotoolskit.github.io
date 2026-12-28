@@ -75,12 +75,13 @@
               <summary>Windows · Command Prompt (CMD)</summary>
               <div class="docking-platform-content">
                 <div class="docking-setup-intro">
-                  <p>One command installs Python 3.11 if needed, downloads BioToolsKit Dock, sets up the chemistry dependencies and verifies AutoDock Vina. Git is not required.</p>
+                  <p>Run these two short commands in Command Prompt. The first downloads the installer; the second runs it. Python 3.11, BioToolsKit Dock, chemistry dependencies and AutoDock Vina are handled automatically. Git is not required.</p>
                 </div>
-                <pre class="docking-command-block"><code id="windows-install-command-text">powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; iex (iwr -UseBasicParsing 'https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/install_windows.ps1').Content"</code></pre>
+                <pre class="docking-command-block"><code id="windows-install-command-text">curl.exe -fL "https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/install_windows.ps1" -o "%TEMP%\\biotoolskit-install.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\\biotoolskit-install.ps1"</code></pre>
                 <div class="docking-setup-actions">
-                  <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Windows Installation Command</button>
-                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Run once in Command Prompt. Python, BioToolsKit Dock and chemistry checks are handled automatically.</span>
+                  <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Windows Installation Commands</button>
+                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Run both lines in Command Prompt, in order.</span>
                 </div>
 
                 <div class="docking-serve-block">
@@ -675,7 +676,7 @@ biotoolskit-dock check --pocket</code></pre>
                   <span class="docking-molecular-viewer-toggle-icon" aria-hidden="true">◎</span>
                   <span id="docking-molecular-viewer-toggle-label">Open 3D structure viewer</span>
                 </button>
-                <span class="docking-molecular-viewer-toggle-hint">Open to inspect the protein, ligand and live Vina box while editing the coordinates above.</span>
+                <span class="docking-molecular-viewer-toggle-hint">Automatically displays the available protein and ligand; the Vina box appears when all six box fields above are complete.</span>
               </div>
               <section class="docking-molecular-review" id="docking-molecular-review" aria-labelledby="docking-molecular-review-title" hidden>
           <div class="docking-molecular-review-head">
@@ -733,8 +734,8 @@ biotoolskit-dock check --pocket</code></pre>
             <div class="docking-molecular-viewer" id="docking-molecule-canvas" role="img" aria-label="Interactive three-dimensional molecular structure viewer">
               <div class="docking-molecular-viewer-placeholder" id="docking-molecule-placeholder">
                 <span class="docking-molecular-placeholder-mark" aria-hidden="true">✦</span>
-                <strong>Select or upload a receptor or ligand structure</strong>
-                <span>Original PDB, mmCIF, SDF, MOL2 and docking PDBQT files are supported.</span>
+                <strong>Protein and ligand will appear here automatically</strong>
+                <span>Add both structures in Step 02 or choose prepared outputs. Complete the six box fields to display the Vina grid.</span>
               </div>
             </div>
             <div class="docking-molecular-viewer-controls" aria-label="Molecular viewer controls">
