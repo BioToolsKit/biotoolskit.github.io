@@ -103,6 +103,7 @@ biotoolskit-dock check --chemistry</code></pre>
                   <pre class="docking-command-block"><code id="windows-update-command-text">cd /d %USERPROFILE%\biotoolskit-dock
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; New-Item -ItemType Directory -Path 'scripts' -Force | Out-Null; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/update_windows.bat' -OutFile 'update_windows.bat'; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/scripts/update_windows.ps1' -OutFile 'scripts\update_windows.ps1'"
 call update_windows.bat
+call .venv\Scripts\activate.bat
 biotoolskit-dock --version</code></pre>
                   <div class="docking-setup-actions">
                     <button class="button button-quiet" type="button" data-copy-source="windows-update-command-text" data-copy-status="windows-update-copy-status">Copy Windows Update Commands</button>
