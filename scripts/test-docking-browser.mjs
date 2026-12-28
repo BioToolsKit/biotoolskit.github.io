@@ -354,11 +354,12 @@ window.$3Dmol = {
   assert.equal(await sourceSelect.locator('option[value="original-ligand"]').isDisabled(), false);
 
   await sourceSelect.selectOption("original-ligand");
-  await page.waitForFunction(() =>
-    window.__bt3dm?.viewers?.[0]?.state.models.some(model =>
+  await page.waitForFunction(() => {
+    const models = window.__bt3dm?.viewers?.[0]?.state.models || [];
+    return models.length === 1 && models.some(model =>
       model.format === "sdf" && model.data.includes("Original ligand")
-    )
-  );
+    );
+  });
   assert.equal(await page.locator("#docking-molecular-review-status").getAttribute("data-state"), "success");
   assert.match(await page.locator("#docking-molecular-viewer-note").innerText(), /not automatically aligned/i);
   await sourceSelect.selectOption("original-complex");
