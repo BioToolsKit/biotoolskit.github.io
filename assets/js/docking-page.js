@@ -3379,14 +3379,17 @@
     const dockingReceptor = getInputStructureFile($("docking-receptor-file"), "receptor");
     const dockingLigand = getInputStructureFile($("docking-ligand-file"), "ligand");
     if (molecularViewerReferencePdb.files && molecularViewerReferencePdb.files[0]) return "reference-pdb";
-    // Prefer the chemically informative prepared ligand SDF alongside the
-    // prepared receptor PDBQT. PDBQT ligand connectivity is often inferred.
+
+    // Prefer the prepared receptor PDBQT with its normalized ligand SDF.
+    // If preparation is not complete, show both original Step 02 files together
+    // rather than silently displaying only one half of the complex.
     if (hasPreparedMolecularFile("receptor") && hasPreparedMolecularFile("ligand")) return "prepared-complex";
+    if (originalReceptor && originalLigand) return "original-complex";
+    if (dockingReceptor && dockingLigand) return "docking-complex";
     if (hasPreparedMolecularFile("ligand")) return "prepared-ligand";
     if (hasPreparedMolecularFile("receptor")) return "prepared-receptor";
     if (originalLigand) return "original-ligand";
     if (originalReceptor) return "original-receptor";
-    if (dockingReceptor && dockingLigand) return "docking-complex";
     if (dockingLigand) return "docking-ligand";
     if (dockingReceptor) return "docking-receptor";
     return "auto";
@@ -3474,13 +3477,31 @@
     throw new Error("Select an available molecular structure to view.");
   };
 
+  const getMolecularSearchBoxValues = () => dockingBoxFieldIds.map(id => {
+    const value = $(id).value.trim();
+    return value === "" ? NaN : Number(value);
+  });
+
+  const getMolecularViewerFitZoomFactor = () => {
+    const values = getMolecularSearchBoxValues();
+    const sizes = values.slice(3);
+    if (!molecularViewerShowBox.checked ||
+        !values.every(Number.isFinite) ||
+        sizes.some(value => value < MIN_DOCKING_BOX_SIZE || value > MAX_DOCKING_BOX_SIZE)) {
+      return 0.88;
+    }
+
+    // Zoom out far enough for the Vina search box to remain inside the view,
+    // while retaining the ligand-pocket camera focus.
+    const largestDimension = Math.max(...sizes);
+    return Math.max(0.34, Math.min(0.82, 16 / largestDimension));
+  };
+
   const addMolecularSearchBox = () => {
     if (!molecularViewerShowBox.checked) return false;
-    const values = dockingBoxFieldIds.map(id => {
-      const value = $(id).value.trim();
-      return value === "" ? NaN : Number(value);
-    });
-    if (!values.every(Number.isFinite) || values.slice(3).some(value => value <= 0)) return false;
+    const values = getMolecularSearchBoxValues();
+    if (!values.every(Number.isFinite) ||
+        values.slice(3).some(value => value < MIN_DOCKING_BOX_SIZE || value > MAX_DOCKING_BOX_SIZE)) return false;
 
     const [centerX, centerY, centerZ, sizeX, sizeY, sizeZ] = values;
     const halfX = sizeX / 2, halfY = sizeY / 2, halfZ = sizeZ / 2;
@@ -3637,7 +3658,7 @@
   const fitMolecularViewerToLigand = () => {
     if (!molecularViewerReady || !molecularViewer) return;
     molecularViewer.zoomTo(molecularViewerFocusSelection || {});
-    molecularViewer.zoom(0.88, 140);
+    molecularViewer.zoom(getMolecularViewerFitZoomFactor(), 140);
     molecularViewer.render();
   };
 
@@ -3723,16 +3744,16 @@
         }
       });
 
-      let boxShown = false;
-      if (["docking-complex", "reference-pdb", "original-complex"].includes(choice)) {
-        boxShown = addMolecularSearchBox();
-      }
+      // The grid belongs to the Step 03 coordinate frame, not to a specific
+      // source mode. Draw it for prepared, original, reference and Step 03
+      // structures whenever all six reviewed box values are available.
+      const boxShown = addMolecularSearchBox();
       molecularViewerFocusSelection = getMolecularViewerFocusSelection(sourceModels);
       if (previousView) {
         molecularViewer.setView(previousView);
       } else {
         molecularViewer.zoomTo(molecularViewerFocusSelection);
-        molecularViewer.zoom(0.88, 140);
+        molecularViewer.zoom(getMolecularViewerFitZoomFactor(), 140);
       }
       molecularViewer.render();
       molecularViewerLastChoice = choice;
@@ -3740,8 +3761,13 @@
       molecularViewerPlaceholder.hidden = true;
       molecularViewerPanel.dataset.state = "loaded";
       const names = sources.map(source => source.label).join(" + ");
+      const boxStatus = boxShown
+        ? " · Vina box shown"
+        : molecularViewerShowBox.checked
+          ? " · enter all 6 box values to show the grid"
+          : "";
       setMolecularViewerStatus(
-        names + (boxShown ? " · Vina box shown" : "") + " · drag to rotate, scroll to zoom",
+        names + boxStatus + " · drag to rotate, scroll to zoom",
         "success"
       );
       molecularViewerNote.textContent = choice === "original-ligand"
@@ -3755,6 +3781,11 @@
               : choice === "docking-ligand"
                 ? "PDBQT ligand connectivity may be inferred because the format does not encode explicit bond orders. Use an original PDB, SDF or MOL2 source to inspect the ligand's native connectivity."
                 : "Original and prepared structures are shown using their stored coordinates. Separate files are not automatically aligned to one another.";
+      molecularViewerNote.textContent += boxShown
+        ? " The Vina search box is drawn from the six values in Step 03."
+        : molecularViewerShowBox.checked
+          ? " To display the Vina search box, enter Center X, Center Y, Center Z, Size X, Size Y and Size Z in Step 03. The viewer does not guess docking coordinates."
+          : " Enable Show Vina search box after entering all six Step 03 box values to display the grid.";
       requestAnimationFrame(() => {
         if (molecularViewerReady) molecularViewer.resize();
       });
