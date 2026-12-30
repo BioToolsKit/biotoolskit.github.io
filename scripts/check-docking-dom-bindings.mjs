@@ -16,6 +16,17 @@ for (const [name, pattern] of [
 
 const html = readFileSync("molecular-docking.html", "utf8");
 
+if (!html.includes('assets/images/dock-welcome-mascot.svg') ||
+    !html.includes('data-welcome-message="greeting"') ||
+    !html.includes('data-welcome-message="guide"') ||
+    !source.includes("initializeWelcomeMascot") ||
+    !source.includes("prefers-reduced-motion: reduce") ||
+    !stylesheet.includes(".docking-welcome-bubble.is-visible") ||
+    !stylesheet.includes("@keyframes docking-word-pop")) {
+  console.error("The Dock welcome mascot, sequential speech bubbles or reduced-motion support is missing.");
+  process.exitCode = 1;
+}
+
 const identifierPattern = /\b(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
 const declarationPattern = /\b(?:const|let|var|function)\s+(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
 const uiIdentifiers = new Set(Array.from(source.matchAll(identifierPattern), match => match[1]));
