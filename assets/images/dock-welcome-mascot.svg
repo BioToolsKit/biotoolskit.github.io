@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 560" role="img" aria-labelledby="title desc">
+<title id="title">BioToolsKit welcoming mascot</title>
+<desc id="desc">A sleepy chibi-style young man with tousled dark hair, a lavender shirt, cream trousers and white sneakers, shrugging with a small breath puff.</desc>
+<defs>
+ <linearGradient id="shirt" x2="0" y2="1"><stop stop-color="#c9b4e5"/><stop offset="1" stop-color="#9c83c2"/></linearGradient>
+ <linearGradient id="pants" x2="0" y2="1"><stop stop-color="#fff0d3"/><stop offset="1" stop-color="#d9c8a8"/></linearGradient>
+ <linearGradient id="hair" x2="0" y2="1"><stop stop-color="#34252a"/><stop offset="1" stop-color="#100d13"/></linearGradient>
+</defs>
+<ellipse cx="210" cy="534" rx="145" ry="17" fill="#72c978" opacity=".28"/>
+<!-- legs -->
+<path d="M145 365 L208 367 L201 480 Q196 494 170 492 L148 478 Z" fill="url(#pants)" stroke="#493d39" stroke-width="5"/>
+<path d="M211 367 L275 363 L280 478 Q272 495 247 491 L218 481 Z" fill="url(#pants)" stroke="#493d39" stroke-width="5"/>
+<path d="M150 468 Q177 482 201 472 L198 490 Q175 502 150 487Z" fill="#cbb99a" opacity=".55"/>
+<path d="M221 472 Q250 485 277 469 L279 490 Q252 503 223 487Z" fill="#cbb99a" opacity=".55"/>
+<!-- shoes -->
+<path d="M145 478 Q132 490 125 510 Q122 527 141 531 L202 531 Q215 527 205 510 L190 489 L169 495Z" fill="#f7f4ee" stroke="#352f36" stroke-width="5"/>
+<path d="M221 487 L246 494 Q265 488 278 500 L299 516 Q309 531 292 534 L231 533 Q215 530 218 515Z" fill="#f7f4ee" stroke="#352f36" stroke-width="5"/>
+<path d="M138 516 L197 516 M231 518 L294 519 M158 499 L174 508 M251 501 L266 510" stroke="#8e83a1" stroke-width="4" fill="none"/>
+<!-- torso -->
+<path d="M147 201 Q207 185 274 205 L294 369 Q248 395 125 373 L132 234Z" fill="url(#shirt)" stroke="#302833" stroke-width="5"/>
+<path d="M205 207 L205 379 M176 226 L185 238 M231 226 L223 238" stroke="#57435e" stroke-width="3" fill="none"/>
+<path d="M166 246 L194 246 M222 246 L249 246" stroke="#e7d9f3" stroke-width="4"/>
+<circle cx="207" cy="271" r="4" fill="#594b62"/><circle cx="207" cy="302" r="4" fill="#594b62"/><circle cx="207" cy="333" r="4" fill="#594b62"/>
+<!-- arms raised shrug -->
+<path d="M148 220 Q120 217 103 235 L55 280 Q43 291 54 304 Q65 314 80 302 L143 269Z" fill="url(#shirt)" stroke="#302833" stroke-width="5"/>
+<path d="M272 220 Q300 217 317 235 L365 280 Q377 291 366 304 Q355 314 340 302 L277 269Z" fill="url(#shirt)" stroke="#302833" stroke-width="5"/>
+<path d="M54 280 Q39 269 26 276 Q17 286 32 295 L61 311 Q78 314 85 302Z" fill="#f2c1a4" stroke="#302833" stroke-width="4"/>
+<path d="M366 280 Q381 269 394 276 Q403 286 388 295 L359 311 Q342 314 335 302Z" fill="#f2c1a4" stroke="#302833" stroke-width="4"/>
+<!-- bracelets -->
+<path d="M73 297 Q78 305 84 307 M337 307 Q344 305 349 298" stroke="#20252b" stroke-width="6" stroke-linecap="round"/>
+<!-- neck and face -->
+<path d="M180 170 L180 209 Q208 230 237 207 L235 170Z" fill="#efb99e" stroke="#302833" stroke-width="4"/>
+<ellipse cx="207" cy="137" rx="91" ry="101" fill="#f2c4aa" stroke="#302833" stroke-width="5"/>
+<path d="M119 132 Q103 75 147 43 Q180 9 236 29 Q294 48 297 103 Q283 89 270 70 Q252 95 224 91 Q204 119 183 108 Q162 135 140 119 L127 155Z" fill="url(#hair)" stroke="#211a20" stroke-width="5"/>
+<path d="M132 88 Q158 43 190 46 Q169 68 168 95 Q195 64 219 62 Q202 91 204 108 Q231 73 260 73 Q247 99 253 116 Q278 94 289 103" fill="none" stroke="#514047" stroke-width="7" stroke-linecap="round"/>
+<!-- sleepy eyes -->
+<path d="M154 145 Q177 137 194 145 M222 145 Q243 137 261 145" stroke="#302833" stroke-width="6" stroke-linecap="round"/>
+<path d="M158 151 Q176 155 191 150 M226 150 Q244 155 258 150" stroke="#302833" stroke-width="3" fill="none"/>
+<path d="M202 177 Q211 169 220 177 Q212 188 202 177Z" fill="#8f514d"/>
+<path d="M154 166 Q140 174 132 165 M260 165 Q272 173 282 163" stroke="#d78e83" stroke-width="4" fill="none" opacity=".6"/>
+<!-- small breath puff -->
+<path d="M291 174 Q307 166 314 175 Q323 169 330 179 Q338 192 323 196 Q314 202 306 193 Q292 199 287 187" fill="#fff7e6" stroke="#d9dfca" stroke-width="3"/>
+<circle cx="336" cy="174" r="5" fill="#fff7e6" opacity=".9"/>
+<!-- hair accent / sleepy marks -->
+<path d="M91 44 L82 27 M108 34 L105 14 M125 37 L130 20" stroke="#b8f36d" stroke-width="6" stroke-linecap="round"/>
+</svg>
