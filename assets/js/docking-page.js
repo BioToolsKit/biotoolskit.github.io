@@ -4152,17 +4152,15 @@
       element.replaceChildren();
       element.classList.add("is-visible");
       element.setAttribute("aria-hidden", "false");
-      const allWords = [];
       for (const line of lines) {
         const lineNode = document.createElement("span");
         lineNode.className = "docking-welcome-line";
         element.appendChild(lineNode);
-        for (const word of line.split(/\\s+/)) {
+        for (const word of line.split(/\s+/)) {
           const wordNode = document.createElement("span");
           wordNode.className = "docking-welcome-word";
           wordNode.textContent = word;
           lineNode.appendChild(wordNode);
-          allWords.push(word);
           await pause(340);
         }
       }
