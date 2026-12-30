@@ -67,8 +67,16 @@
           </summary>
           <div class="docking-setup-content">
             <div class="docking-setup-intro docking-first-install-note">
-              <strong>First-time installation — run this once for your computer</strong>
-              <p>Choose your operating system below. On Windows, you can install or update BioToolsKit Dock directly from a GitHub ZIP — Git is not required. Linux and macOS currently use Git with Conda/Miniforge. First-time installation creates the environment, installs the chemistry dependencies and verifies AutoDock Vina.</p>
+              <div class="docking-first-install-copy">
+                <strong>First-time installation — run this once for your computer</strong>
+                <p>Choose your operating system below. On Windows, you can install or update BioToolsKit Dock directly from a GitHub ZIP — Git is not required. Linux and macOS currently use Git with Conda/Miniforge. First-time installation sets up chemistry, AutoDock Vina and the guided structure-repair tools.</p>
+              </div>
+              <aside class="docking-welcome-mascot" aria-label="BioToolsKit installation guide">
+                <img src="assets/images/dock-welcome-mascot.svg" alt="Sleepy chibi BioToolsKit mascot in a lavender shirt and cream trousers, shrugging with a small breath puff" width="210" height="280" loading="lazy">
+                <div class="docking-welcome-bubble" data-welcome-message="greeting" aria-hidden="true"></div>
+                <div class="docking-welcome-bubble docking-welcome-bubble-secondary" data-welcome-message="guide" aria-hidden="true"></div>
+                <span class="docking-welcome-live sr-only" aria-live="polite"></span>
+              </aside>
             </div>
 
             <details class="docking-platform-details" open>
