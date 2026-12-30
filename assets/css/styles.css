@@ -6455,3 +6455,5 @@ main .join-inner .button { font-size: 16px; }
   .docking-page-body .docking-welcome-word { animation: none !important; }
   .docking-page-body .docking-welcome-bubble { transition: none; }
 }
+
+.docking-page-body .docking-welcome-line { display: block; }
