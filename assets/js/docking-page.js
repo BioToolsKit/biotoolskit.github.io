@@ -4123,6 +4123,69 @@
     });
   });
 
+  const initializeWelcomeMascot = () => {
+    const mascot = document.querySelector(".docking-welcome-mascot");
+    if (!mascot) return;
+
+    const bubbles = [
+      {
+        element: mascot.querySelector('[data-welcome-message="greeting"]'),
+        lines: ["Hi!", "First time here?"]
+      },
+      {
+        element: mascot.querySelector('[data-welcome-message="guide"]'),
+        lines: ["See here for", "installation steps!"]
+      }
+    ];
+    const liveRegion = mascot.querySelector(".docking-welcome-live");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pause = (duration) => new Promise(resolve => window.setTimeout(resolve, duration));
+
+    if (bubbles.some(item => !item.element) || !liveRegion) return;
+    if (reducedMotion) {
+      bubbles[0].element.textContent = bubbles[0].lines.join(" ");
+      bubbles[0].element.classList.add("is-visible");
+      return;
+    }
+
+    const typeBubble = async ({ element, lines }) => {
+      element.replaceChildren();
+      element.classList.add("is-visible");
+      element.setAttribute("aria-hidden", "false");
+      const allWords = [];
+      for (const line of lines) {
+        const lineNode = document.createElement("span");
+        lineNode.className = "docking-welcome-line";
+        element.appendChild(lineNode);
+        for (const word of line.split(/\\s+/)) {
+          const wordNode = document.createElement("span");
+          wordNode.className = "docking-welcome-word";
+          wordNode.textContent = word;
+          lineNode.appendChild(wordNode);
+          allWords.push(word);
+          await pause(340);
+        }
+      }
+      liveRegion.textContent = lines.join(" ");
+      await pause(1900);
+      element.classList.remove("is-visible");
+      element.setAttribute("aria-hidden", "true");
+      await pause(430);
+    };
+
+    const play = async () => {
+      while (document.contains(mascot)) {
+        for (const bubble of bubbles) {
+          await typeBubble(bubble);
+        }
+        await pause(700);
+      }
+    };
+    play();
+  };
+
+  initializeWelcomeMascot();
+
   const savedSession = readSavedSession();
   if (savedSession) {
     runnerUrlInput.value = savedSession.origin;
