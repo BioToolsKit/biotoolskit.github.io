@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=dock082-mascot-first-screen-loop-20261231">
+  <link rel="stylesheet" href="assets/css/styles.css?v=dock082-vector-mascot-first-screen-20261231">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -61,7 +61,7 @@
         </div>
   </div>
 <aside class="docking-welcome-mascot" aria-label="BioToolsKit installation guide">
-                <img src="assets/images/dock-welcome-mascot-approved.png?v=20261231-4" alt="BioToolsKit mascot: sleepy chibi character with tousled dark hair, lavender shirt, cream trousers, bracelets and white sneakers, shrugging with a small breath puff" width="310" height="494" loading="eager" fetchpriority="high" decoding="async">
+                <img src="assets/images/dock-welcome-mascot-20261231.svg?v=20261231-1" alt="BioToolsKit chibi scientist with tousled dark hair, lavender shirt, white lab coat, cream trousers and bracelets, welcoming visitors with a shrug" width="1080" height="1495" loading="eager" fetchpriority="high" decoding="async">
                 <div class="docking-welcome-bubble" data-welcome-message="greeting" aria-hidden="true"></div>
                 <div class="docking-welcome-bubble docking-welcome-bubble-secondary" data-welcome-message="guide" aria-hidden="true"></div>
                 
@@ -80,7 +80,7 @@
             <div class="docking-setup-intro docking-first-install-note">
               <div class="docking-first-install-copy">
                 <strong>First-time installation — run this once for your computer</strong>
-                <p>Choose your operating system below. On Windows, you can install or update BioToolsKit Dock directly from a GitHub ZIP — Git is not required. Linux and macOS currently use Git with Conda/Miniforge. First-time installation sets up chemistry, AutoDock Vina, PDBFixer, OpenMM and MolScrub for guided structure repair and ligand-state review. P2Rank pocket prediction remains an optional add-on.</p>
+                <p>Choose your operating system below. On Windows, you can install or update BioToolsKit Dock directly from a GitHub ZIP — Git is not required. Linux and macOS currently use Git with Conda/Miniforge. First-time installation sets up chemistry, AutoDock Vina, PDBFixer, OpenMM and MolScrub for guided structure repair and ligand-state review. Java 17 or later is also prepared for P2Rank; the separate P2Rank package remains optional.</p>
               </div>
             </div>
 
@@ -88,13 +88,13 @@
               <summary>Windows · Command Prompt (CMD)</summary>
               <div class="docking-platform-content">
                 <div class="docking-setup-intro">
-                  <p>Run these two short commands in Command Prompt. The first downloads the installer; the second runs it. Python 3.11, BioToolsKit Dock, chemistry dependencies, AutoDock Vina, PDBFixer, OpenMM and MolScrub are installed and checked automatically. Git is not required.</p>
+                  <p>Run these two short commands in Command Prompt. The installer prepares Python 3.11, BioToolsKit Dock, chemistry dependencies, AutoDock Vina, PDBFixer, OpenMM, MolScrub and Java 17 or later. Java is checked automatically so P2Rank can be added later. Git is not required for the core installation; Git for Windows is needed only when you use P2Rank.</p>
                 </div>
                 <pre class="docking-command-block"><code id="windows-install-command-text">curl.exe -fL "https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/install_windows.ps1" -o "%TEMP%\biotoolskit-install.ps1"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\biotoolskit-install.ps1"</code></pre>
                 <div class="docking-setup-actions">
                   <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Windows Installation Commands</button>
-                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Includes protein repair and ligand-state tools. P2Rank is installed separately when needed.</span>
+                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Includes Java 17+ for P2Rank, protein repair and ligand-state tools. Git for Windows is needed only for P2Rank execution.</span>
                 </div>
 
                 <div class="docking-serve-block">
@@ -134,12 +134,14 @@ biotoolskit-dock serve</code></pre>
               <summary>Linux · Bash / Terminal</summary>
               <div class="docking-platform-content">
                 <div class="docking-setup-intro">
-                  <p>Requires Git and Conda (or Miniforge/Mamba) with shell activation configured. The environment file installs Python 3.11, RDKit, Meeko and the supporting chemistry packages; Vina 1.2.7 is installed from conda-forge.</p>
+                  <p>Requires Git and Conda (or Miniforge/Mamba) with shell activation configured. The environment file installs Python 3.11, OpenJDK 17, RDKit, Meeko and the supporting chemistry packages; Vina 1.2.7 is installed from conda-forge.</p>
                 </div>
                 <pre class="docking-command-block"><code id="linux-install-command-text">git clone https://github.com/BioToolsKit/biotoolskit-dock.git biotoolskit-dock
 cd "$HOME/biotoolskit-dock"
 conda env create -f environment.yml
 conda activate biotoolskit-dock
+java -version
+conda list openjdk
 conda install -c conda-forge "vina=1.2.7"
 python -m pip install -e .
 biotoolskit-dock --version
@@ -169,12 +171,14 @@ biotoolskit-dock serve</code></pre>
               <summary>macOS · Terminal</summary>
               <div class="docking-platform-content">
                 <div class="docking-setup-intro">
-                  <p>Requires Git and Conda (or Miniforge/Mamba) with shell activation configured. The same conda-forge environment supports both Apple silicon and Intel macOS installations.</p>
+                  <p>Requires Git and Conda (or Miniforge/Mamba) with shell activation configured. The same conda-forge environment installs OpenJDK 17 and supports both Apple silicon and Intel macOS installations.</p>
                 </div>
                 <pre class="docking-command-block"><code id="macos-install-command-text">git clone https://github.com/BioToolsKit/biotoolskit-dock.git biotoolskit-dock
 cd "$HOME/biotoolskit-dock"
 conda env create -f environment.yml
 conda activate biotoolskit-dock
+java -version
+conda list openjdk
 conda install -c conda-forge "vina=1.2.7"
 python -m pip install -e .
 biotoolskit-dock --version
@@ -207,8 +211,8 @@ biotoolskit-dock serve</code></pre>
           </div>
         </details>
 <svg class="docking-welcome-pointer" viewBox="0 0 240 170" aria-hidden="true" focusable="false">
-  <path d="M224 12 C170 -2 91 1 50 36 C9 72 16 126 58 139 C99 152 134 114 111 82 C93 57 62 58 47 80 C35 98 40 117 58 127" fill="none" stroke="#a8ed69" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M58 127 L31 133 L45 151 Z" fill="#a8ed69" stroke="#a8ed69" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M225 12 C166 -4 92 4 50 44 C11 81 25 127 66 137 C106 147 137 113 112 82 C91 58 61 63 50 91" fill="none" stroke="#a8ed69" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50 91 L20 101 L46 120 Z" fill="#a8ed69" stroke="#a8ed69" stroke-width="2" stroke-linejoin="round"/>
 </svg>
 </div>
       </div>
@@ -530,13 +534,32 @@ biotoolskit-dock serve</code></pre>
           <div class="docking-pocket-install-note" id="pocket-install-instructions">
             <div>
               <strong>Install P2Rank once on this computer</strong>
-              <p>P2Rank 2.5.1 is an optional download of about 276 MB. It requires Java 17 or later; Windows also requires Git for Windows / Git Bash. The normal Dock installer does not download P2Rank automatically.</p>
+              <p>P2Rank 2.5.1 is an optional download of about 276 MB. Java 17+ is prepared during the first Dock installation (OpenJDK 17 in Conda; Microsoft OpenJDK 17 on Windows). Activate the same environment before checking Java or installing P2Rank. Windows also needs Git for Windows / Git Bash.</p>
             </div>
-            <pre class="docking-command-block"><code id="pocket-install-command-text">biotoolskit-dock install-p2rank
+            <div class="docking-serve-block">
+              <div class="docking-setup-intro"><strong>Windows · Command Prompt</strong></div>
+              <pre class="docking-command-block"><code id="pocket-install-command-text">cd /d %USERPROFILE%\biotoolskit-dock
+call .venv\Scripts\activate.bat
+java -version
+biotoolskit-dock install-p2rank
 biotoolskit-dock check --pocket</code></pre>
-            <div class="docking-setup-actions">
-              <button class="button button-quiet" type="button" data-copy-source="pocket-install-command-text" data-copy-status="pocket-install-copy-status">Copy P2Rank install commands</button>
-              <span class="docking-setup-copy-status" id="pocket-install-copy-status" role="status" aria-live="polite">Run in CMD after updating Dock to 0.7.1 or newer. Restart Dock and reconnect after installation.</span>
+              <div class="docking-setup-actions">
+                <button class="button button-quiet" type="button" data-copy-source="pocket-install-command-text" data-copy-status="pocket-install-copy-status">Copy Windows P2Rank commands</button>
+                <span class="docking-setup-copy-status" id="pocket-install-copy-status" role="status" aria-live="polite">For older installs without Java 17+, run: winget install --id Microsoft.OpenJDK.17 --exact</span>
+              </div>
+            </div>
+            <div class="docking-serve-block">
+              <div class="docking-setup-intro"><strong>Linux / macOS · Conda</strong></div>
+              <pre class="docking-command-block"><code id="pocket-install-conda-command-text">cd "$HOME/biotoolskit-dock"
+conda activate biotoolskit-dock
+java -version
+conda list openjdk
+biotoolskit-dock install-p2rank
+biotoolskit-dock check --pocket</code></pre>
+              <div class="docking-setup-actions">
+                <button class="button button-quiet" type="button" data-copy-source="pocket-install-conda-command-text" data-copy-status="pocket-install-conda-copy-status">Copy Conda P2Rank commands</button>
+                <span class="docking-setup-copy-status" id="pocket-install-conda-copy-status" role="status" aria-live="polite">For an older environment, install Java with: conda install -c conda-forge openjdk=17</span>
+              </div>
             </div>
           </div>
 
