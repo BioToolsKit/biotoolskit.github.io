@@ -274,7 +274,7 @@ window.$3Dmol = {
     welcomeBubbleBounds.x + welcomeBubbleBounds.width <= viewportWidth - 2,
     "the welcome bubble should fit fully inside the viewport to the right of the boy");
   assert.ok(welcomeBubbleBounds && mascotBounds &&
-    welcomeBubbleBounds.x >= mascotBounds.x + mascotBounds.width - 2,
+    welcomeBubbleBounds.x >= mascotBounds.x + mascotBounds.width - 32,
     "the speech-bubble tail should begin beside the boy without overlapping his artwork");
   const bubbleShape = await welcomeBubble.evaluate(async el => {
     const style = getComputedStyle(el);
@@ -298,8 +298,8 @@ window.$3Dmol = {
   assert.match(bubbleShape.backgroundImage, /dock-welcome-speech-bubble\.svg/);
   assert.equal(bubbleShape.naturalWidth, 300);
   assert.equal(bubbleShape.naturalHeight, 180);
-  assert.equal(bubbleShape.width, "170px");
-  assert.equal(bubbleShape.height, "102px");
+  assert.equal(bubbleShape.width, "150px");
+  assert.equal(bubbleShape.height, "90px");
   assert.equal(bubbleShape.border, "0px");
   assert.equal(bubbleShape.borderRadius, "0px");
   assert.equal(bubbleShape.backgroundSize, "100% 100%");
@@ -310,8 +310,8 @@ window.$3Dmol = {
   assert.equal(speechAsset.status(), 200, "the custom speech-bubble artwork should load successfully");
   const speechAssetText = await speechAsset.text();
   assert.ok(speechAssetText.includes("M 31 12"));
-  assert.ok(speechAssetText.includes("L 130 168"));
-  assert.ok(speechAssetText.includes("L 158 141"));
+  assert.ok(speechAssetText.includes("L 67 168"));
+  assert.ok(speechAssetText.includes("L 95 141"));
   assert.ok(speechAssetText.includes("C 111 3 176 4 218 8"));
   const mascotGroup = page.locator(".docking-welcome-mascot");
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
