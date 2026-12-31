@@ -20,7 +20,7 @@ const heroMascotStart = html.indexOf('<aside class="docking-welcome-mascot"', he
 const heroLayoutEnd = html.indexOf('<div class="docking-setup-row">', heroMascotStart);
 const installPanelStart = html.indexOf('<details class="docking-setup-details" id="dock-setup">', heroLayoutEnd);
 
-if (!html.includes('assets/images/dock-mascot-kanna-1080h.webp?v=20261231-3') ||
+if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4') ||
     !html.includes('class="docking-welcome-pointer"') ||
     !html.includes('M148 8 C108 -2 48 0 22 29') ||
     !html.includes('M28 100 L12 82 M28 100 L45 82') ||
@@ -35,7 +35,7 @@ if (!html.includes('assets/images/dock-mascot-kanna-1080h.webp?v=20261231-3') ||
     !stylesheet.includes("width: min(100%, 144px)") ||
     !stylesheet.includes("right: 24px;") ||
     !stylesheet.includes("top: -46px;") ||
-    !html.includes('width="715" height="1080"') ||
+    !html.includes('width="720" height="1080"') ||
     heroLayoutStart < 0 || heroMascotStart < heroLayoutStart ||
     heroLayoutEnd < heroMascotStart || installPanelStart < heroLayoutEnd) {
   console.error("The approved mascot must be small in the first-screen hero, above the installation panel, with the loop arrow tip anchored to the card.");
