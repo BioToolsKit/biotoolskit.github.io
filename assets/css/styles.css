@@ -6717,3 +6717,130 @@ main .join-inner .button { font-size: 16px; }
     animation: none !important;
   }
 }
+
+
+/* Compact first-screen Dock hero: mascot stays small and install entry remains visible. */
+.docking-page-body .docking-page-hero {
+  padding: 34px 0 18px;
+}
+.docking-page-body .docking-page-hero .docking-back-link {
+  margin-bottom: 15px;
+}
+.docking-page-body .docking-page-hero-inner > .docking-hero-welcome-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 220px);
+  gap: clamp(16px, 2.4vw, 34px);
+  margin-top: 4px;
+}
+.docking-page-body .docking-hero-copy h1 {
+  margin-top: 9px;
+}
+.docking-page-body .docking-hero-copy > p {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.docking-page-body .docking-hero-copy .docking-page-tags {
+  margin-top: 17px;
+}
+.docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot {
+  min-height: 245px;
+  padding: 42px 0 0;
+  align-self: center;
+}
+.docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot img {
+  width: min(100%, 176px);
+  max-height: 245px;
+  height: auto;
+}
+.docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot::before {
+  width: 170px;
+  height: 26px;
+}
+.docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble {
+  top: 0;
+  width: min(224px, 100%);
+  min-height: 48px;
+  padding: 8px 11px;
+  font-size: 12px;
+  line-height: 1.4;
+  border-radius: 18px 18px 18px 7px;
+}
+.docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after {
+  left: 24px;
+  bottom: -9px;
+  width: 14px;
+  height: 14px;
+}
+.docking-page-body .docking-setup-row {
+  margin-top: 18px;
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.docking-page-body .docking-setup-row > .docking-setup-details {
+  width: 100%;
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+.docking-page-body .docking-setup-row .docking-welcome-pointer {
+  position: absolute;
+  z-index: 2;
+  left: 18px;
+  right: auto;
+  top: -88px;
+  width: 140px;
+  height: 105px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(3, 28, 18, .18));
+}
+@media (max-width: 980px) {
+  .docking-page-body .docking-page-hero-inner > .docking-hero-welcome-layout {
+    grid-template-columns: minmax(0, 1fr) 190px;
+    gap: 14px;
+  }
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot {
+    min-height: 220px;
+    padding-top: 38px;
+  }
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot img {
+    width: min(100%, 158px);
+    max-height: 220px;
+  }
+   .docking-page-body .docking-setup-row .docking-welcome-pointer {
+    top: -78px;
+    left: 12px;
+    width: 124px;
+    height: 93px;
+  }
+}
+@media (max-width: 760px) {
+  .docking-page-body .docking-page-hero {
+    padding: 26px 0 16px;
+  }
+  .docking-page-body .docking-page-hero-inner > .docking-hero-welcome-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot {
+    width: min(100%, 210px);
+    min-height: 190px;
+    padding-top: 34px;
+    justify-self: end;
+    margin-top: 4px;
+  }
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot img {
+    width: min(100%, 140px);
+    max-height: 190px;
+  }
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble {
+    width: min(205px, 100%);
+  }
+  .docking-page-body .docking-setup-row .docking-welcome-pointer {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot img {
+    animation: none !important;
+  }
+}
