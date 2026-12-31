@@ -6892,7 +6892,7 @@ main .join-inner .button { font-size: 16px; }
 @media (min-width: 761px) {
   .docking-page-body .docking-hero-copy h1 {
     line-height: 1.22;
-    letter-spacing: -1.8px;
+    letter-spacing: -1.2px;
     word-spacing: 2px;
     margin-bottom: 19px;
   }
@@ -6911,6 +6911,6 @@ main .join-inner .button { font-size: 16px; }
     right: 24px;
     top: -46px;
     width: 58px;
-    height: 54px;
+    height: 44px;
   }
 }
