@@ -270,10 +270,11 @@ window.$3Dmol = {
     "the hero mascot should stay compact rather than dominating the heading");
   assert.ok(installBounds && installBounds.y + installBounds.height <= viewportHeight,
     "the installation card should be visible on the first screen");
-  assert.ok(welcomeBubbleBounds && mascotBounds && viewportWidth > welcomeBubbleBounds.x + welcomeBubbleBounds.width,
-    "the welcome bubble should fit to the right of the boy");
   assert.ok(welcomeBubbleBounds && mascotBounds &&
-    welcomeBubbleBounds.x >= mascotBounds.x + mascotBounds.width - 4,
+    welcomeBubbleBounds.x + welcomeBubbleBounds.width <= viewportWidth - 2,
+    "the welcome bubble should fit fully inside the viewport to the right of the boy");
+  assert.ok(welcomeBubbleBounds && mascotBounds &&
+    welcomeBubbleBounds.x >= mascotBounds.x + mascotBounds.width + 6,
     "the welcome bubble must sit fully to the right of the boy, clear of his hair");
   const bubbleTail = await welcomeBubble.evaluate(el => ({
     left: getComputedStyle(el, "::after").left,
@@ -283,8 +284,8 @@ window.$3Dmol = {
     "the speech-bubble tail should point back toward the boy");
   const mascotGroup = page.locator(".docking-welcome-mascot");
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
-  assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, 0, 14)",
-    "keep the mascot group and welcome bubble at their existing position");
+  assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, -70, 14)",
+    "shift only the mascot group slightly left to make space for the greeting bubble");
   const mascotImageOffset = await welcomeMascot.evaluate(el => ({
     position: getComputedStyle(el).position,
     top: getComputedStyle(el).top
@@ -338,8 +339,8 @@ window.$3Dmol = {
     "the pointer must not overlap any visible feature-tag pill");
   assert.ok(pointerBounds && mascotImageBounds &&
     pointerBounds.x < mascotImageBounds.x &&
-    pointerBounds.x + pointerBounds.width <= mascotImageBounds.x + 60,
-    "the down-left arrow curve should approach the boy from his left side");
+    mascotImageBounds.x - (pointerBounds.x + pointerBounds.width) <= 70,
+    "the down-left arrow curve should approach the boy's left thigh from nearby");
   assert.ok(pointerBounds && mascotImageBounds &&
     pointerBounds.y >= mascotImageBounds.y + mascotImageBounds.height * 0.48 &&
     pointerBounds.y <= mascotImageBounds.y + mascotImageBounds.height * 0.92,
