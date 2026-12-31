@@ -6998,3 +6998,11 @@ main .join-inner .button { font-size: 16px; }
     pointer-events: none;
   }
 }
+
+
+/* Make room for the greeting bubble on the mascot's right without disturbing the copy or install panel. */
+@media (min-width: 761px) {
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot {
+    transform: translate(-70px, 14px);
+  }
+}
