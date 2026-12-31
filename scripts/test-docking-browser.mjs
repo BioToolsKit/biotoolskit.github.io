@@ -283,6 +283,10 @@ window.$3Dmol = {
     const style = getComputedStyle(el);
     return { fontSize: parseFloat(style.fontSize), lineHeight: parseFloat(style.lineHeight) };
   });
+  console.log("Dock hero fold metrics", JSON.stringify({
+    heroBounds, viewportHeight, installBounds, pointerBounds, tagBounds,
+    paragraphFontSize, tagSpacing, heroHeadingMetrics, paragraphMetrics
+  }));
   assert.ok(heroBounds && heroBounds.y <= 2 &&
     Math.abs(heroBounds.y + heroBounds.height - viewportHeight) <= 3,
     "the hero divider should sit at the bottom edge of the first viewport");
