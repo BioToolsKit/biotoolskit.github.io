@@ -6852,7 +6852,7 @@ main .join-inner .button { font-size: 16px; }
     min-height: 100vh;
     min-height: 100svh;
     box-sizing: border-box;
-    padding: 142px 0 76px;
+    padding: 128px 0 76px;
   }
   .docking-page-body .docking-page-hero-inner > .docking-hero-welcome-layout {
     margin-top: 8px;
