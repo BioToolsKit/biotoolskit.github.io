@@ -6844,3 +6844,38 @@ main .join-inner .button { font-size: 16px; }
     animation: none !important;
   }
 }
+
+
+/* First-screen breathing room, using the original Dock hero type scale and spacing. */
+@media (min-width: 761px) {
+  .docking-page-body .docking-page-hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    box-sizing: border-box;
+    padding: 142px 0 76px;
+  }
+  .docking-page-body .docking-page-hero-inner > .docking-hero-welcome-layout {
+    margin-top: 8px;
+  }
+  .docking-page-body .docking-hero-copy h1 {
+    margin-top: 15px;
+  }
+  .docking-page-body .docking-hero-copy > p {
+    max-width: 790px;
+    font-size: 18px;
+    line-height: 1.8;
+  }
+  .docking-page-body .docking-hero-copy .docking-page-tags {
+    margin-top: 28px;
+  }
+  .docking-page-body .docking-setup-row {
+    margin-top: 27px;
+  }
+  .docking-page-body .docking-setup-row .docking-welcome-pointer {
+    left: auto;
+    right: 26px;
+    top: -94px;
+    width: 144px;
+    height: 108px;
+  }
+}
