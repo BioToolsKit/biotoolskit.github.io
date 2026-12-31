@@ -4612,6 +4612,14 @@ main .join-inner .button { font-size: 16px; }
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+.docking-pocket-install-note .docking-command-wrap code {
+  display: block;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .docking-pocket-install-note > .docking-serve-block { margin-top: 0; }
 .docking-pocket-install-note .docking-setup-actions { margin-top: 16px; }
 .docking-pocket-install-note > .docking-serve-block + .docking-serve-block { margin-top: 0; }

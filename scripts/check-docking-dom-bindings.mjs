@@ -93,7 +93,9 @@ if (!html.includes('class="docking-command-block docking-command-wrap"><code id=
     !stylesheet.includes(".docking-pocket-install-note .docking-command-wrap {") ||
     !stylesheet.includes("white-space: pre-wrap;") ||
     !stylesheet.includes("overflow-x: hidden;") ||
-    !stylesheet.includes("overflow-wrap: anywhere;")) {
+    !stylesheet.includes("overflow-wrap: anywhere;") ||
+    !stylesheet.includes(".docking-pocket-install-note .docking-command-wrap code {") ||
+    !stylesheet.includes("white-space: pre-wrap;")) {
   console.error("Windows P2Rank command must wrap inside its box without a horizontal scrollbar.");
   process.exitCode = 1;
 }
