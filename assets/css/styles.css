@@ -6914,3 +6914,23 @@ main .join-inner .button { font-size: 16px; }
     height: 44px;
   }
 }
+
+
+/* Anchor the supplied loop arrow beside the mascot and move only the mascot group. */
+@media (min-width: 761px) {
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot {
+    transform: translateY(14px);
+  }
+  .docking-page-body .docking-setup-row .docking-welcome-pointer {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    right: 204px;
+    top: -170px;
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    filter: none;
+    pointer-events: none;
+  }
+}
