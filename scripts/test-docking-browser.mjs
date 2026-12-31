@@ -243,6 +243,10 @@ window.$3Dmol = {
   const installSummary = page.locator("#dock-setup > summary");
   await welcomeMascot.waitFor({ state: "visible" });
   assert.match(await welcomeMascot.getAttribute("src"), /dock-mascot-user\.webp/);
+  await page.waitForFunction(() => {
+    const img = document.querySelector(".docking-welcome-mascot img");
+    return Boolean(img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
+  }, { timeout: 15000 });
   const mascotQuality = await welcomeMascot.evaluate(img => ({
     complete: img.complete,
     naturalWidth: img.naturalWidth,
