@@ -276,7 +276,7 @@ window.$3Dmol = {
   const pointer = page.locator(".docking-setup-row .docking-welcome-pointer");
   assert.equal(await pointer.isVisible(), true,
     "the supplied lime loop arrow should appear beside the mascot on desktop");
-  assert.match(await pointer.getAttribute("src"), /dock-install-arrow-horizontal-lime\.webp/);
+  assert.match(await pointer.getAttribute("src"), /dock-install-arrow-horizontal-lime\.svg/);
   await page.waitForFunction(() => {
     const img = document.querySelector(".docking-setup-row .docking-welcome-pointer");
     return Boolean(img && img.complete && img.naturalWidth === 396 && img.naturalHeight === 114);
