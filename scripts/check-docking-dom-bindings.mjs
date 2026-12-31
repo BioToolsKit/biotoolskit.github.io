@@ -20,7 +20,7 @@ const heroMascotStart = html.indexOf('<aside class="docking-welcome-mascot"', he
 const heroLayoutEnd = html.indexOf('<div class="docking-setup-row">', heroMascotStart);
 const installPanelStart = html.indexOf('<details class="docking-setup-details" id="dock-setup">', heroLayoutEnd);
 
-if (!html.includes('assets/images/dock-welcome-mascot-1080.webp?v=20261231-3') ||
+if (!html.includes('assets/images/dock-welcome-mascot-approved.png?v=20261231-4') ||
     !html.includes('class="docking-welcome-pointer"') ||
     !html.includes('M224 12 C170 -2 91 1 50 36') ||
     !html.includes('M58 127 L31 133 L45 151 Z') ||
@@ -33,9 +33,11 @@ if (!html.includes('assets/images/dock-welcome-mascot-1080.webp?v=20261231-3') |
     !stylesheet.includes(".docking-hero-welcome-layout") ||
     !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(270px, 350px)") ||
     !stylesheet.includes(".docking-setup-row .docking-welcome-pointer") ||
+    !stylesheet.includes("width: min(100%, 270px)") ||
+    !html.includes('width="310" height="494"') ||
     heroLayoutStart < 0 || heroMascotStart < heroLayoutStart ||
     heroLayoutEnd < heroMascotStart || installPanelStart < heroLayoutEnd) {
-  console.error("The 1080px mascot must appear in the first-screen hero above the installation panel, with sequential speech bubbles and a looped pointer.");
+  console.error("The approved mascot must appear immediately in the first-screen hero above the installation panel, with sequential speech bubbles and the looped pointer.");
   process.exitCode = 1;
 }
 
