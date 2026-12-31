@@ -15,26 +15,29 @@ for (const [name, pattern] of [
 }
 
 const html = readFileSync("molecular-docking.html", "utf8");
-const setupRowStart = html.indexOf('<div class="docking-setup-row">');
-const installPanelStart = html.indexOf('<details class="docking-setup-details" id="dock-setup">', setupRowStart);
-const mascotStart = html.indexOf('<aside class="docking-welcome-mascot"', installPanelStart);
-const installPanelEnd = html.lastIndexOf("</details>", mascotStart);
+const heroLayoutStart = html.indexOf('<div class="docking-hero-welcome-layout">');
+const heroMascotStart = html.indexOf('<aside class="docking-welcome-mascot"', heroLayoutStart);
+const heroLayoutEnd = html.indexOf('<div class="docking-setup-row">', heroMascotStart);
+const installPanelStart = html.indexOf('<details class="docking-setup-details" id="dock-setup">', heroLayoutEnd);
 
-if (!html.includes('assets/images/dock-welcome-mascot-approved.png?v=20261231-2') ||
+if (!html.includes('assets/images/dock-welcome-mascot-approved.png?v=20261231-4') ||
     !html.includes('class="docking-welcome-pointer"') ||
-    !html.includes('<circle cx="17" cy="57" r="7"') ||
+    !html.includes('M224 12 C170 -2 91 1 50 36') ||
+    !html.includes('M58 127 L31 133 L45 151 Z') ||
     !html.includes('data-welcome-message="greeting"') ||
     !html.includes('data-welcome-message="guide"') ||
     !source.includes("initializeWelcomeMascot") ||
     !source.includes("prefers-reduced-motion: reduce") ||
     !stylesheet.includes(".docking-welcome-bubble.is-visible") ||
     !stylesheet.includes("@keyframes docking-word-pop") ||
-    !stylesheet.includes(".docking-welcome-pointer") ||
-    !stylesheet.includes("transform: translateY(-30px)") ||
-    setupRowStart < 0 || installPanelStart < setupRowStart ||
-    installPanelEnd < installPanelStart || mascotStart < installPanelEnd ||
-    !stylesheet.includes(".docking-setup-row")) {
-  console.error("The approved Dock mascot must sit beside (not inside) the installation panel, with sequential speech bubbles and reduced-motion support.");
+    !stylesheet.includes(".docking-hero-welcome-layout") ||
+    !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(270px, 350px)") ||
+    !stylesheet.includes(".docking-setup-row .docking-welcome-pointer") ||
+    !stylesheet.includes("width: min(100%, 270px)") ||
+    !html.includes('width="310" height="494"') ||
+    heroLayoutStart < 0 || heroMascotStart < heroLayoutStart ||
+    heroLayoutEnd < heroMascotStart || installPanelStart < heroLayoutEnd) {
+  console.error("The approved mascot must appear immediately in the first-screen hero above the installation panel, with sequential speech bubbles and the looped pointer.");
   process.exitCode = 1;
 }
 

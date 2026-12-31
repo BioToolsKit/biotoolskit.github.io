@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=dock082-mascot-load-pointer-20261231">
+  <link rel="stylesheet" href="assets/css/styles.css?v=dock082-mascot-first-screen-loop-20261231">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -49,7 +49,9 @@
     <section class="docking-page-hero">
       <div class="container docking-page-hero-inner">
         <a class="docking-back-link" href="index.html#tools">← Back to BioToolsKit</a>
-        <div class="eyebrow"><span class="eyebrow-dot"></span> BIO TOOLSKIT · LOCAL COMPUTATION</div>
+        <div class="docking-hero-welcome-layout">
+  <div class="docking-hero-copy">
+<div class="eyebrow"><span class="eyebrow-dot"></span> BIO TOOLSKIT · LOCAL COMPUTATION</div>
         <h1>Molecular Docking <span>Studio.</span></h1>
         <p>Prepare your docking inputs, configure AutoDock Vina, and run the calculation on your own computer. Your structures are sent only to the paired local runner.</p>
         <div class="docking-page-tags">
@@ -57,8 +59,16 @@
           <span>Local execution</span>
           <span>Reproducible settings</span>
         </div>
-
-        <div class="docking-setup-row">
+  </div>
+<aside class="docking-welcome-mascot" aria-label="BioToolsKit installation guide">
+                <img src="assets/images/dock-welcome-mascot-approved.png?v=20261231-4" alt="BioToolsKit mascot: sleepy chibi character with tousled dark hair, lavender shirt, cream trousers, bracelets and white sneakers, shrugging with a small breath puff" width="310" height="494" loading="eager" fetchpriority="high" decoding="async">
+                <div class="docking-welcome-bubble" data-welcome-message="greeting" aria-hidden="true"></div>
+                <div class="docking-welcome-bubble docking-welcome-bubble-secondary" data-welcome-message="guide" aria-hidden="true"></div>
+                
+                <span class="docking-welcome-live sr-only" aria-live="polite"></span>
+              </aside>
+</div>
+<div class="docking-setup-row">
 <details class="docking-setup-details" id="dock-setup">
           <summary>
             <span class="docking-setup-summary-icon" aria-hidden="true">⌘</span>
@@ -196,17 +206,10 @@ biotoolskit-dock serve</code></pre>
             </div>
           </div>
         </details>
-              <aside class="docking-welcome-mascot" aria-label="BioToolsKit installation guide">
-                <img src="assets/images/dock-welcome-mascot-approved.png?v=20261231-2" alt="BioToolsKit mascot: sleepy chibi character with tousled dark hair, lavender shirt, cream trousers, bracelets and white sneakers, shrugging with a small breath puff" width="235" height="374" loading="eager" fetchpriority="high">
-                <div class="docking-welcome-bubble" data-welcome-message="greeting" aria-hidden="true"></div>
-                <div class="docking-welcome-bubble docking-welcome-bubble-secondary" data-welcome-message="guide" aria-hidden="true"></div>
-                <svg class="docking-welcome-pointer" viewBox="0 0 112 74" aria-hidden="true" focusable="false">
-                  <path d="M106 9 C78 5 49 20 24 51" fill="none" stroke="#a8ed69" stroke-width="3.5" stroke-linecap="round"/>
-                  <path d="M24 51 L40 47 M24 51 L32 65" fill="none" stroke="#a8ed69" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <circle cx="17" cy="57" r="7" fill="#f3ffd9" stroke="#8edb54" stroke-width="3"/>
-                </svg>
-                <span class="docking-welcome-live sr-only" aria-live="polite"></span>
-              </aside>
+<svg class="docking-welcome-pointer" viewBox="0 0 240 170" aria-hidden="true" focusable="false">
+  <path d="M224 12 C170 -2 91 1 50 36 C9 72 16 126 58 139 C99 152 134 114 111 82 C93 57 62 58 47 80 C35 98 40 117 58 127" fill="none" stroke="#a8ed69" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58 127 L31 133 L45 151 Z" fill="#a8ed69" stroke="#a8ed69" stroke-width="2" stroke-linejoin="round"/>
+</svg>
 </div>
       </div>
     </section>
