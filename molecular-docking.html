@@ -68,20 +68,20 @@
           <div class="docking-setup-content">
             <div class="docking-setup-intro docking-first-install-note">
               <strong>First-time installation — run this once for your computer</strong>
-              <p>Choose your operating system below. On Windows, you can install or update BioToolsKit Dock directly from a GitHub ZIP — Git is not required. Linux and macOS currently use Git with Conda/Miniforge. First-time installation creates the environment, installs the chemistry dependencies and verifies AutoDock Vina.</p>
+              <p>Choose your operating system below. On Windows, you can install or update BioToolsKit Dock directly from a GitHub ZIP — Git is not required. Linux and macOS currently use Git with Conda/Miniforge. First-time installation sets up chemistry, AutoDock Vina, PDBFixer, OpenMM and MolScrub for guided structure repair and ligand-state review. P2Rank pocket prediction remains an optional add-on.</p>
             </div>
 
             <details class="docking-platform-details" open>
               <summary>Windows · Command Prompt (CMD)</summary>
               <div class="docking-platform-content">
                 <div class="docking-setup-intro">
-                  <p>Run these two short commands in Command Prompt. The first downloads the installer; the second runs it. Python 3.11, BioToolsKit Dock, chemistry dependencies and AutoDock Vina are handled automatically. Git is not required.</p>
+                  <p>Run these two short commands in Command Prompt. The first downloads the installer; the second runs it. Python 3.11, BioToolsKit Dock, chemistry dependencies, AutoDock Vina, PDBFixer, OpenMM and MolScrub are installed and checked automatically. Git is not required.</p>
                 </div>
                 <pre class="docking-command-block"><code id="windows-install-command-text">curl.exe -fL "https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/install_windows.ps1" -o "%TEMP%\biotoolskit-install.ps1"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\biotoolskit-install.ps1"</code></pre>
                 <div class="docking-setup-actions">
                   <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Windows Installation Commands</button>
-                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Run both lines in Command Prompt, in order.</span>
+                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Includes protein repair and ligand-state tools. P2Rank is installed separately when needed.</span>
                 </div>
 
                 <div class="docking-serve-block">
