@@ -6922,7 +6922,8 @@ main .join-inner .button { font-size: 16px; }
     transform: translateY(14px);
   }
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot img {
-    transform: translateY(38px);
+    position: relative;
+    top: 38px;
   }
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot::before {
     transform: translateX(-50%) translateY(38px);
