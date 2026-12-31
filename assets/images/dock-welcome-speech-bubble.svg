@@ -1,20 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="70" viewBox="0 0 200 70" role="img" aria-label="Rounded speech bubble with a tail pointing left">
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="120" viewBox="0 0 220 120" role="img" aria-label="Hand-drawn speech bubble with a left-pointing tail">
   <path
-    d="M 39 4
-       C 22 4 14 12 14 25
-       L 14 34
-       C 14 40 10 44 1.5 47.5
-       C 0 49.5 1.5 52 4.5 50
-       L 25 43.5
-       C 28 55.5 37 63 51 63
-       L 173 63
-       C 186 63 194 55.5 194 42
-       L 194 25
-       C 194 12 186 4 173 4
+    d="M 45 5
+       C 29 5 20 15 20 30
+       L 20 47
+       C 20 53 11 59 1 65
+       C -3 68 -1 73 4 70
+       L 27 58
+       C 29 80 38 96 55 96
+       L 190 96
+       C 206 96 216 86 216 71
+       L 216 30
+       C 216 15 206 5 190 5
        Z"
     fill="#edf9dd"
     stroke="#8edb54"
     stroke-width="3.2"
     stroke-linecap="round"
     stroke-linejoin="round"/>
+  <path d="M 76 2 C 111 0.5 151 2 183 5" fill="none" stroke="#a7e77a" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+  <path d="M 15 33 C 13 44 13 52 15 59" fill="none" stroke="#8edb54" stroke-width="1.5" stroke-linecap="round" opacity=".75"/>
+  <path d="M 220 38 C 222 51 220 64 216 76" fill="none" stroke="#8edb54" stroke-width="1.5" stroke-linecap="round" opacity=".75"/>
 </svg>
