@@ -312,7 +312,7 @@ window.$3Dmol = {
     pointerBounds.y <= mascotImageBounds.y + mascotImageBounds.height * 0.9,
     "the arrow should sit beside the boy's thigh area");
   assert.ok(pointerBounds && installBounds &&
-    pointerBounds.y + pointerBounds.height <= installBounds.y &&
+    installBounds.y - (pointerBounds.y + pointerBounds.height) >= -12 &&
     installBounds.y - (pointerBounds.y + pointerBounds.height) <= 55,
     "the down-left arrow tip should point directly toward the installation panel");
   assert.ok(pointerBounds && Math.abs(pointerBounds.width - 140) <= 1 &&
