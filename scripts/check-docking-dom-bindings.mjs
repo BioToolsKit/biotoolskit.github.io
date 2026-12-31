@@ -60,6 +60,35 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
   process.exitCode = 1;
 }
 
+
+const installCode = id => {
+  const match = html.match(new RegExp('<code id="' + id + '">([\\s\\S]*?)</code>'));
+  return match ? match[1] : "";
+};
+const installCommandRequirements = [
+  ["linux-install-command-text", "install_unix.sh"],
+  ["macos-install-command-text", "install_unix.sh"],
+  ["pocket-install-command-text", "setup_p2rank_windows.ps1"],
+  ["pocket-install-conda-command-text", "source \\"$(conda info --base)/etc/profile.d/conda.sh\\""]
+];
+for (const [id, required] of installCommandRequirements) {
+  if (!installCode(id).includes(required)) {
+    console.error("First-install command block #" + id + " is missing " + required + ".");
+    process.exitCode = 1;
+  }
+}
+if (!installCode("linux-install-command-text").includes("bash \\"$HOME/biotoolskit-dock-install.sh\\"") ||
+    !installCode("macos-install-command-text").includes("bash \\"$HOME/biotoolskit-dock-install.sh\\"") ||
+    !installCode("pocket-install-command-text").includes("-ProjectRoot \\"%USERPROFILE%\\\\biotoolskit-dock\\"")) {
+  console.error("Fresh-machine installer invocations are incomplete.");
+  process.exitCode = 1;
+}
+if (!/\\.docking-pocket-install-note\\s*\\{[^}]*gap:\\s*16px/s.test(stylesheet) ||
+    !stylesheet.includes(".docking-pocket-install-note > .docking-serve-block + .docking-serve-block { margin-top: 0; }")) {
+  console.error("P2Rank platform command cards must have a clear 16px grid gap.");
+  process.exitCode = 1;
+}
+
 const identifierPattern = /\b(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
 const declarationPattern = /\b(?:const|let|var|function)\s+(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
 const uiIdentifiers = new Set(Array.from(source.matchAll(identifierPattern), match => match[1]));
