@@ -275,7 +275,7 @@ window.$3Dmol = {
     "the welcome bubble should fit fully inside the viewport to the right of the boy");
   assert.ok(welcomeBubbleBounds && mascotBounds &&
     welcomeBubbleBounds.x >= mascotBounds.x + mascotBounds.width - 2,
-    "the welcome bubble must sit fully to the right of the boy, clear of his hair");
+    "the speech-bubble tail should begin beside the boy without overlapping his artwork");
   const bubbleShape = await welcomeBubble.evaluate(async el => {
     const style = getComputedStyle(el);
     const match = style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);
@@ -303,6 +303,14 @@ window.$3Dmol = {
   assert.equal(bubbleShape.border, "0px");
   assert.equal(bubbleShape.borderRadius, "0px");
   assert.equal(bubbleShape.backgroundSize, "100% 100%");
+  const speechAsset = await page.request.get(new URL(
+    bubbleShape.backgroundImage.match(/url\(["']?(.*?)[\"']?\)/)[1],
+    page.url()
+  ).toString());
+  assert.equal(speechAsset.status(), 200, "the custom speech-bubble artwork should load successfully");
+  const speechAssetText = await speechAsset.text();
+  assert.match(speechAssetText, /L 1\.5 47\.5/);
+  assert.match(speechAssetText, /L 25 43\.5/);
   const mascotGroup = page.locator(".docking-welcome-mascot");
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
   assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, -70, 14)",
