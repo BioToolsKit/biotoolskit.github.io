@@ -294,15 +294,15 @@ window.$3Dmol = {
     "the pointer must not overlap the feature tags");
   assert.equal(paragraphFontSize, "18px",
     "restore the earlier Dock paragraph font size");
-  assert.equal(tagSpacing, "32px",
+  assert.equal(tagSpacing, "36px",
     "give the Dock feature tags more breathing room");
-  assert.ok(heroHeadingMetrics.lineHeight / heroHeadingMetrics.fontSize >= 1.11,
+  assert.ok(heroHeadingMetrics.lineHeight / heroHeadingMetrics.fontSize >= 1.21,
     "use a more open heading line height without changing its font size");
-  assert.equal(heroHeadingMetrics.letterSpacing, "-1.8px",
+  assert.equal(heroHeadingMetrics.letterSpacing, "-1.2px",
     "reduce compressed heading letter spacing");
-  assert.ok(paragraphMetrics.lineHeight / paragraphMetrics.fontSize >= 1.89,
+  assert.ok(paragraphMetrics.lineHeight / paragraphMetrics.fontSize >= 1.99,
     "give the supporting paragraph a more open line height");
-  assert.ok(pointerBounds && pointerBounds.width <= 76,
+  assert.ok(pointerBounds && pointerBounds.width <= 60,
     "the decorative loop arrow should remain very small");
 
   const viewerToggle = page.locator("#docking-molecular-viewer-toggle");
