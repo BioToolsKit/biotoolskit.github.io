@@ -20,13 +20,17 @@ const installPanelStart = html.indexOf('<details class="docking-setup-details" i
 const mascotStart = html.indexOf('<aside class="docking-welcome-mascot"', installPanelStart);
 const installPanelEnd = html.lastIndexOf("</details>", mascotStart);
 
-if (!html.includes('assets/images/dock-welcome-mascot.png') ||
+if (!html.includes('assets/images/dock-welcome-mascot-approved.png?v=20261231-2') ||
+    !html.includes('class="docking-welcome-pointer"') ||
+    !html.includes('<circle cx="17" cy="57" r="7"') ||
     !html.includes('data-welcome-message="greeting"') ||
     !html.includes('data-welcome-message="guide"') ||
     !source.includes("initializeWelcomeMascot") ||
     !source.includes("prefers-reduced-motion: reduce") ||
     !stylesheet.includes(".docking-welcome-bubble.is-visible") ||
     !stylesheet.includes("@keyframes docking-word-pop") ||
+    !stylesheet.includes(".docking-welcome-pointer") ||
+    !stylesheet.includes("transform: translateY(-30px)") ||
     setupRowStart < 0 || installPanelStart < setupRowStart ||
     installPanelEnd < installPanelStart || mascotStart < installPanelEnd ||
     !stylesheet.includes(".docking-setup-row")) {

@@ -6534,3 +6534,43 @@ main .join-inner .button { font-size: 16px; }
   .docking-page-body .docking-setup-row .docking-welcome-word { animation: none !important; }
   .docking-page-body .docking-setup-row .docking-welcome-bubble { transition: none; }
 }
+
+
+/* Keep the approved mascot visible, slightly above the install card, with a quiet pointer to the card. */
+.docking-page-body .docking-setup-row .docking-welcome-mascot {
+  align-self: center;
+  transform: translateY(-30px);
+}
+.docking-page-body .docking-setup-row .docking-welcome-mascot img {
+  width: min(100%, 235px);
+  height: auto;
+  max-height: 374px;
+  object-fit: contain;
+  object-position: center bottom;
+  background: transparent;
+}
+.docking-page-body .docking-setup-row .docking-welcome-pointer {
+  position: absolute;
+  left: -78px;
+  top: 52%;
+  width: 92px;
+  height: 62px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 5px rgba(3, 28, 18, .24));
+  opacity: .96;
+}
+.docking-page-body .docking-setup-row .docking-welcome-pointer circle {
+  transform-origin: center;
+  animation: docking-pointer-knot 2.8s ease-in-out infinite;
+}
+@keyframes docking-pointer-knot {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+@media (max-width: 1180px) {
+  .docking-page-body .docking-setup-row .docking-welcome-pointer { display: none; }
+  .docking-page-body .docking-setup-row .docking-welcome-mascot { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docking-page-body .docking-setup-row .docking-welcome-pointer circle { animation: none; }
+}
