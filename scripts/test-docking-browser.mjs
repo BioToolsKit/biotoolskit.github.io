@@ -242,7 +242,7 @@ window.$3Dmol = {
   const welcomeMascot = page.locator(".docking-welcome-mascot img");
   const installSummary = page.locator("#dock-setup > summary");
   await welcomeMascot.waitFor({ state: "visible" });
-  assert.match(await welcomeMascot.getAttribute("src"), /dock-mascot-kanna-1080h.webp/);
+  assert.match(await welcomeMascot.getAttribute("src"), /dock-mascot-kanna-720x1080\.avif/);
   await page.waitForFunction(() => {
     const img = document.querySelector(".docking-welcome-mascot img");
     return Boolean(img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
@@ -253,8 +253,8 @@ window.$3Dmol = {
     naturalHeight: img.naturalHeight
   }));
   assert.equal(mascotQuality.complete, true);
-  assert.ok(mascotQuality.naturalWidth > 0 && mascotQuality.naturalHeight > 0,
-    "the supplied mascot image should load successfully");
+  assert.ok(mascotQuality.naturalWidth >= 720 && mascotQuality.naturalHeight >= 1080,
+    "the supplied mascot should load from its 720x1080 high-resolution source");
   const mascotBounds = await welcomeMascot.boundingBox();
   const installBounds = await installSummary.boundingBox();
   const viewportHeight = await page.evaluate(() => window.innerHeight);
