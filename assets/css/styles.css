@@ -6886,3 +6886,31 @@ main .join-inner .button { font-size: 16px; }
   width: min(100%, 144px);
   max-height: 216px;
 }
+
+
+/* Clearer hero copy rhythm without changing the established font sizes. */
+@media (min-width: 761px) {
+  .docking-page-body .docking-hero-copy h1 {
+    line-height: 1.12;
+    letter-spacing: -1.8px;
+    word-spacing: 1.2px;
+    margin-bottom: 19px;
+  }
+  .docking-page-body .docking-hero-copy > p {
+    line-height: 1.9;
+    letter-spacing: .1px;
+    word-spacing: .7px;
+  }
+  .docking-page-body .docking-hero-copy .docking-page-tags {
+    margin-top: 32px;
+  }
+  .docking-page-body .docking-setup-row {
+    margin-top: 32px;
+  }
+  .docking-page-body .docking-setup-row .docking-welcome-pointer {
+    right: 24px;
+    top: -46px;
+    width: 72px;
+    height: 54px;
+  }
+}
