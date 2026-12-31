@@ -6941,3 +6941,25 @@ main .join-inner .button { font-size: 16px; }
     pointer-events: none;
   }
 }
+
+
+/* Aim the supplied hand-drawn arrow at the installation panel and keep the greeting beside the mascot. */
+@media (min-width: 761px) {
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble {
+    left: calc(50% - 190px);
+    width: min(190px, 100%);
+  }
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after {
+    left: auto;
+    right: 25px;
+  }
+  .docking-page-body .docking-setup-row .docking-welcome-pointer {
+    right: 204px;
+    top: -92px;
+    width: 132px;
+    height: 36px;
+    object-fit: contain;
+    transform: rotate(-55deg);
+    transform-origin: center center;
+  }
+}
