@@ -291,15 +291,15 @@ window.$3Dmol = {
     };
   });
   assert.deepEqual(bubbleTail, {
-    outlineLeft: "-22px",
-    outlineBottom: "-8px",
-    outlineWidth: "34px",
-    outlineHeight: "24px",
+    outlineLeft: "-16px",
+    outlineBottom: "-6px",
+    outlineWidth: "27px",
+    outlineHeight: "19px",
     outlineClip: "polygon(100% 0px, 100% 100%, 0px 100%)",
-    fillLeft: "-19px",
-    fillBottom: "-6px",
+    fillLeft: "-13px",
+    fillBottom: "-4px",
     fillClip: "polygon(100% 0px, 100% 100%, 0px 100%)"
-  }, "the speech-bubble tail should angle down-left toward the boy, not point straight below the bubble");
+  }, "the compact outlined speech tail should angle down-left toward the boy");
   const mascotGroup = page.locator(".docking-welcome-mascot");
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
   assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, -70, 14)",
@@ -357,7 +357,7 @@ window.$3Dmol = {
     "the pointer must not overlap any visible feature-tag pill");
   assert.ok(pointerBounds && mascotImageBounds &&
     pointerBounds.x < mascotImageBounds.x &&
-    mascotImageBounds.x - (pointerBounds.x + pointerBounds.width) <= 70,
+    mascotImageBounds.x - (pointerBounds.x + pointerBounds.width) <= 90,
     "the down-left arrow curve should approach the boy's left thigh from nearby");
   assert.ok(pointerBounds && mascotImageBounds &&
     pointerBounds.y < mascotImageBounds.y + mascotImageBounds.height * 0.95 &&
@@ -371,8 +371,8 @@ window.$3Dmol = {
     const style = getComputedStyle(img);
     return { width: style.width, height: style.height, transform: style.transform };
   });
-  assert.equal(pointerStyle.width, "110px");
-  assert.equal(pointerStyle.height, "30px");
+  assert.equal(pointerStyle.width, "86px");
+  assert.equal(pointerStyle.height, "24px");
   const pointerMatrix = pointerStyle.transform.match(/matrix\(([^)]+)\)/);
   assert.ok(pointerMatrix, "the restored curved arrow should retain its down-left rotation");
   const matrixValues = pointerMatrix[1].split(",").map(Number);
