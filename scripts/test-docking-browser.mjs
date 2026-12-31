@@ -261,6 +261,7 @@ window.$3Dmol = {
   const welcomeBubbleBounds = await welcomeBubble.boundingBox();
   const installBounds = await installSummary.boundingBox();
   const viewportHeight = await page.evaluate(() => window.innerHeight);
+  const viewportWidth = await page.evaluate(() => window.innerWidth);
   assert.ok(mascotBounds && mascotBounds.width <= 190,
     "the hero mascot should stay compact rather than dominating the heading");
   assert.ok(installBounds && installBounds.y + installBounds.height <= viewportHeight,
@@ -307,7 +308,7 @@ window.$3Dmol = {
   }));
   const tagItems = await page.locator(".docking-page-tags > span").all();
   const tagBounds = await Promise.all(tagItems.map(item => item.boundingBox()));
-  const viewportWidth = await page.evaluate(() => window.innerWidth);
+
   const paragraphFontSize = await page.locator(".docking-hero-copy > p").evaluate(el => getComputedStyle(el).fontSize);
   const tagSpacing = await page.locator(".docking-hero-copy .docking-page-tags").evaluate(el => getComputedStyle(el).marginTop);
   const heroHeadingMetrics = await page.locator(".docking-hero-copy h1").evaluate(el => {
