@@ -20,7 +20,7 @@ const heroMascotStart = html.indexOf('<aside class="docking-welcome-mascot"', he
 const heroLayoutEnd = html.indexOf('<div class="docking-setup-row">', heroMascotStart);
 const installPanelStart = html.indexOf('<details class="docking-setup-details" id="dock-setup">', heroLayoutEnd);
 
-if (!html.includes('assets/images/dock-mascot-user.webp?v=20261231-1') ||
+if (!html.includes('assets/images/dock-mascot-user.webp?v=20261231-2') ||
     !html.includes('class="docking-welcome-pointer"') ||
     !html.includes('M148 8 C108 -2 48 0 22 29') ||
     !html.includes('M28 100 L12 82 M28 100 L45 82') ||
@@ -32,10 +32,10 @@ if (!html.includes('assets/images/dock-mascot-user.webp?v=20261231-1') ||
     !stylesheet.includes("@keyframes docking-word-pop") ||
     !stylesheet.includes(".docking-hero-welcome-layout") ||
     !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(180px, 220px)") ||
-    !stylesheet.includes("width: min(100%, 176px)") ||
-    !stylesheet.includes("left: 18px;") ||
-    !stylesheet.includes("top: -88px;") ||
-    !html.includes('width="448" height="672"') ||
+    !stylesheet.includes("width: min(100%, 144px)") ||
+    !stylesheet.includes("right: 26px;") ||
+    !stylesheet.includes("top: -94px;") ||
+    !html.includes('width="144" height="216"') ||
     heroLayoutStart < 0 || heroMascotStart < heroLayoutStart ||
     heroLayoutEnd < heroMascotStart || installPanelStart < heroLayoutEnd) {
   console.error("The approved mascot must be small in the first-screen hero, above the installation panel, with the loop arrow tip anchored to the card.");
