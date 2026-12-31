@@ -190,7 +190,7 @@ h1 span::after { content: ""; position: absolute; left: 0; right: 5%; bottom: -8
 .tool-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-strong); border-color: rgba(47,138,67,.28); background: #fff; }
 .tool-card:hover::before { opacity: 1; }
 .tool-card-featured { border-color: rgba(81,153,76,.32); background: linear-gradient(155deg, rgba(255,255,255,.96) 35%, rgba(241,250,238,.93)); }
-.tool-card-featured::after { content: ""; position: absolute; right: -42px; top: -52px; width: 135px; height: 150px; border-radius: 50%; background: rgba(177,220,152,.16); filter: blur(1px); }
+.tool-card-featured::after { content: ""; position: absolute; right: -42px; top: -52px; width: 150px; height: 150px; border-radius: 50%; background: rgba(177,220,152,.16); filter: blur(1px); }
 .tool-icon { width: 52px; height: 52px; border-radius: 16px; background: #edf6ee; display: flex; align-items: center; justify-content: center; font-size: 31px; color: var(--forest); margin-bottom: 20px; transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s ease; }
 .tool-card:hover .tool-icon { transform: translateY(-3px) rotate(-7deg) scale(1.08); box-shadow: 0 8px 20px rgba(47,138,67,.12); }
 .icon-docking { background: #e4f3e2; color: #2e8743; }
@@ -745,7 +745,7 @@ h1 span::after { height: 3px; bottom: -6px; opacity: .72; }
 .hero-lead { font-size: 15.5px; line-height: 1.82; max-width: 570px; }
 .eyebrow { font-size: 11px; letter-spacing: 2.2px; }
 .button { font-size: 14px; min-height: 50px; }
-.hero-values { font-size: 12px; gap: 22px; }
+.hero-values { font-size: 12.5px; gap: 22px; }
 .art-caption { font-size: 12px; }
 .art-chip { font-size: 10px; }
 .hero-logo { filter: drop-shadow(0 22px 32px rgba(90, 164, 86, .13)); }
@@ -6976,7 +6976,7 @@ main .join-inner .button { font-size: 16px; }
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 150px;
+    width: 135px;
     height: 81px;
     min-height: 81px;
     box-sizing: border-box;
@@ -6990,7 +6990,7 @@ main .join-inner .button { font-size: 16px; }
     background-repeat: no-repeat;
     box-shadow: none;
     filter: drop-shadow(0 5px 10px rgba(3, 24, 15, .15));
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.35;
     text-align: center;
     transform: translate(0, 0) scale(1);
