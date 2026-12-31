@@ -260,6 +260,10 @@ window.$3Dmol = {
   await welcomeBubble.waitFor({ state: "visible", timeout: 10000 });
   const welcomeBubbleBounds = await welcomeBubble.boundingBox();
   const installBounds = await installSummary.boundingBox();
+  const initialViewportWidth = await page.evaluate(() => window.innerWidth);
+  console.log("Bubble layout bounds", JSON.stringify({
+    mascotBounds, welcomeBubbleBounds, installBounds, initialViewportWidth
+  }));
   const viewportHeight = await page.evaluate(() => window.innerHeight);
   const viewportWidth = await page.evaluate(() => window.innerWidth);
   assert.ok(mascotBounds && mascotBounds.width <= 190,
