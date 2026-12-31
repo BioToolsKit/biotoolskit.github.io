@@ -6965,26 +6965,26 @@ main .join-inner .button { font-size: 16px; }
 }
 
 
-/* Dock hero guide: keep the arrow just left of the ground shadow and use the exact doodle-style balloon silhouette. */
+/* Dock hero guide: slightly reduce and raise the reference bubble; keep the approved arrow untouched. */
 @media (min-width: 761px) {
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble,
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble.is-visible {
-    left: calc(50% + 72px);
+    left: calc(50% + 42px);
     right: auto;
-    top: 60px;
+    top: 48px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 170px;
-    height: 102px;
-    min-height: 102px;
+    width: 150px;
+    height: 90px;
+    min-height: 90px;
     box-sizing: border-box;
-    padding: 0 12px 14px 12px;
+    padding: 0 10px 12px 10px;
     border: 0;
     border-radius: 0;
     background-color: transparent;
-    background-image: url("../images/dock-welcome-speech-bubble.svg?v=20261231-3");
+    background-image: url("../images/dock-welcome-speech-bubble.svg?v=20261231-4");
     background-position: center;
     background-size: 100% 100%;
     background-repeat: no-repeat;
@@ -7019,6 +7019,7 @@ main .join-inner .button { font-size: 16px; }
     filter: none;
     pointer-events: none;
   }
+
 
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot {
     transform: translate(-70px, 14px);
