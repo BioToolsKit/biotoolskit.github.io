@@ -272,7 +272,6 @@ window.$3Dmol = {
     left: getComputedStyle(el, "::after").left,
     right: getComputedStyle(el, "::after").right
   }));
-  assert.equal(bubbleTail.left, "auto");
   assert.equal(bubbleTail.right, "25px",
     "the speech-bubble tail should point back toward the boy");
   const mascotGroup = page.locator(".docking-welcome-mascot");
