@@ -6983,26 +6983,30 @@ main .join-inner .button { font-size: 16px; }
     content: "";
     position: absolute;
     z-index: 1;
-    left: -13px;
-    bottom: -4px;
-    width: 23px;
-    height: 15px;
-    background: #edf9dd;
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    left: -14px;
+    bottom: 3px;
+    width: 0;
+    height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-right: 15px solid #edf9dd;
+    transform: rotate(18deg);
+    transform-origin: center;
     pointer-events: none;
   }
 
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after,
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::after {
-    left: -16px;
+    left: -17px;
     right: auto;
-    bottom: -6px;
-    width: 27px;
-    height: 19px;
-    border: 0;
-    background: #8edb54;
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
-    transform: none;
+    bottom: 1px;
+    width: 0;
+    height: 0;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-right: 18px solid #8edb54;
+    transform: rotate(18deg);
+    transform-origin: center;
     z-index: 0;
   }
 
