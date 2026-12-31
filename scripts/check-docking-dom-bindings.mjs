@@ -32,13 +32,14 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
     !stylesheet.includes("dock-welcome-speech-bubble.svg") ||
     !stylesheet.includes("left: calc(50% + 72px);") ||
     !stylesheet.includes("width: 170px;") ||
-    !stylesheet.includes("height: 68px;") ||
+    !stylesheet.includes("height: 92px;") ||
     !stylesheet.includes("background-size: 100% 100%;") ||
-    !stylesheet.includes("right: 140px;") ||
+    !stylesheet.includes("right: 205px;") ||
     !stylesheet.includes("display: flex;") ||
     !stylesheet.includes("border-radius: 0;") ||
-    !welcomeBubbleAsset.includes("L 14 34") ||
-    !welcomeBubbleAsset.includes("C 14 40 10 44 1.5 47.5") ||
+    !welcomeBubbleAsset.includes("L 8 74") ||
+    !welcomeBubbleAsset.includes("L 39 116") ||
+    !welcomeBubbleAsset.includes("L 54 101") ||
     !stylesheet.includes("@keyframes docking-word-pop") ||
     !stylesheet.includes(".docking-hero-welcome-layout") ||
     !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(180px, 220px)") ||
@@ -289,7 +290,7 @@ if (!/if \(hasPreparedMolecularFile\("receptor"\) && hasPreparedMolecularFile\("
   process.exitCode = 1;
 }
 if (!html.includes("GUIDED PREPARATION · DOCK 0.8.2") ||
-    !/styles\.css\?v=dock083-arrow-left-handdrawn-bubble-20261231/.test(html) ||
+    !/styles\.css\?v=dock083-arrow-left-sketch-bubble-v2-20261231/.test(html) ||
     !/docking-page\.js\?v=dock082-[a-z0-9-]+/.test(html)) {
   console.error("Dock 0.8.2 must expose its release label and cache-busted viewer assets.");
   process.exitCode = 1;
