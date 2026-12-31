@@ -92,6 +92,7 @@ const pocketInstallStyleStart = stylesheet.indexOf(".docking-pocket-install-note
 const pocketInstallStyleEnd = stylesheet.indexOf(".docking-pocket-form {", pocketInstallStyleStart);
 const pocketInstallStyle = stylesheet.slice(pocketInstallStyleStart, pocketInstallStyleEnd);
 if (!pocketInstallStyle.includes("gap: 16px;") ||
+    !pocketInstallStyle.includes(".docking-pocket-install-note .docking-setup-actions { margin-top: 16px; }") ||
     !pocketInstallStyle.includes(".docking-pocket-install-note > .docking-serve-block + .docking-serve-block { margin-top: 0; }")) {
   console.error("P2Rank platform command cards must have a clear 16px grid gap.");
   process.exitCode = 1;
