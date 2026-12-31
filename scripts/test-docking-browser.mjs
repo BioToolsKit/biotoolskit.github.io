@@ -298,8 +298,8 @@ window.$3Dmol = {
   assert.match(bubbleShape.backgroundImage, /dock-welcome-speech-bubble\.svg/);
   assert.equal(bubbleShape.naturalWidth, 300);
   assert.equal(bubbleShape.naturalHeight, 180);
-  assert.equal(bubbleShape.width, "150px");
-  assert.equal(bubbleShape.height, "90px");
+  assert.equal(bubbleShape.width, "135px");
+  assert.equal(bubbleShape.height, "81px");
   assert.equal(bubbleShape.border, "0px");
   assert.equal(bubbleShape.borderRadius, "0px");
   assert.equal(bubbleShape.backgroundSize, "100% 100%");
