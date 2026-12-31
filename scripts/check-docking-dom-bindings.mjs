@@ -37,9 +37,10 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
     !stylesheet.includes("right: 205px;") ||
     !stylesheet.includes("display: flex;") ||
     !stylesheet.includes("border-radius: 0;") ||
-    !welcomeBubbleAsset.includes("L 8 74") ||
-    !welcomeBubbleAsset.includes("L 39 116") ||
-    !welcomeBubbleAsset.includes("L 54 101") ||
+    !welcomeBubbleAsset.includes("L 20 47") ||
+    !welcomeBubbleAsset.includes("L 20 47") ||
+    !welcomeBubbleAsset.includes("C 20 53 11 59 1 65") ||
+    !welcomeBubbleAsset.includes("L 27 58") ||
     !stylesheet.includes("@keyframes docking-word-pop") ||
     !stylesheet.includes(".docking-hero-welcome-layout") ||
     !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(180px, 220px)") ||
