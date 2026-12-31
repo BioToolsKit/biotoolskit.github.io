@@ -282,7 +282,8 @@ window.$3Dmol = {
   const heroBounds = await hero.boundingBox();
   const pointerBounds = await pointer.boundingBox();
   const mascotImageBounds = await welcomeMascot.boundingBox();
-  const tagBounds = await page.locator(".docking-page-tags").boundingBox();
+  const tagItems = await page.locator(".docking-page-tags > span").all();
+  const tagBounds = await Promise.all(tagItems.map(item => item.boundingBox()));
   const viewportWidth = await page.evaluate(() => window.innerWidth);
   const paragraphFontSize = await page.locator(".docking-hero-copy > p").evaluate(el => getComputedStyle(el).fontSize);
   const tagSpacing = await page.locator(".docking-hero-copy .docking-page-tags").evaluate(el => getComputedStyle(el).marginTop);
@@ -300,9 +301,13 @@ window.$3Dmol = {
   assert.ok(installBounds && heroBounds &&
     heroBounds.y + heroBounds.height - (installBounds.y + installBounds.height) >= 80,
     "leave a visible gap between the installation card and the hero divider");
-  assert.ok(pointerBounds && tagBounds &&
-    (pointerBounds.x >= tagBounds.x + tagBounds.width || pointerBounds.x + pointerBounds.width <= tagBounds.x),
-    "the pointer must not overlap the feature tags");
+  assert.ok(pointerBounds && tagBounds.length > 0 &&
+    tagBounds.every(tag => !tag ||
+      pointerBounds.x >= tag.x + tag.width ||
+      pointerBounds.x + pointerBounds.width <= tag.x ||
+      pointerBounds.y >= tag.y + tag.height ||
+      pointerBounds.y + pointerBounds.height <= tag.y),
+    "the pointer must not overlap any visible feature-tag pill");
   assert.ok(pointerBounds && mascotImageBounds &&
     pointerBounds.x < mascotImageBounds.x &&
     pointerBounds.x + pointerBounds.width <= mascotImageBounds.x + 12,
