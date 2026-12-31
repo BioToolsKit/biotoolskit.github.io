@@ -6965,7 +6965,7 @@ main .join-inner .button { font-size: 16px; }
 }
 
 
-/* Dock hero guide: restore the approved curved arrow and aim the bubble tail toward the mascot. */
+/* Dock hero guide: compact the approved curved arrow and refine its speech-bubble tail. */
 @media (min-width: 761px) {
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble,
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble.is-visible {
@@ -6983,26 +6983,30 @@ main .join-inner .button { font-size: 16px; }
     content: "";
     position: absolute;
     z-index: 1;
-    left: -19px;
-    bottom: -6px;
-    width: 29px;
-    height: 20px;
-    background: #edf9dd;
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    left: -14px;
+    bottom: 3px;
+    width: 0;
+    height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-right: 15px solid #edf9dd;
+    transform: rotate(18deg);
+    transform-origin: center;
     pointer-events: none;
   }
 
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after,
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::after {
-    left: -22px;
+    left: -17px;
     right: auto;
-    bottom: -8px;
-    width: 34px;
-    height: 24px;
-    border: 0;
-    background: #8edb54;
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
-    transform: none;
+    bottom: 1px;
+    width: 0;
+    height: 0;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-right: 18px solid #8edb54;
+    transform: rotate(18deg);
+    transform-origin: center;
     z-index: 0;
   }
 
@@ -7011,10 +7015,10 @@ main .join-inner .button { font-size: 16px; }
     position: absolute;
     z-index: 4;
     left: auto;
-    right: 260px;
-    top: -73px;
-    width: 110px;
-    height: 30px;
+    right: 282px;
+    top: -62px;
+    width: 86px;
+    height: 24px;
     object-fit: contain;
     transform: rotate(-55deg);
     transform-origin: center center;
