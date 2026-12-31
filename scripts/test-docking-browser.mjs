@@ -242,7 +242,7 @@ window.$3Dmol = {
   const welcomeMascot = page.locator(".docking-welcome-mascot img");
   const installSummary = page.locator("#dock-setup > summary");
   await welcomeMascot.waitFor({ state: "visible" });
-  assert.match(await welcomeMascot.getAttribute("src"), /dock-mascot-user\.webp/);
+  assert.match(await welcomeMascot.getAttribute("src"), /dock-mascot-kanna-1080h.webp/);
   await page.waitForFunction(() => {
     const img = document.querySelector(".docking-welcome-mascot img");
     return Boolean(img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
@@ -275,6 +275,14 @@ window.$3Dmol = {
   const viewportWidth = await page.evaluate(() => window.innerWidth);
   const paragraphFontSize = await page.locator(".docking-hero-copy > p").evaluate(el => getComputedStyle(el).fontSize);
   const tagSpacing = await page.locator(".docking-hero-copy .docking-page-tags").evaluate(el => getComputedStyle(el).marginTop);
+  const heroHeadingMetrics = await page.locator(".docking-hero-copy h1").evaluate(el => {
+    const style = getComputedStyle(el);
+    return { fontSize: parseFloat(style.fontSize), lineHeight: parseFloat(style.lineHeight), letterSpacing: style.letterSpacing };
+  });
+  const paragraphMetrics = await page.locator(".docking-hero-copy > p").evaluate(el => {
+    const style = getComputedStyle(el);
+    return { fontSize: parseFloat(style.fontSize), lineHeight: parseFloat(style.lineHeight) };
+  });
   assert.ok(heroBounds && heroBounds.y <= 2 &&
     Math.abs(heroBounds.y + heroBounds.height - viewportHeight) <= 3,
     "the hero divider should sit at the bottom edge of the first viewport");
@@ -286,8 +294,16 @@ window.$3Dmol = {
     "the pointer must not overlap the feature tags");
   assert.equal(paragraphFontSize, "18px",
     "restore the earlier Dock paragraph font size");
-  assert.equal(tagSpacing, "28px",
-    "restore the earlier Dock tag spacing");
+  assert.equal(tagSpacing, "32px",
+    "give the Dock feature tags more breathing room");
+  assert.ok(heroHeadingMetrics.lineHeight / heroHeadingMetrics.fontSize >= 1.11,
+    "use a more open heading line height without changing its font size");
+  assert.equal(heroHeadingMetrics.letterSpacing, "-1.8px",
+    "reduce compressed heading letter spacing");
+  assert.ok(paragraphMetrics.lineHeight / paragraphMetrics.fontSize >= 1.89,
+    "give the supporting paragraph a more open line height");
+  assert.ok(pointerBounds && pointerBounds.width <= 76,
+    "the decorative loop arrow should remain very small");
 
   const viewerToggle = page.locator("#docking-molecular-viewer-toggle");
   const viewerPanel = page.locator("#docking-molecular-review");
