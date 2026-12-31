@@ -236,6 +236,31 @@ window.$3Dmol = {
 
   // The Dock page must not pre-populate a plausible-looking but unverified box.
   await page.goto("http://127.0.0.1:" + port + "/molecular-docking.html");
+
+  // The refreshed mascot must be crisp and the installation entry point must
+  // remain visible without scrolling at a standard 1280x720 desktop viewport.
+  const welcomeMascot = page.locator(".docking-welcome-mascot img");
+  const installSummary = page.locator("#dock-setup > summary");
+  await welcomeMascot.waitFor({ state: "visible" });
+  assert.match(await welcomeMascot.getAttribute("src"), /dock-welcome-mascot-20261231\\.svg/);
+  const mascotQuality = await welcomeMascot.evaluate(img => ({
+    complete: img.complete,
+    naturalWidth: img.naturalWidth,
+    naturalHeight: img.naturalHeight
+  }));
+  assert.equal(mascotQuality.complete, true);
+  assert.ok(mascotQuality.naturalWidth >= 520 && mascotQuality.naturalHeight >= 720,
+    "the welcome illustration should be a full-resolution scalable SVG");
+  const mascotBounds = await welcomeMascot.boundingBox();
+  const installBounds = await installSummary.boundingBox();
+  const viewportHeight = await page.evaluate(() => window.innerHeight);
+  assert.ok(mascotBounds && mascotBounds.width <= 190,
+    "the hero mascot should stay compact rather than dominating the heading");
+  assert.ok(installBounds && installBounds.y + installBounds.height <= viewportHeight,
+    "the installation card should be visible on the first screen");
+  assert.equal(await page.locator(".docking-setup-row .docking-welcome-pointer").isVisible(), true,
+    "the looped pointer should appear beside the installation card on desktop");
+
   const viewerToggle = page.locator("#docking-molecular-viewer-toggle");
   const viewerPanel = page.locator("#docking-molecular-review");
   const sourceSelect = page.locator("#docking-molecular-source");
