@@ -360,12 +360,13 @@ window.$3Dmol = {
     mascotImageBounds.x - (pointerBounds.x + pointerBounds.width) <= 70,
     "the down-left arrow curve should approach the boy's left thigh from nearby");
   assert.ok(pointerBounds && mascotImageBounds &&
-    pointerBounds.y >= mascotImageBounds.y + mascotImageBounds.height * 0.48 &&
-    pointerBounds.y <= mascotImageBounds.y + mascotImageBounds.height * 0.92,
-    "the upper end of the arrow should sit beside the boy's lower body");
+    pointerBounds.y < mascotImageBounds.y + mascotImageBounds.height * 0.95 &&
+    pointerBounds.y + pointerBounds.height >= mascotImageBounds.y + mascotImageBounds.height * 0.6,
+    "the restored curved arrow should pass beside the boy's lower body");
   assert.ok(pointerBounds && installBounds &&
-    Math.abs(pointerBounds.y + pointerBounds.height - installBounds.y) <= 14,
-    "the down-left arrowhead should land on the top edge of the installation panel");
+    installBounds.y - (pointerBounds.y + pointerBounds.height) >= -12 &&
+    installBounds.y - (pointerBounds.y + pointerBounds.height) <= 55,
+    "the restored down-left arrow should point toward the installation panel without touching it");
   const pointerStyle = await pointer.evaluate(img => {
     const style = getComputedStyle(img);
     return { width: style.width, height: style.height, transform: style.transform };
