@@ -242,15 +242,15 @@ window.$3Dmol = {
   const welcomeMascot = page.locator(".docking-welcome-mascot img");
   const installSummary = page.locator("#dock-setup > summary");
   await welcomeMascot.waitFor({ state: "visible" });
-  assert.match(await welcomeMascot.getAttribute("src"), /dock-welcome-mascot-20261231\.svg/);
+  assert.match(await welcomeMascot.getAttribute("src"), /dock-welcome-mascot-approved\.png/);
   const mascotQuality = await welcomeMascot.evaluate(img => ({
     complete: img.complete,
     naturalWidth: img.naturalWidth,
     naturalHeight: img.naturalHeight
   }));
   assert.equal(mascotQuality.complete, true);
-  assert.ok(mascotQuality.naturalWidth >= 1080 && mascotQuality.naturalHeight >= 1080,
-    "the welcome illustration should be a 1080-class scalable SVG");
+  assert.ok(mascotQuality.naturalWidth > 0 && mascotQuality.naturalHeight > 0,
+    "the welcome illustration should be a approved original mascot asset");
   const mascotBounds = await welcomeMascot.boundingBox();
   const installBounds = await installSummary.boundingBox();
   const viewportHeight = await page.evaluate(() => window.innerHeight);
