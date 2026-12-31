@@ -28,21 +28,25 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
     !source.includes("initializeWelcomeMascot") ||
     !source.includes("prefers-reduced-motion: reduce") ||
     !stylesheet.includes(".docking-welcome-bubble.is-visible") ||
-    !stylesheet.includes(".docking-welcome-bubble::before") ||
-    !stylesheet.includes("border-left: 2px solid #8edb54;") ||
-    !stylesheet.includes("border-bottom: 2px solid #8edb54;") ||
-    !stylesheet.includes("border-radius: 0 0 0 2px;") ||
-    !stylesheet.includes("border-radius: 0 0 0 3px;") ||
+    !stylesheet.includes("dock-welcome-speech-bubble.svg") ||
+    !stylesheet.includes("left: calc(50% + 72px);") ||
+    !stylesheet.includes("width: 170px;") ||
+    !stylesheet.includes("height: 68px;") ||
+    !stylesheet.includes("background-size: 100% 100%;") ||
+    
+    
+    
+    
     !stylesheet.includes("@keyframes docking-word-pop") ||
     !stylesheet.includes(".docking-hero-welcome-layout") ||
     !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(180px, 220px)") ||
     !stylesheet.includes("width: min(100%, 144px)") ||
-    !stylesheet.includes("right: 100px;") ||
-    !stylesheet.includes("left: calc(50% + 82px);") ||
-    !stylesheet.includes("left: -8px;") ||
-    !stylesheet.includes("width: 14px;") ||
-    !stylesheet.includes("width: 12px;") ||
-    !stylesheet.includes("transform: rotate(45deg);") ||
+    
+    
+    
+    
+    
+    
     !stylesheet.includes("top: -62px;") ||
     !stylesheet.includes("width: 86px;") ||
     !stylesheet.includes("height: 24px;") ||
@@ -290,7 +294,7 @@ if (!/if \(hasPreparedMolecularFile\("receptor"\) && hasPreparedMolecularFile\("
   process.exitCode = 1;
 }
 if (!html.includes("GUIDED PREPARATION · DOCK 0.8.2") ||
-    !/styles\.css\?v=dock083-arrow-below-boy-rounded-bubble-20261231/.test(html) ||
+    !/styles\.css\?v=dock083-arrow-left-handdrawn-bubble-20261231/.test(html) ||
     !/docking-page\.js\?v=dock082-[a-z0-9-]+/.test(html)) {
   console.error("Dock 0.8.2 must expose its release label and cache-busted viewer assets.");
   process.exitCode = 1;
