@@ -262,15 +262,26 @@ window.$3Dmol = {
     "the hero mascot should stay compact rather than dominating the heading");
   assert.ok(installBounds && installBounds.y + installBounds.height <= viewportHeight,
     "the installation card should be visible on the first screen");
+  const mascotGroup = page.locator(".docking-welcome-mascot");
+  const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
+  assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, 0, 14)",
+    "move only the mascot group slightly downward");
+
   const pointer = page.locator(".docking-setup-row .docking-welcome-pointer");
   assert.equal(await pointer.isVisible(), true,
-    "the looped pointer should appear beside the installation card on desktop");
+    "the supplied lime loop arrow should appear beside the mascot on desktop");
+  assert.match(await pointer.getAttribute("src"), /dock-install-arrow-lime\\.svg/);
+  await page.waitForFunction(() => {
+    const img = document.querySelector(".docking-setup-row .docking-welcome-pointer");
+    return Boolean(img && img.complete && img.naturalWidth === 900 && img.naturalHeight === 900);
+  }, null, { timeout: 10000 });
 
   // The hero divider must land at the bottom edge of the current viewport,
   // leaving a deliberate breathing space below the install card.
   const hero = page.locator(".docking-page-hero");
   const heroBounds = await hero.boundingBox();
   const pointerBounds = await pointer.boundingBox();
+  const mascotImageBounds = await welcomeMascot.boundingBox();
   const tagBounds = await page.locator(".docking-page-tags").boundingBox();
   const viewportWidth = await page.evaluate(() => window.innerWidth);
   const paragraphFontSize = await page.locator(".docking-hero-copy > p").evaluate(el => getComputedStyle(el).fontSize);
@@ -292,6 +303,21 @@ window.$3Dmol = {
   assert.ok(pointerBounds && tagBounds &&
     (pointerBounds.x >= tagBounds.x + tagBounds.width || pointerBounds.x + pointerBounds.width <= tagBounds.x),
     "the pointer must not overlap the feature tags");
+  assert.ok(pointerBounds && mascotImageBounds &&
+    pointerBounds.x < mascotImageBounds.x &&
+    pointerBounds.x + pointerBounds.width <= mascotImageBounds.x + 12,
+    "the arrow should sit immediately to the left of the boy");
+  assert.ok(pointerBounds && mascotImageBounds &&
+    pointerBounds.y >= mascotImageBounds.y + mascotImageBounds.height * 0.52 &&
+    pointerBounds.y <= mascotImageBounds.y + mascotImageBounds.height * 0.9,
+    "the arrow should sit beside the boy's thigh area");
+  assert.ok(pointerBounds && installBounds &&
+    pointerBounds.y + pointerBounds.height <= installBounds.y &&
+    installBounds.y - (pointerBounds.y + pointerBounds.height) <= 55,
+    "the down-left arrow tip should point directly toward the installation panel");
+  assert.ok(pointerBounds && Math.abs(pointerBounds.width - 140) <= 1 &&
+    Math.abs(pointerBounds.height - 140) <= 1,
+    "the supplied curved arrow should remain compact");
   assert.equal(paragraphFontSize, "18px",
     "restore the earlier Dock paragraph font size");
   assert.equal(tagSpacing, "36px",
@@ -302,8 +328,7 @@ window.$3Dmol = {
     "reduce compressed heading letter spacing");
   assert.ok(paragraphMetrics.lineHeight / paragraphMetrics.fontSize >= 1.99,
     "give the supporting paragraph a more open line height");
-  assert.ok(pointerBounds && pointerBounds.width <= 60 && pointerBounds.height <= 46,
-    "the decorative loop arrow should remain very small");
+
 
   const viewerToggle = page.locator("#docking-molecular-viewer-toggle");
   const viewerPanel = page.locator("#docking-molecular-review");
