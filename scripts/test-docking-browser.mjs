@@ -242,7 +242,7 @@ window.$3Dmol = {
   const welcomeMascot = page.locator(".docking-welcome-mascot img");
   const installSummary = page.locator("#dock-setup > summary");
   await welcomeMascot.waitFor({ state: "visible" });
-  assert.match(await welcomeMascot.getAttribute("src"), /dock-welcome-mascot-20261231\\.svg/);
+  assert.match(await welcomeMascot.getAttribute("src"), /dock-welcome-mascot-20261231\.svg/);
   const mascotQuality = await welcomeMascot.evaluate(img => ({
     complete: img.complete,
     naturalWidth: img.naturalWidth,
