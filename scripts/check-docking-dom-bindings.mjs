@@ -37,7 +37,7 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
     !stylesheet.includes("right: 205px;") ||
     !stylesheet.includes("display: flex;") ||
     !stylesheet.includes("border-radius: 0;") ||
-    !welcomeBubbleAsset.includes("L 20 47") ||
+    !welcomeBubbleAsset.includes("M 45 5") ||
     !welcomeBubbleAsset.includes("L 20 47") ||
     !welcomeBubbleAsset.includes("C 20 53 11 59 1 65") ||
     !welcomeBubbleAsset.includes("L 27 58") ||
