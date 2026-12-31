@@ -4603,6 +4603,15 @@ main .join-inner .button { font-size: 16px; }
   font-size: 11px;
   line-height: 1.7;
 }
+
+.docking-pocket-install-note .docking-command-wrap {
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .docking-pocket-install-note > .docking-serve-block { margin-top: 0; }
 .docking-pocket-install-note .docking-setup-actions { margin-top: 16px; }
 .docking-pocket-install-note > .docking-serve-block + .docking-serve-block { margin-top: 0; }
