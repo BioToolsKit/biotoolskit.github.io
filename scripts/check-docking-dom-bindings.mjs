@@ -22,7 +22,7 @@ const installPanelStart = html.indexOf('<details class="docking-setup-details" i
 
 if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4') ||
     !html.includes('class="docking-welcome-pointer"') ||
-    !html.includes("assets/images/dock-install-arrow-horizontal-lime.webp?v=20261231-6") ||
+    !html.includes("assets/images/dock-install-arrow-horizontal-lime.svg?v=20261231-7") ||
     !html.includes('data-welcome-message="greeting"') ||
     !html.includes('data-welcome-message="guide"') ||
     !source.includes("initializeWelcomeMascot") ||
