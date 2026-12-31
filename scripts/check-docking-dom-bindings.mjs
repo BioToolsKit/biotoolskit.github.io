@@ -283,7 +283,7 @@ if (!/if \(hasPreparedMolecularFile\("receptor"\) && hasPreparedMolecularFile\("
   process.exitCode = 1;
 }
 if (!html.includes("GUIDED PREPARATION · DOCK 0.8.2") ||
-    !/styles\.css\?v=dock083-bubble-right-downarrow-20261231/.test(html) ||
+    !/styles\.css\?v=dock083-arrow-restored-bubble-tail-20261231/.test(html) ||
     !/docking-page\.js\?v=dock082-[a-z0-9-]+/.test(html)) {
   console.error("Dock 0.8.2 must expose its release label and cache-busted viewer assets.");
   process.exitCode = 1;
