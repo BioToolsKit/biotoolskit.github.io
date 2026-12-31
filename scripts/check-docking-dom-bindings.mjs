@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 const source = readFileSync("assets/js/docking-page.js", "utf8");
 
 const stylesheet = readFileSync("assets/css/styles.css", "utf8");
+const welcomeBubbleAsset = readFileSync("assets/images/dock-welcome-speech-bubble.svg", "utf8");
 for (const [name, pattern] of [
   ["single-select chevron inset", /background-position:\s*right 15px center/],
   ["chain-list scrollbar styling", /select\[multiple\]::-webkit-scrollbar-track/],
@@ -33,25 +34,19 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
     !stylesheet.includes("width: 170px;") ||
     !stylesheet.includes("height: 68px;") ||
     !stylesheet.includes("background-size: 100% 100%;") ||
-    
-    
-    
-    
+    !stylesheet.includes("right: 140px;") ||
+    !stylesheet.includes("display: flex;") ||
+    !stylesheet.includes("border-radius: 0;") ||
+    !welcomeBubbleAsset.includes("L 14 34") ||
+    !welcomeBubbleAsset.includes("L 1.5 47.5") ||
     !stylesheet.includes("@keyframes docking-word-pop") ||
     !stylesheet.includes(".docking-hero-welcome-layout") ||
     !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(180px, 220px)") ||
     !stylesheet.includes("width: min(100%, 144px)") ||
-    
-    
-    
-    
-    
-    
     !stylesheet.includes("top: -62px;") ||
     !stylesheet.includes("width: 86px;") ||
     !stylesheet.includes("height: 24px;") ||
     !stylesheet.includes("transform: rotate(-55deg);") ||
-    !stylesheet.includes("border-radius: 20px;") ||
     !stylesheet.includes("transform: translate(-70px, 14px);") ||
     !stylesheet.includes("top: 38px;") ||
     !stylesheet.includes("transform: translateX(-50%) translateY(38px);") ||
