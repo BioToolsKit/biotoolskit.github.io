@@ -302,7 +302,7 @@ window.$3Dmol = {
     "reduce compressed heading letter spacing");
   assert.ok(paragraphMetrics.lineHeight / paragraphMetrics.fontSize >= 1.99,
     "give the supporting paragraph a more open line height");
-  assert.ok(pointerBounds && pointerBounds.width <= 60,
+  assert.ok(pointerBounds && pointerBounds.width <= 60 && pointerBounds.height <= 46,
     "the decorative loop arrow should remain very small");
 
   const viewerToggle = page.locator("#docking-molecular-viewer-toggle");
