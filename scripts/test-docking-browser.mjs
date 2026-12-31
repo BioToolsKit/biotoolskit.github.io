@@ -260,6 +260,24 @@ window.$3Dmol = {
   await welcomeBubble.waitFor({ state: "visible", timeout: 10000 });
   const welcomeBubbleBounds = await welcomeBubble.boundingBox();
   const installBounds = await installSummary.boundingBox();
+
+  const windowsP2RankCommandBox = page.locator("#pocket-install-command-text").locator("xpath=..");
+  const windowsP2RankCommandLayout = await windowsP2RankCommandBox.evaluate(el => {
+    const style = getComputedStyle(el);
+    return {
+      whiteSpace: style.whiteSpace,
+      overflowX: style.overflowX,
+      overflowWrap: style.overflowWrap,
+      clientWidth: el.clientWidth,
+      scrollWidth: el.scrollWidth
+    };
+  });
+  assert.equal(windowsP2RankCommandLayout.whiteSpace, "pre-wrap");
+  assert.equal(windowsP2RankCommandLayout.overflowX, "hidden");
+  assert.equal(windowsP2RankCommandLayout.overflowWrap, "anywhere");
+  assert.ok(windowsP2RankCommandLayout.scrollWidth <= windowsP2RankCommandLayout.clientWidth + 1,
+    "the Windows P2Rank command box must not require horizontal scrolling");
+
   const initialViewportWidth = await page.evaluate(() => window.innerWidth);
   console.log("Bubble layout bounds", JSON.stringify({
     mascotBounds, welcomeBubbleBounds, installBounds, initialViewportWidth
