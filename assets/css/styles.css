@@ -6916,19 +6916,25 @@ main .join-inner .button { font-size: 16px; }
 }
 
 
-/* Anchor the supplied loop arrow beside the mascot and move only the mascot group. */
+/* Keep the welcome bubble fixed; lower only the boy artwork and its ground shadow. */
 @media (min-width: 761px) {
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot {
     transform: translateY(14px);
+  }
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot img {
+    transform: translateY(38px);
+  }
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot::before {
+    transform: translateX(-50%) translateY(38px);
   }
   .docking-page-body .docking-setup-row .docking-welcome-pointer {
     display: block;
     position: absolute;
     z-index: 3;
     right: 204px;
-    top: -136px;
-    width: 140px;
-    height: 140px;
+    top: -92px;
+    width: 132px;
+    height: 38px;
     object-fit: contain;
     filter: none;
     pointer-events: none;
