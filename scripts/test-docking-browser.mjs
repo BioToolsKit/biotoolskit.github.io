@@ -264,10 +264,15 @@ window.$3Dmol = {
   const windowsP2RankCommandBox = page.locator("#pocket-install-command-text").locator("xpath=..");
   const windowsP2RankCommandLayout = await windowsP2RankCommandBox.evaluate(el => {
     const style = getComputedStyle(el);
+    const code = el.querySelector("code");
+    const codeStyle = getComputedStyle(code);
     return {
       whiteSpace: style.whiteSpace,
       overflowX: style.overflowX,
       overflowWrap: style.overflowWrap,
+      codeDisplay: codeStyle.display,
+      codeWhiteSpace: codeStyle.whiteSpace,
+      codeOverflowWrap: codeStyle.overflowWrap,
       clientWidth: el.clientWidth,
       scrollWidth: el.scrollWidth
     };
@@ -275,6 +280,9 @@ window.$3Dmol = {
   assert.equal(windowsP2RankCommandLayout.whiteSpace, "pre-wrap");
   assert.equal(windowsP2RankCommandLayout.overflowX, "hidden");
   assert.equal(windowsP2RankCommandLayout.overflowWrap, "anywhere");
+  assert.equal(windowsP2RankCommandLayout.codeDisplay, "block");
+  assert.equal(windowsP2RankCommandLayout.codeWhiteSpace, "pre-wrap");
+  assert.equal(windowsP2RankCommandLayout.codeOverflowWrap, "anywhere");
   assert.ok(windowsP2RankCommandLayout.scrollWidth <= windowsP2RankCommandLayout.clientWidth + 1,
     "the Windows P2Rank command box must not require horizontal scrolling");
 
