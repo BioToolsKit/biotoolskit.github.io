@@ -6879,3 +6879,10 @@ main .join-inner .button { font-size: 16px; }
     height: 108px;
   }
 }
+
+
+/* Match the mascot's verified source resolution while retaining its small hero presence. */
+.docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot img {
+  width: min(100%, 144px);
+  max-height: 216px;
+}
