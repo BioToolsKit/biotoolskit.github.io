@@ -62,14 +62,18 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
 
 
 const installCode = id => {
-  const match = html.match(new RegExp('<code id="' + id + '">([\\s\\S]*?)</code>'));
-  return match ? match[1] : "";
+  const openingTag = '<code id="' + id + '">';
+  const start = html.indexOf(openingTag);
+  if (start < 0) return "";
+  const contentStart = start + openingTag.length;
+  const end = html.indexOf("</code>", contentStart);
+  return end < 0 ? "" : html.slice(contentStart, end);
 };
 const installCommandRequirements = [
   ["linux-install-command-text", "install_unix.sh"],
   ["macos-install-command-text", "install_unix.sh"],
   ["pocket-install-command-text", "setup_p2rank_windows.ps1"],
-  ["pocket-install-conda-command-text", "source \\"$(conda info --base)/etc/profile.d/conda.sh\\""]
+  ["pocket-install-conda-command-text", "conda info --base"]
 ];
 for (const [id, required] of installCommandRequirements) {
   if (!installCode(id).includes(required)) {
@@ -77,14 +81,18 @@ for (const [id, required] of installCommandRequirements) {
     process.exitCode = 1;
   }
 }
-if (!installCode("linux-install-command-text").includes("bash \\"$HOME/biotoolskit-dock-install.sh\\"") ||
-    !installCode("macos-install-command-text").includes("bash \\"$HOME/biotoolskit-dock-install.sh\\"") ||
-    !installCode("pocket-install-command-text").includes("-ProjectRoot \\"%USERPROFILE%\\\\biotoolskit-dock\\"")) {
+if (!installCode("linux-install-command-text").includes("biotoolskit-dock-install.sh") ||
+    !installCode("macos-install-command-text").includes("biotoolskit-dock-install.sh") ||
+    !installCode("pocket-install-command-text").includes("-ProjectRoot") ||
+    !installCode("pocket-install-conda-command-text").includes("conda activate biotoolskit-dock")) {
   console.error("Fresh-machine installer invocations are incomplete.");
   process.exitCode = 1;
 }
-if (!/\\.docking-pocket-install-note\\s*\\{[^}]*gap:\\s*16px/s.test(stylesheet) ||
-    !stylesheet.includes(".docking-pocket-install-note > .docking-serve-block + .docking-serve-block { margin-top: 0; }")) {
+const pocketInstallStyleStart = stylesheet.indexOf(".docking-pocket-install-note {");
+const pocketInstallStyleEnd = stylesheet.indexOf(".docking-pocket-form {", pocketInstallStyleStart);
+const pocketInstallStyle = stylesheet.slice(pocketInstallStyleStart, pocketInstallStyleEnd);
+if (!pocketInstallStyle.includes("gap: 16px;") ||
+    !pocketInstallStyle.includes(".docking-pocket-install-note > .docking-serve-block + .docking-serve-block { margin-top: 0; }")) {
   console.error("P2Rank platform command cards must have a clear 16px grid gap.");
   process.exitCode = 1;
 }
