@@ -266,9 +266,12 @@ window.$3Dmol = {
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
   assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, 0, 14)",
     "keep the mascot group and welcome bubble at their existing position");
-  const mascotImageTransform = await welcomeMascot.evaluate(el => getComputedStyle(el).transform);
-  assert.equal(mascotImageTransform, "matrix(1, 0, 0, 1, 0, 38)",
-    "move only the boy artwork down by about one centimetre");
+  const mascotImageOffset = await welcomeMascot.evaluate(el => ({
+    position: getComputedStyle(el).position,
+    top: getComputedStyle(el).top
+  }));
+  assert.deepEqual(mascotImageOffset, { position: "relative", top: "38px" },
+    "move only the boy artwork down by about one centimetre without shifting the bubble");
 
   const pointer = page.locator(".docking-setup-row .docking-welcome-pointer");
   assert.equal(await pointer.isVisible(), true,
