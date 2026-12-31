@@ -6965,7 +6965,7 @@ main .join-inner .button { font-size: 16px; }
 }
 
 
-/* Dock hero guide: compact the approved curved arrow and refine its speech-bubble tail. */
+/* Dock hero guide: place the compact arrow below the mascot and use a rounded speech tail. */
 @media (min-width: 761px) {
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble,
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble.is-visible {
@@ -6975,7 +6975,27 @@ main .join-inner .button { font-size: 16px; }
     width: 160px;
     min-height: 48px;
     padding: 8px 10px;
+    border-radius: 20px;
     transform: translate(0, 0) scale(1);
+  }
+
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after,
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: -8px;
+    right: auto;
+    bottom: 8px;
+    width: 14px;
+    height: 14px;
+    background: #8edb54;
+    border-left: 2px solid #8edb54;
+    border-bottom: 2px solid #8edb54;
+    border-radius: 0 0 0 3px;
+    transform: rotate(45deg);
+    transform-origin: center;
+    pointer-events: none;
   }
 
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::before,
@@ -6983,31 +7003,15 @@ main .join-inner .button { font-size: 16px; }
     content: "";
     position: absolute;
     z-index: 1;
-    left: -14px;
-    bottom: 3px;
-    width: 0;
-    height: 0;
-    border-top: 7px solid transparent;
-    border-bottom: 7px solid transparent;
-    border-right: 15px solid #edf9dd;
-    transform: rotate(18deg);
+    left: -7px;
+    bottom: 9px;
+    width: 12px;
+    height: 12px;
+    background: #edf9dd;
+    border-radius: 0 0 0 2px;
+    transform: rotate(45deg);
     transform-origin: center;
     pointer-events: none;
-  }
-
-  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after,
-  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::after {
-    left: -17px;
-    right: auto;
-    bottom: 1px;
-    width: 0;
-    height: 0;
-    border-top: 9px solid transparent;
-    border-bottom: 9px solid transparent;
-    border-right: 18px solid #8edb54;
-    transform: rotate(18deg);
-    transform-origin: center;
-    z-index: 0;
   }
 
   .docking-page-body .docking-setup-row .docking-welcome-pointer {
@@ -7015,7 +7019,7 @@ main .join-inner .button { font-size: 16px; }
     position: absolute;
     z-index: 4;
     left: auto;
-    right: 282px;
+    right: 100px;
     top: -62px;
     width: 86px;
     height: 24px;
