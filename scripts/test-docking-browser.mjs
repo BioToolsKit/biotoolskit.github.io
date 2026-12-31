@@ -260,24 +260,32 @@ window.$3Dmol = {
   await welcomeBubble.waitFor({ state: "visible", timeout: 10000 });
   const welcomeBubbleBounds = await welcomeBubble.boundingBox();
   const installBounds = await installSummary.boundingBox();
+  const initialViewportWidth = await page.evaluate(() => window.innerWidth);
+  console.log("Bubble layout bounds", JSON.stringify({
+    mascotBounds, welcomeBubbleBounds, installBounds, initialViewportWidth
+  }));
   const viewportHeight = await page.evaluate(() => window.innerHeight);
+  const viewportWidth = await page.evaluate(() => window.innerWidth);
   assert.ok(mascotBounds && mascotBounds.width <= 190,
     "the hero mascot should stay compact rather than dominating the heading");
   assert.ok(installBounds && installBounds.y + installBounds.height <= viewportHeight,
     "the installation card should be visible on the first screen");
   assert.ok(welcomeBubbleBounds && mascotBounds &&
-    welcomeBubbleBounds.x + welcomeBubbleBounds.width <= mascotBounds.x + 4,
-    "the welcome bubble must sit fully to the left of the boy, clear of his hair");
+    welcomeBubbleBounds.x + welcomeBubbleBounds.width <= viewportWidth - 2,
+    "the welcome bubble should fit fully inside the viewport to the right of the boy");
+  assert.ok(welcomeBubbleBounds && mascotBounds &&
+    welcomeBubbleBounds.x >= mascotBounds.x + mascotBounds.width + 6,
+    "the welcome bubble must sit fully to the right of the boy, clear of his hair");
   const bubbleTail = await welcomeBubble.evaluate(el => ({
     left: getComputedStyle(el, "::after").left,
     right: getComputedStyle(el, "::after").right
   }));
-  assert.equal(bubbleTail.right, "25px",
+  assert.equal(bubbleTail.left, "20px",
     "the speech-bubble tail should point back toward the boy");
   const mascotGroup = page.locator(".docking-welcome-mascot");
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
-  assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, 0, 14)",
-    "keep the mascot group and welcome bubble at their existing position");
+  assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, -70, 14)",
+    "shift only the mascot group slightly left to make space for the greeting bubble");
   const mascotImageOffset = await welcomeMascot.evaluate(el => ({
     position: getComputedStyle(el).position,
     top: getComputedStyle(el).top
@@ -288,10 +296,10 @@ window.$3Dmol = {
   const pointer = page.locator(".docking-setup-row .docking-welcome-pointer");
   assert.equal(await pointer.isVisible(), true,
     "the supplied lime loop arrow should appear beside the mascot on desktop");
-  assert.match(await pointer.getAttribute("src"), /dock-install-arrow-user-variant\.svg/);
+  assert.match(await pointer.getAttribute("src"), /dock-install-arrow-downleft\.svg/);
   await page.waitForFunction(() => {
     const img = document.querySelector(".docking-setup-row .docking-welcome-pointer");
-    return Boolean(img && img.complete && img.naturalWidth === 1516 && img.naturalHeight === 415);
+    return Boolean(img && img.complete && img.naturalWidth === 1431 && img.naturalHeight === 1800);
   }, null, { timeout: 10000 });
 
   // The hero divider must land at the bottom edge of the current viewport,
@@ -300,9 +308,12 @@ window.$3Dmol = {
   const heroBounds = await hero.boundingBox();
   const pointerBounds = await pointer.boundingBox();
   const mascotImageBounds = await welcomeMascot.boundingBox();
+  console.log("Dock hero guide geometry", JSON.stringify({
+    viewportWidth, mascotImageBounds, welcomeBubbleBounds, pointerBounds, installBounds
+  }));
   const tagItems = await page.locator(".docking-page-tags > span").all();
   const tagBounds = await Promise.all(tagItems.map(item => item.boundingBox()));
-  const viewportWidth = await page.evaluate(() => window.innerWidth);
+
   const paragraphFontSize = await page.locator(".docking-hero-copy > p").evaluate(el => getComputedStyle(el).fontSize);
   const tagSpacing = await page.locator(".docking-hero-copy .docking-page-tags").evaluate(el => getComputedStyle(el).marginTop);
   const heroHeadingMetrics = await page.locator(".docking-hero-copy h1").evaluate(el => {
@@ -328,29 +339,25 @@ window.$3Dmol = {
     "the pointer must not overlap any visible feature-tag pill");
   assert.ok(pointerBounds && mascotImageBounds &&
     pointerBounds.x < mascotImageBounds.x &&
-    pointerBounds.x + pointerBounds.width <= mascotImageBounds.x + 12,
-    "the arrow should sit immediately to the left of the boy");
+    mascotImageBounds.x - (pointerBounds.x + pointerBounds.width) <= 70,
+    "the down-left arrow curve should approach the boy's left thigh from nearby");
   assert.ok(pointerBounds && mascotImageBounds &&
-    pointerBounds.y < mascotImageBounds.y + mascotImageBounds.height * 0.95 &&
-    pointerBounds.y + pointerBounds.height >= mascotImageBounds.y + mascotImageBounds.height * 0.6,
-    "the rotated arrow curve should pass beside the boy's lower body on its way to the installation panel");
+    pointerBounds.y >= mascotImageBounds.y + mascotImageBounds.height * 0.48 &&
+    pointerBounds.y <= mascotImageBounds.y + mascotImageBounds.height * 0.92,
+    "the upper end of the arrow should sit beside the boy's lower body");
   assert.ok(pointerBounds && installBounds &&
-    installBounds.y - (pointerBounds.y + pointerBounds.height) >= -12 &&
-    installBounds.y - (pointerBounds.y + pointerBounds.height) <= 55,
-    "the down-left arrow tip should point directly toward the installation panel");
+    Math.abs(pointerBounds.y + pointerBounds.height - installBounds.y) <= 14,
+    "the down-left arrowhead should land on the top edge of the installation panel");
   const pointerStyle = await pointer.evaluate(img => {
     const style = getComputedStyle(img);
     return { width: style.width, height: style.height, transform: style.transform };
   });
-  assert.equal(pointerStyle.width, "132px");
-  assert.equal(pointerStyle.height, "36px");
-  const pointerMatrix = pointerStyle.transform.match(/matrix\(([^)]+)\)/);
-  assert.ok(pointerMatrix, "the supplied arrow should be rotated");
-  const matrixValues = pointerMatrix[1].split(",").map(Number);
-  assert.ok(matrixValues[1] < -0.7 && matrixValues[2] > 0.7,
-    "rotate the arrowhead down-left toward the install card");
+  assert.equal(pointerStyle.width, "100px");
+  assert.equal(pointerStyle.height, "126px");
+  assert.equal(pointerStyle.transform, "none",
+    "use the pre-rotated arrow asset without a second CSS rotation");
   assert.ok(pointerBounds && pointerBounds.height > pointerBounds.width,
-    "the compact horizontal arrow should have a diagonal on-screen footprint");
+    "the arrow should point down toward the installation panel");
   assert.equal(paragraphFontSize, "18px",
     "restore the earlier Dock paragraph font size");
   assert.equal(tagSpacing, "36px",

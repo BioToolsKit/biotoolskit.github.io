@@ -6963,3 +6963,46 @@ main .join-inner .button { font-size: 16px; }
     transform-origin: center center;
   }
 }
+
+
+/* Final Dock hero guidance placement: bubble to the boy's right, arrow tip onto the install card. */
+@media (min-width: 761px) {
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble,
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble.is-visible {
+    left: calc(50% + 82px);
+    right: auto;
+    top: 60px;
+    width: 160px;
+    min-height: 48px;
+    padding: 8px 10px;
+    transform: translate(0, 0) scale(1);
+  }
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after,
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::after {
+    left: 20px;
+    right: auto;
+  }
+  .docking-page-body .docking-setup-row .docking-welcome-pointer {
+    display: block;
+    position: absolute;
+    z-index: 4;
+    left: 65%;
+    right: auto;
+    top: -128px;
+    width: 100px;
+    height: 126px;
+    object-fit: contain;
+    transform: none;
+    transform-origin: center center;
+    filter: none;
+    pointer-events: none;
+  }
+}
+
+
+/* Make room for the greeting bubble on the mascot's right without disturbing the copy or install panel. */
+@media (min-width: 761px) {
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot {
+    transform: translate(-70px, 14px);
+  }
+}

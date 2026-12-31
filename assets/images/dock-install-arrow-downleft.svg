@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1431" height="1800" viewBox="0 0 1431 1800" role="img" aria-label="Lime curved arrow pointing down-left">
+  <g transform="translate(-360 524) rotate(55 1086 362)" fill="#A8ED69" stroke="#A8ED69" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 225 442 C 465 469 672 438 884 384 C 1110 327 1323 238 1538 207 C 1755 176 1948 222 2021 352" fill="none" stroke-width="38"/>
+    <path d="M 301 365 C 316 374 320 390 305 401 L 231 442 L 307 475 C 326 484 329 500 316 514 C 305 526 289 525 275 517 L 169 466 C 146 455 146 438 168 422 L 285 367 C 291 364 297 363 301 365 Z" stroke="none"/>
+  </g>
+</svg>
