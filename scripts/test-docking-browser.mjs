@@ -284,22 +284,38 @@ window.$3Dmol = {
       outlineBottom: outline.bottom,
       outlineWidth: outline.width,
       outlineHeight: outline.height,
-      outlineClip: outline.clipPath,
+      outlineBorderTop: outline.borderTopWidth,
+      outlineBorderBottom: outline.borderBottomWidth,
+      outlineBorderRight: outline.borderRightWidth,
+      outlineBorderRightColor: outline.borderRightColor,
       fillLeft: fill.left,
       fillBottom: fill.bottom,
-      fillClip: fill.clipPath
+      fillWidth: fill.width,
+      fillHeight: fill.height,
+      fillBorderTop: fill.borderTopWidth,
+      fillBorderBottom: fill.borderBottomWidth,
+      fillBorderRight: fill.borderRightWidth,
+      fillBorderRightColor: fill.borderRightColor
     };
   });
   assert.deepEqual(bubbleTail, {
-    outlineLeft: "-16px",
-    outlineBottom: "-6px",
-    outlineWidth: "27px",
-    outlineHeight: "19px",
-    outlineClip: "polygon(100% 0px, 100% 100%, 0px 100%)",
-    fillLeft: "-13px",
-    fillBottom: "-4px",
-    fillClip: "polygon(100% 0px, 100% 100%, 0px 100%)"
-  }, "the compact outlined speech tail should angle down-left toward the boy");
+    outlineLeft: "-17px",
+    outlineBottom: "1px",
+    outlineWidth: "0px",
+    outlineHeight: "0px",
+    outlineBorderTop: "9px",
+    outlineBorderBottom: "9px",
+    outlineBorderRight: "18px",
+    outlineBorderRightColor: "rgb(142, 219, 84)",
+    fillLeft: "-14px",
+    fillBottom: "3px",
+    fillWidth: "0px",
+    fillHeight: "0px",
+    fillBorderTop: "7px",
+    fillBorderBottom: "7px",
+    fillBorderRight: "15px",
+    fillBorderRightColor: "rgb(237, 249, 221)"
+  }, "the small outlined speech tail should angle down-left toward the boy");
   const mascotGroup = page.locator(".docking-welcome-mascot");
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
   assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, -70, 14)",
