@@ -258,8 +258,32 @@ window.$3Dmol = {
     "the hero mascot should stay compact rather than dominating the heading");
   assert.ok(installBounds && installBounds.y + installBounds.height <= viewportHeight,
     "the installation card should be visible on the first screen");
-  assert.equal(await page.locator(".docking-setup-row .docking-welcome-pointer").isVisible(), true,
+  const pointer = page.locator(".docking-setup-row .docking-welcome-pointer");
+  assert.equal(await pointer.isVisible(), true,
     "the looped pointer should appear beside the installation card on desktop");
+
+  // The hero divider must land at the bottom edge of the current viewport,
+  // leaving a deliberate breathing space below the install card.
+  const hero = page.locator(".docking-page-hero");
+  const heroBounds = await hero.boundingBox();
+  const pointerBounds = await pointer.boundingBox();
+  const tagBounds = await page.locator(".docking-page-tags").boundingBox();
+  const viewportWidth = await page.evaluate(() => window.innerWidth);
+  const paragraphFontSize = await page.locator(".docking-hero-copy > p").evaluate(el => getComputedStyle(el).fontSize);
+  const tagSpacing = await page.locator(".docking-hero-copy .docking-page-tags").evaluate(el => getComputedStyle(el).marginTop);
+  assert.ok(heroBounds && heroBounds.y <= 2 &&
+    Math.abs(heroBounds.y + heroBounds.height - viewportHeight) <= 3,
+    "the hero divider should sit at the bottom edge of the first viewport");
+  assert.ok(installBounds && heroBounds &&
+    heroBounds.y + heroBounds.height - (installBounds.y + installBounds.height) >= 80,
+    "leave a visible gap between the installation card and the hero divider");
+  assert.ok(pointerBounds && tagBounds &&
+    (pointerBounds.x >= tagBounds.x + tagBounds.width || pointerBounds.x + pointerBounds.width <= tagBounds.x),
+    "the pointer must not overlap the feature tags");
+  assert.equal(paragraphFontSize, "18px",
+    "restore the earlier Dock paragraph font size");
+  assert.equal(tagSpacing, "28px",
+    "restore the earlier Dock tag spacing");
 
   const viewerToggle = page.locator("#docking-molecular-viewer-toggle");
   const viewerPanel = page.locator("#docking-molecular-review");
