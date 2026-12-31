@@ -6965,7 +6965,7 @@ main .join-inner .button { font-size: 16px; }
 }
 
 
-/* Dock hero guide: restore the approved curved arrow and aim the bubble tail toward the mascot. */
+/* Dock hero guide: compact the approved curved arrow and refine its speech-bubble tail. */
 @media (min-width: 761px) {
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble,
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble.is-visible {
@@ -6983,10 +6983,10 @@ main .join-inner .button { font-size: 16px; }
     content: "";
     position: absolute;
     z-index: 1;
-    left: -19px;
-    bottom: -6px;
-    width: 29px;
-    height: 20px;
+    left: -13px;
+    bottom: -4px;
+    width: 23px;
+    height: 15px;
     background: #edf9dd;
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
     pointer-events: none;
@@ -6994,11 +6994,11 @@ main .join-inner .button { font-size: 16px; }
 
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after,
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::after {
-    left: -22px;
+    left: -16px;
     right: auto;
-    bottom: -8px;
-    width: 34px;
-    height: 24px;
+    bottom: -6px;
+    width: 27px;
+    height: 19px;
     border: 0;
     background: #8edb54;
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
@@ -7011,10 +7011,10 @@ main .join-inner .button { font-size: 16px; }
     position: absolute;
     z-index: 4;
     left: auto;
-    right: 260px;
-    top: -73px;
-    width: 110px;
-    height: 30px;
+    right: 282px;
+    top: -62px;
+    width: 86px;
+    height: 24px;
     object-fit: contain;
     transform: rotate(-55deg);
     transform-origin: center center;
