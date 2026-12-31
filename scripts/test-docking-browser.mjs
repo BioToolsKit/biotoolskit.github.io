@@ -296,10 +296,10 @@ window.$3Dmol = {
   });
   assert.ok(bubbleShape, "the welcome callout should load its custom speech-bubble artwork");
   assert.match(bubbleShape.backgroundImage, /dock-welcome-speech-bubble\.svg/);
-  assert.equal(bubbleShape.naturalWidth, 220);
-  assert.equal(bubbleShape.naturalHeight, 120);
+  assert.equal(bubbleShape.naturalWidth, 300);
+  assert.equal(bubbleShape.naturalHeight, 180);
   assert.equal(bubbleShape.width, "170px");
-  assert.equal(bubbleShape.height, "92px");
+  assert.equal(bubbleShape.height, "102px");
   assert.equal(bubbleShape.border, "0px");
   assert.equal(bubbleShape.borderRadius, "0px");
   assert.equal(bubbleShape.backgroundSize, "100% 100%");
@@ -309,8 +309,10 @@ window.$3Dmol = {
   ).toString());
   assert.equal(speechAsset.status(), 200, "the custom speech-bubble artwork should load successfully");
   const speechAssetText = await speechAsset.text();
-  assert.ok(speechAssetText.includes("C 20 53 11 59 1 65"));
-  assert.ok(speechAssetText.includes("L 27 58"));
+  assert.ok(speechAssetText.includes("M 31 12"));
+  assert.ok(speechAssetText.includes("L 130 168"));
+  assert.ok(speechAssetText.includes("L 158 141"));
+  assert.ok(speechAssetText.includes("C 111 3 176 4 218 8"));
   const mascotGroup = page.locator(".docking-welcome-mascot");
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
   assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, -70, 14)",
@@ -368,9 +370,9 @@ window.$3Dmol = {
     "the pointer must not overlap any visible feature-tag pill");
   assert.ok(pointerBounds && mascotImageBounds &&
     (mascotImageBounds.x + mascotImageBounds.width / 2) -
-      (pointerBounds.x + pointerBounds.width / 2) >= 50 &&
+      (pointerBounds.x + pointerBounds.width / 2) >= 70 &&
     (mascotImageBounds.x + mascotImageBounds.width / 2) -
-      (pointerBounds.x + pointerBounds.width / 2) <= 90,
+      (pointerBounds.x + pointerBounds.width / 2) <= 110,
     "the curved arrow should sit clearly to the left of the mascot rather than beneath his center");
   assert.ok(pointerBounds && mascotImageBounds &&
     pointerBounds.x + pointerBounds.width <= mascotImageBounds.x + 45,

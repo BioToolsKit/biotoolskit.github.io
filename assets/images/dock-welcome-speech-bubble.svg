@@ -1,23 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="220" height="120" viewBox="0 0 220 120" role="img" aria-label="Hand-drawn speech bubble with a left-pointing tail">
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180" viewBox="0 0 300 180" role="img" aria-label="Hand-drawn speech bubble with a broad downward-pointing tail">
   <path
-    d="M 45 5
-       C 29 5 20 15 20 30
-       L 20 47
-       C 20 53 11 59 1 65
-       C -3 68 -1 73 4 70
-       L 27 58
-       C 29 80 38 96 55 96
-       L 190 96
-       C 206 96 216 86 216 71
-       L 216 30
-       C 216 15 206 5 190 5
+    d="M 31 12
+       C 14 12 7 22 7 38
+       L 7 93
+       C 7 115 15 126 36 127
+       L 100 126
+       C 112 126 119 133 123 145
+       L 130 168
+       C 132 176 138 176 143 168
+       L 158 141
+       C 164 130 173 126 187 126
+       L 266 126
+       C 286 126 294 116 294 96
+       L 293 39
+       C 293 21 284 12 267 11
+       C 205 8 90 8 31 12
        Z"
     fill="#edf9dd"
-    stroke="#8edb54"
-    stroke-width="3.2"
+    stroke="#78c94e"
+    stroke-width="5.2"
     stroke-linecap="round"
     stroke-linejoin="round"/>
-  <path d="M 76 2 C 111 0.5 151 2 183 5" fill="none" stroke="#a7e77a" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
-  <path d="M 15 33 C 13 44 13 52 15 59" fill="none" stroke="#8edb54" stroke-width="1.5" stroke-linecap="round" opacity=".75"/>
-  <path d="M 220 38 C 222 51 220 64 216 76" fill="none" stroke="#8edb54" stroke-width="1.5" stroke-linecap="round" opacity=".75"/>
+  <path d="M 70 7 C 111 3 176 4 218 8" fill="none" stroke="#78c94e" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 229 8 L 244 10" fill="none" stroke="#78c94e" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 3 39 C 0 57 1 78 3 92" fill="none" stroke="#78c94e" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 8 105 C 10 119 14 126 21 131" fill="none" stroke="#78c94e" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 298 44 C 301 61 301 81 298 97" fill="none" stroke="#78c94e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 163 151 C 169 142 175 136 182 134" fill="none" stroke="#78c94e" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
