@@ -88,6 +88,16 @@ if (!installCode("linux-install-command-text").includes("biotoolskit-dock-instal
   console.error("Fresh-machine installer invocations are incomplete.");
   process.exitCode = 1;
 }
+
+if (!html.includes('class="docking-command-block docking-command-wrap"><code id="pocket-install-command-text">') ||
+    !stylesheet.includes(".docking-pocket-install-note .docking-command-wrap {") ||
+    !stylesheet.includes("white-space: pre-wrap;") ||
+    !stylesheet.includes("overflow-x: hidden;") ||
+    !stylesheet.includes("overflow-wrap: anywhere;")) {
+  console.error("Windows P2Rank command must wrap inside its box without a horizontal scrollbar.");
+  process.exitCode = 1;
+}
+
 const pocketInstallStyleStart = stylesheet.indexOf(".docking-pocket-install-note {");
 const pocketInstallStyleEnd = stylesheet.indexOf(".docking-pocket-form {", pocketInstallStyleStart);
 const pocketInstallStyle = stylesheet.slice(pocketInstallStyleStart, pocketInstallStyleEnd);
