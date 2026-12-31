@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 720" role="img" aria-labelledby="title desc">
+  <title id="title">BioToolsKit chibi laboratory mascot</title>
+  <desc id="desc">A small chibi scientist with tousled dark hair, lavender shirt, white lab coat, cream trousers, bracelets and a welcoming shrug.</desc>
+  <defs>
+    <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffd9bd"/><stop offset="1" stop-color="#e7a783"/></linearGradient>
+    <linearGradient id="hair" x2=".2" y2="1"><stop stop-color="#29252a"/><stop offset=".56" stop-color="#17151b"/><stop offset="1" stop-color="#080b0d"/></linearGradient>
+    <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#eef3ef"/><stop offset="1" stop-color="#ccd9d1"/></linearGradient>
+    <linearGradient id="lavender" x2="0" y2="1"><stop stop-color="#c9b1e9"/><stop offset="1" stop-color="#8c79b4"/></linearGradient>
+    <linearGradient id="trousers" x2="0" y2="1"><stop stop-color="#fff0cf"/><stop offset="1" stop-color="#d9c49d"/></linearGradient>
+    <linearGradient id="shoe" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cbd6d3"/></linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <ellipse cx="260" cy="686" rx="139" ry="13" fill="#6fc67a" opacity=".18" filter="url(#softShadow)"/>
+  <ellipse cx="260" cy="681" rx="125" ry="10" fill="#6fc67a" opacity=".23"/>
+
+  <!-- Legs and shoes -->
+  <path d="M205 477 C198 525 185 586 181 638 L229 643 C242 596 248 535 254 486Z" fill="url(#trousers)" stroke="#26302a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M267 485 C273 531 284 592 294 641 L341 637 C338 583 323 523 315 477Z" fill="url(#trousers)" stroke="#26302a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M196 545 Q215 559 235 548 M190 595 Q210 608 227 596 M279 548 Q301 562 322 549 M291 599 Q314 612 331 601" fill="none" stroke="#c6ae86" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <path d="M184 631 C171 642 159 654 158 666 C158 681 177 687 215 685 C241 684 250 676 248 663 L229 641Z" fill="url(#shoe)" stroke="#26302a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M291 641 L278 660 C273 674 288 684 320 685 C356 687 373 680 369 665 C366 652 348 641 337 634Z" fill="url(#shoe)" stroke="#26302a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M165 665 Q203 676 244 665 M281 665 Q324 678 365 664" fill="none" stroke="#83918b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M190 652 L211 664 M206 649 L226 662 M300 651 L322 665 M317 648 L340 662" stroke="#9aa9a4" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Arms: open shrug -->
+  <path d="M214 303 C190 289 169 269 146 276 L120 305 C140 333 171 353 205 359 L231 333Z" fill="url(#lavender)" stroke="#26302a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M306 303 C330 289 351 269 374 276 L400 305 C380 333 349 353 315 359 L289 333Z" fill="url(#lavender)" stroke="#26302a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M132 298 C117 290 101 283 87 280 C78 278 73 283 79 290 L98 302 L79 298 C69 296 65 303 74 309 L94 318 L79 316 C69 316 68 324 78 329 C101 340 125 337 144 321Z" fill="url(#skin)" stroke="#26302a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M388 298 C403 290 419 283 433 280 C442 278 447 283 441 290 L422 302 L441 298 C451 296 455 303 446 309 L426 318 L441 316 C451 316 452 324 442 329 C419 340 395 337 376 321Z" fill="url(#skin)" stroke="#26302a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M116 303 L134 307 M112 315 L132 319 M404 303 L386 307 M408 315 L388 319" fill="none" stroke="#c9896f" stroke-width="3" stroke-linecap="round"/>
+  <!-- bracelets and rings -->
+  <path d="M137 313 Q146 322 151 329" fill="none" stroke="#17191b" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 8"/>
+  <path d="M370 319 Q378 310 385 302" fill="none" stroke="#d8e0dc" stroke-width="5" stroke-linecap="round"/>
+  <path d="M369 319 Q378 310 385 302" fill="none" stroke="#8a9991" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M80 284 L88 288 M438 285 L430 289" stroke="#e8c46d" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Neck and shirt -->
+  <path d="M230 259 L230 307 Q260 331 290 307 L290 259Z" fill="url(#skin)" stroke="#26302a" stroke-width="4"/>
+  <path d="M204 293 Q260 321 316 293 L330 492 Q260 521 190 492Z" fill="url(#lavender)" stroke="#26302a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M260 310 L260 486" stroke="#78669f" stroke-width="3" opacity=".8"/>
+  <g fill="#eee5fa" stroke="#78669f" stroke-width="2"><circle cx="261" cy="352" r="5"/><circle cx="261" cy="390" r="5"/><circle cx="261" cy="428" r="5"/></g>
+  <path d="M212 322 L236 337 M308 322 L284 337" stroke="#e6dafa" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+
+  <!-- Lab coat body and tails -->
+  <path d="M209 296 C190 306 174 326 165 358 L146 502 C143 539 149 585 157 615 L205 625 L224 492 L234 355Z" fill="url(#coat)" stroke="#26302a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M311 296 C330 306 346 326 355 358 L374 502 C377 539 371 585 363 615 L315 625 L296 492 L286 355Z" fill="url(#coat)" stroke="#26302a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M209 299 L245 324 L225 368 L204 347 L191 317Z" fill="#f8fbf8" stroke="#82988c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M311 299 L275 324 L295 368 L316 347 L329 317Z" fill="#f8fbf8" stroke="#82988c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M165 358 L186 366 L176 502 L157 615 M355 358 L334 366 L344 502 L363 615" fill="none" stroke="#c0d2c8" stroke-width="4"/>
+  <path d="M172 438 L198 443 L194 470 L167 466Z M348 438 L322 443 L326 470 L353 466Z" fill="#edf5ef" stroke="#8aa193" stroke-width="3"/>
+  <path d="M185 615 Q181 636 174 641 M335 615 Q339 636 346 641" fill="none" stroke="#a8b9af" stroke-width="4"/>
+  <!-- coat hem and small leaf mark -->
+  <path d="M151 608 Q179 620 205 617 M369 608 Q341 620 315 617" fill="none" stroke="#a9bdb0" stroke-width="4"/>
+  <path d="M326 382 C338 366 351 365 357 373 C352 387 339 392 326 382Z" fill="#5caa55"/>
+  <path d="M326 382 Q341 380 351 371" fill="none" stroke="#f4fff0" stroke-width="2"/>
+
+  <!-- Face -->
+  <path d="M153 134 C154 78 198 49 260 49 C322 49 366 78 367 134 L359 212 C354 263 318 294 260 296 C202 294 166 263 161 212Z" fill="url(#skin)" stroke="#1c2221" stroke-width="5"/>
+  <ellipse cx="151" cy="191" rx="17" ry="27" fill="#e7ad91" stroke="#1c2221" stroke-width="4"/>
+  <ellipse cx="369" cy="191" rx="17" ry="27" fill="#e7ad91" stroke="#1c2221" stroke-width="4"/>
+  <path d="M181 200 Q213 186 242 199" fill="none" stroke="#30282a" stroke-width="7" stroke-linecap="round"/>
+  <path d="M279 199 Q308 186 339 200" fill="none" stroke="#30282a" stroke-width="7" stroke-linecap="round"/>
+  <path d="M185 208 Q211 201 236 209 Q213 221 187 214Z" fill="#18191b"/>
+  <path d="M284 209 Q309 201 335 208 Q310 221 286 214Z" fill="#18191b"/>
+  <path d="M194 207 L209 207 M296 207 L312 207" stroke="#fff7ef" stroke-width="3" stroke-linecap="round"/>
+  <path d="M255 230 Q260 225 265 230" fill="none" stroke="#c78670" stroke-width="3" stroke-linecap="round"/>
+  <path d="M248 251 Q260 241 273 251 Q263 263 251 256Z" fill="#6c3940" stroke="#593239" stroke-width="2"/>
+  <path d="M190 246 Q202 251 213 247 M307 247 Q318 251 330 246" fill="none" stroke="#df9a87" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <!-- subtle stubble -->
+  <g fill="#6c5550" opacity=".58">
+    <circle cx="190" cy="229" r="1.8"/><circle cx="198" cy="237" r="1.6"/><circle cx="207" cy="242" r="1.5"/><circle cx="218" cy="248" r="1.4"/>
+    <circle cx="330" cy="229" r="1.8"/><circle cx="322" cy="237" r="1.6"/><circle cx="313" cy="242" r="1.5"/><circle cx="302" cy="248" r="1.4"/>
+    <circle cx="225" cy="267" r="1.4"/><circle cx="237" cy="273" r="1.5"/><circle cx="283" cy="273" r="1.5"/><circle cx="295" cy="267" r="1.4"/>
+  </g>
+
+  <!-- Tousled dark hair with layered locks and fringe -->
+  <path d="M145 188 C126 164 127 137 139 116 C120 93 139 66 169 66 C170 34 207 22 228 41 C248 10 291 16 303 43 C332 23 365 44 360 73 C394 76 398 116 379 135 C389 157 377 181 362 195 L350 152 C326 159 314 141 306 124 C289 153 269 164 252 167 C242 143 232 133 219 125 C208 154 185 167 165 165 L157 208Z" fill="url(#hair)" stroke="#151719" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M142 120 C145 88 169 76 194 89 C201 60 229 52 247 75 C258 47 291 49 305 80 C327 60 353 78 351 105" fill="none" stroke="#4a4144" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  <path d="M157 156 C165 116 193 105 215 119 C226 89 251 87 268 115 C285 83 315 92 327 121 C339 108 357 112 369 137 C352 150 333 150 313 135 C299 164 277 180 253 181 C244 158 230 145 214 143 C199 170 176 178 157 173Z" fill="#17171b" stroke="#151719" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M168 105 C178 87 193 81 209 86 M243 60 C261 48 280 53 289 66 M321 87 C334 83 345 91 349 103" fill="none" stroke="#5d5356" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+  <path d="M190 161 C209 139 222 136 238 151 C248 165 251 179 253 188 C266 174 275 151 292 142 C305 135 319 144 326 158 C306 180 287 194 260 201 C239 194 212 186 190 161Z" fill="#0d1114" stroke="#151719" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M217 147 Q230 140 241 154 M281 151 Q296 138 309 145" fill="none" stroke="#51474c" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Tiny breath puff -->
+  <g fill="#fffdf0" stroke="#d9e9d8" stroke-width="2" opacity=".96">
+    <circle cx="392" cy="247" r="10"/><circle cx="405" cy="241" r="8"/><circle cx="409" cy="253" r="7"/>
+  </g>
+  <path d="M374 247 Q385 240 391 243" fill="none" stroke="#e9f4e9" stroke-width="3" stroke-linecap="round"/>
+</svg>
