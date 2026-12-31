@@ -1,0 +1,38 @@
+name: Assemble high-resolution Dock mascot
+on:
+  push:
+    branches:
+      - fix/dock-hero-readable-spacing-1080px-mascot
+    paths:
+      - 'assets/images/dock-mascot-kanna-720x1080.parts/**'
+      - '.github/workflows/assemble-dock-mascot.yml'
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Assemble and commit transparent 720x1080 AVIF
+        shell: bash
+        run: |
+          set -euo pipefail
+          parts="assets/images/dock-mascot-kanna-720x1080.parts"
+          asset="assets/images/dock-mascot-kanna-720x1080.avif"
+          cat "$parts"/part*.b64 | tr -d '\r\n' | base64 --decode > "$asset"
+          test "$(stat -c%s "$asset")" -eq 10911
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("assets/images/dock-mascot-kanna-720x1080.avif")
+          data = p.read_bytes()
+          assert data[4:12] == b"ftypavif"
+          assert len(data) == 10911
+          PY
+          rm -rf "$parts"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$asset" "$parts"
+          git commit -m "Add transparent 720x1080 Dock mascot image"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
