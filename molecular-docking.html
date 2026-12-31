@@ -80,7 +80,7 @@
             <div class="docking-setup-intro docking-first-install-note">
               <div class="docking-first-install-copy">
                 <strong>First-time installation — run this once for your computer</strong>
-                <p>Choose your operating system below. On Windows, you can install or update BioToolsKit Dock directly from a GitHub ZIP — Git is not required. Linux and macOS currently use Git with Conda/Miniforge. First-time installation sets up chemistry, AutoDock Vina, PDBFixer, OpenMM and MolScrub for guided structure repair and ligand-state review. Java 17 or later is also prepared for P2Rank; the separate P2Rank package remains optional.</p>
+                <p>Choose your operating system below. On Windows, you can install or update BioToolsKit Dock directly from a GitHub ZIP — Git is not required. Linux and macOS bootstrap Miniforge when needed and download the source without Git. First-time installation sets up chemistry, AutoDock Vina, PDBFixer, OpenMM and MolScrub for guided structure repair and ligand-state review. Java 17 or later is also prepared for P2Rank; the separate P2Rank package remains optional.</p>
               </div>
             </div>
 
@@ -141,7 +141,7 @@ bash "$HOME/biotoolskit-dock-install.sh"
 rm -f "$HOME/biotoolskit-dock-install.sh"</code></pre>
                 <div class="docking-setup-actions">
                   <button class="button button-primary" type="button" data-copy-source="linux-install-command-text" data-copy-status="linux-install-copy-status">Copy Linux install commands</button>
-                  <span class="docking-setup-copy-status" id="linux-install-copy-status" role="status" aria-live="polite">Run once. Requires Git and Conda/Miniforge.</span>
+                  <span class="docking-setup-copy-status" id="linux-install-copy-status" role="status" aria-live="polite">Run once. Installs Miniforge when needed, plus chemistry, Vina and structure-preparation tools.</span>
                 </div>
 
                 <div class="docking-serve-block">
