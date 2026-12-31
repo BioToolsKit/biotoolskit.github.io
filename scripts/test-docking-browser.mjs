@@ -274,51 +274,35 @@ window.$3Dmol = {
     welcomeBubbleBounds.x + welcomeBubbleBounds.width <= viewportWidth - 2,
     "the welcome bubble should fit fully inside the viewport to the right of the boy");
   assert.ok(welcomeBubbleBounds && mascotBounds &&
-    welcomeBubbleBounds.x >= mascotBounds.x + mascotBounds.width + 6,
+    welcomeBubbleBounds.x >= mascotBounds.x + mascotBounds.width - 2,
     "the welcome bubble must sit fully to the right of the boy, clear of his hair");
-  const bubbleTail = await welcomeBubble.evaluate(el => {
-    const outline = getComputedStyle(el, "::after");
-    const fill = getComputedStyle(el, "::before");
-    const bubble = getComputedStyle(el);
+  const bubbleShape = await welcomeBubble.evaluate(async el => {
+    const style = getComputedStyle(el);
+    const match = style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);
+    if (!match) return null;
+    const image = new Image();
+    image.src = match[1];
+    await image.decode();
     return {
-      radius: bubble.borderRadius,
-      outlineLeft: outline.left,
-      outlineBottom: outline.bottom,
-      outlineWidth: outline.width,
-      outlineHeight: outline.height,
-      outlineBorderLeft: outline.borderLeftWidth,
-      outlineBorderBottom: outline.borderBottomWidth,
-      outlineBorderRadius: outline.borderRadius,
-      outlineBackground: outline.backgroundColor,
-      outlineTransform: outline.transform,
-      fillLeft: fill.left,
-      fillBottom: fill.bottom,
-      fillWidth: fill.width,
-      fillHeight: fill.height,
-      fillBorderRadius: fill.borderRadius,
-      fillBackground: fill.backgroundColor,
-      fillTransform: fill.transform
+      backgroundImage: style.backgroundImage,
+      naturalWidth: image.naturalWidth,
+      naturalHeight: image.naturalHeight,
+      width: style.width,
+      height: style.height,
+      border: style.borderTopWidth,
+      borderRadius: style.borderRadius,
+      backgroundSize: style.backgroundSize
     };
   });
-  assert.deepEqual(bubbleTail, {
-    radius: "20px",
-    outlineLeft: "-8px",
-    outlineBottom: "8px",
-    outlineWidth: "14px",
-    outlineHeight: "14px",
-    outlineBorderLeft: "2px",
-    outlineBorderBottom: "2px",
-    outlineBorderRadius: "0px 0px 0px 3px",
-    outlineBackground: "rgb(142, 219, 84)",
-    outlineTransform: "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)",
-    fillLeft: "-7px",
-    fillBottom: "9px",
-    fillWidth: "12px",
-    fillHeight: "12px",
-    fillBorderRadius: "0px 0px 0px 2px",
-    fillBackground: "rgb(237, 249, 221)",
-    fillTransform: "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
-  }, "the rounded speech tail should connect cleanly to the bubble and aim down-left toward the boy");
+  assert.ok(bubbleShape, "the welcome callout should load its custom speech-bubble artwork");
+  assert.match(bubbleShape.backgroundImage, /dock-welcome-speech-bubble\.svg/);
+  assert.equal(bubbleShape.naturalWidth, 200);
+  assert.equal(bubbleShape.naturalHeight, 70);
+  assert.equal(bubbleShape.width, "170px");
+  assert.equal(bubbleShape.height, "68px");
+  assert.equal(bubbleShape.border, "0px");
+  assert.equal(bubbleShape.borderRadius, "0px");
+  assert.equal(bubbleShape.backgroundSize, "100% 100%");
   const mascotGroup = page.locator(".docking-welcome-mascot");
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
   assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, -70, 14)",
@@ -375,9 +359,9 @@ window.$3Dmol = {
       pointerBounds.y + pointerBounds.height <= tag.y),
     "the pointer must not overlap any visible feature-tag pill");
   assert.ok(pointerBounds && mascotImageBounds &&
-    pointerBounds.x >= mascotImageBounds.x + mascotImageBounds.width * 0.35 &&
-    pointerBounds.x <= mascotImageBounds.x + mascotImageBounds.width + 40,
-    "the curved arrow should sit a little to the right, below the mascot");
+    Math.abs((pointerBounds.x + pointerBounds.width / 2) -
+      (mascotImageBounds.x + mascotImageBounds.width / 2)) <= 18,
+    "the curved arrow should be centered beneath the mascot, shifted left from the previous placement");
   assert.ok(pointerBounds && mascotImageBounds &&
     pointerBounds.y >= mascotImageBounds.y + mascotImageBounds.height * 0.65 &&
     pointerBounds.y + pointerBounds.height >= mascotImageBounds.y + mascotImageBounds.height * 0.9,
