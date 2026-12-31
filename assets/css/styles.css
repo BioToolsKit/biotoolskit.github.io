@@ -4604,7 +4604,7 @@ main .join-inner .button { font-size: 16px; }
   line-height: 1.7;
 }
 .docking-pocket-install-note > .docking-serve-block { margin-top: 0; }
-.docking-pocket-install-note .docking-setup-actions { margin-top: 10px; }
+.docking-pocket-install-note .docking-setup-actions { margin-top: 16px; }
 .docking-pocket-install-note > .docking-serve-block + .docking-serve-block { margin-top: 0; }
 .docking-pocket-install-note .docking-setup-actions .button {
   min-height: 36px;
