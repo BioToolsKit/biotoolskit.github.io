@@ -279,43 +279,46 @@ window.$3Dmol = {
   const bubbleTail = await welcomeBubble.evaluate(el => {
     const outline = getComputedStyle(el, "::after");
     const fill = getComputedStyle(el, "::before");
+    const bubble = getComputedStyle(el);
     return {
+      radius: bubble.borderRadius,
       outlineLeft: outline.left,
       outlineBottom: outline.bottom,
       outlineWidth: outline.width,
       outlineHeight: outline.height,
-      outlineBorderTop: outline.borderTopWidth,
+      outlineBorderLeft: outline.borderLeftWidth,
       outlineBorderBottom: outline.borderBottomWidth,
-      outlineBorderRight: outline.borderRightWidth,
-      outlineBorderRightColor: outline.borderRightColor,
+      outlineBorderRadius: outline.borderRadius,
+      outlineBackground: outline.backgroundColor,
+      outlineTransform: outline.transform,
       fillLeft: fill.left,
       fillBottom: fill.bottom,
       fillWidth: fill.width,
       fillHeight: fill.height,
-      fillBorderTop: fill.borderTopWidth,
-      fillBorderBottom: fill.borderBottomWidth,
-      fillBorderRight: fill.borderRightWidth,
-      fillBorderRightColor: fill.borderRightColor
+      fillBorderRadius: fill.borderRadius,
+      fillBackground: fill.backgroundColor,
+      fillTransform: fill.transform
     };
   });
   assert.deepEqual(bubbleTail, {
-    outlineLeft: "-17px",
-    outlineBottom: "1px",
-    outlineWidth: "0px",
-    outlineHeight: "0px",
-    outlineBorderTop: "9px",
-    outlineBorderBottom: "9px",
-    outlineBorderRight: "18px",
-    outlineBorderRightColor: "rgb(142, 219, 84)",
-    fillLeft: "-14px",
-    fillBottom: "3px",
-    fillWidth: "0px",
-    fillHeight: "0px",
-    fillBorderTop: "7px",
-    fillBorderBottom: "7px",
-    fillBorderRight: "15px",
-    fillBorderRightColor: "rgb(237, 249, 221)"
-  }, "the small outlined speech tail should angle down-left toward the boy");
+    radius: "20px",
+    outlineLeft: "-8px",
+    outlineBottom: "8px",
+    outlineWidth: "14px",
+    outlineHeight: "14px",
+    outlineBorderLeft: "2px",
+    outlineBorderBottom: "2px",
+    outlineBorderRadius: "0px 0px 0px 3px",
+    outlineBackground: "rgb(142, 219, 84)",
+    outlineTransform: "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)",
+    fillLeft: "-7px",
+    fillBottom: "9px",
+    fillWidth: "12px",
+    fillHeight: "12px",
+    fillBorderRadius: "0px 0px 0px 2px",
+    fillBackground: "rgb(237, 249, 221)",
+    fillTransform: "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
+  }, "the rounded speech tail should connect cleanly to the bubble and aim down-left toward the boy");
   const mascotGroup = page.locator(".docking-welcome-mascot");
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
   assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, -70, 14)",
@@ -372,13 +375,13 @@ window.$3Dmol = {
       pointerBounds.y + pointerBounds.height <= tag.y),
     "the pointer must not overlap any visible feature-tag pill");
   assert.ok(pointerBounds && mascotImageBounds &&
-    pointerBounds.x < mascotImageBounds.x &&
-    mascotImageBounds.x - (pointerBounds.x + pointerBounds.width) <= 90,
-    "the down-left arrow curve should approach the boy's left thigh from nearby");
+    pointerBounds.x >= mascotImageBounds.x + mascotImageBounds.width * 0.35 &&
+    pointerBounds.x <= mascotImageBounds.x + mascotImageBounds.width + 40,
+    "the curved arrow should sit a little to the right, below the mascot");
   assert.ok(pointerBounds && mascotImageBounds &&
-    pointerBounds.y < mascotImageBounds.y + mascotImageBounds.height * 0.95 &&
-    pointerBounds.y + pointerBounds.height >= mascotImageBounds.y + mascotImageBounds.height * 0.6,
-    "the restored curved arrow should pass beside the boy's lower body");
+    pointerBounds.y >= mascotImageBounds.y + mascotImageBounds.height * 0.65 &&
+    pointerBounds.y + pointerBounds.height >= mascotImageBounds.y + mascotImageBounds.height * 0.9,
+    "the arrow should occupy the lower area beneath the boy rather than beside his upper body");
   assert.ok(pointerBounds && installBounds &&
     installBounds.y - (pointerBounds.y + pointerBounds.height) >= -12 &&
     installBounds.y - (pointerBounds.y + pointerBounds.height) <= 55,
