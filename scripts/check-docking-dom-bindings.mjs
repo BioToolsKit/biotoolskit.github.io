@@ -29,17 +29,21 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
     !source.includes("prefers-reduced-motion: reduce") ||
     !stylesheet.includes(".docking-welcome-bubble.is-visible") ||
     !stylesheet.includes(".docking-welcome-bubble::before") ||
+    !stylesheet.includes("width: 27px;") ||
+    !stylesheet.includes("height: 19px;") ||
+    !stylesheet.includes("width: 23px;") ||
+    !stylesheet.includes("height: 15px;") ||
     !stylesheet.includes("@keyframes docking-word-pop") ||
     !stylesheet.includes(".docking-hero-welcome-layout") ||
     !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(180px, 220px)") ||
     !stylesheet.includes("width: min(100%, 144px)") ||
-    !stylesheet.includes("right: 260px;") ||
+    !stylesheet.includes("right: 282px;") ||
     !stylesheet.includes("left: calc(50% + 82px);") ||
-    !stylesheet.includes("left: -22px;") ||
+    !stylesheet.includes("left: -16px;") ||
     !stylesheet.includes("clip-path: polygon(100% 0, 100% 100%, 0 100%);") ||
-    !stylesheet.includes("top: -73px;") ||
-    !stylesheet.includes("width: 110px;") ||
-    !stylesheet.includes("height: 30px;") ||
+    !stylesheet.includes("top: -62px;") ||
+    !stylesheet.includes("width: 86px;") ||
+    !stylesheet.includes("height: 24px;") ||
     !stylesheet.includes("transform: rotate(-55deg);") ||
     !stylesheet.includes("transform: translate(-70px, 14px);") ||
     !stylesheet.includes("top: 38px;") ||
@@ -283,7 +287,7 @@ if (!/if \(hasPreparedMolecularFile\("receptor"\) && hasPreparedMolecularFile\("
   process.exitCode = 1;
 }
 if (!html.includes("GUIDED PREPARATION · DOCK 0.8.2") ||
-    !/styles\.css\?v=dock083-arrow-restored-bubble-tail-20261231/.test(html) ||
+    !/styles\.css\?v=dock083-arrow-compact-tail-refined-20261231/.test(html) ||
     !/docking-page\.js\?v=dock082-[a-z0-9-]+/.test(html)) {
   console.error("Dock 0.8.2 must expose its release label and cache-busted viewer assets.");
   process.exitCode = 1;
