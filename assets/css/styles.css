@@ -6805,3 +6805,11 @@ main .join-inner .button { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot img { animation: none !important; }
 }
+
+/* Align the arrowhead with the top edge of the installation card. */
+@media (min-width: 761px) {
+  .docking-page-body .docking-setup-row .docking-welcome-pointer { top: -94px; }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  .docking-page-body .docking-setup-row .docking-welcome-pointer { top: -82px; }
+}
