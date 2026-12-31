@@ -35,7 +35,7 @@ if (!html.includes('assets/images/dock-welcome-mascot-20261231.svg?v=20261231-1'
     !stylesheet.includes(".docking-setup-row .docking-welcome-pointer") ||
     !stylesheet.includes("width: min(100%, 178px)") ||
     !stylesheet.includes("top: -94px") ||
-    !html.includes('width="520" height="720"') ||
+    !html.includes('width="1080" height="1495"') ||
     heroLayoutStart < 0 || heroMascotStart < heroLayoutStart ||
     heroLayoutEnd < heroMascotStart || installPanelStart < heroLayoutEnd) {
   console.error("The crisp vector mascot, compact hero, sequential speech bubbles and looped installation pointer must appear above the first-screen installation panel.");
