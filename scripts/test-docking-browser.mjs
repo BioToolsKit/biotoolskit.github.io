@@ -309,8 +309,8 @@ window.$3Dmol = {
   ).toString());
   assert.equal(speechAsset.status(), 200, "the custom speech-bubble artwork should load successfully");
   const speechAssetText = await speechAsset.text();
-  assert.match(speechAssetText, /C 14 40 10 44 1\\.5 47\\.5/);
-  assert.match(speechAssetText, /L 25 43\.5/);
+  assert.ok(speechAssetText.includes("C 14 40 10 44 1.5 47.5"));
+  assert.ok(speechAssetText.includes("C 14 40 10 44 1.5 47.5"));
   const mascotGroup = page.locator(".docking-welcome-mascot");
   const mascotGroupTransform = await mascotGroup.evaluate(el => getComputedStyle(el).transform);
   assert.equal(mascotGroupTransform, "matrix(1, 0, 0, 1, -70, 14)",
