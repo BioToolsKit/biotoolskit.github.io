@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=dock082-mascot-typing-20261231">
+  <link rel="stylesheet" href="assets/css/styles.css?v=dock082-mascot-position-20261231">
 </head>
 <body class="docking-page-body">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -58,7 +58,8 @@
           <span>Reproducible settings</span>
         </div>
 
-        <details class="docking-setup-details" id="dock-setup">
+        <div class="docking-setup-row">
+<details class="docking-setup-details" id="dock-setup">
           <summary>
             <span class="docking-setup-summary-icon" aria-hidden="true">⌘</span>
             <span>Install &amp; run BioToolsKit Dock</span>
@@ -71,12 +72,6 @@
                 <strong>First-time installation — run this once for your computer</strong>
                 <p>Choose your operating system below. On Windows, you can install or update BioToolsKit Dock directly from a GitHub ZIP — Git is not required. Linux and macOS currently use Git with Conda/Miniforge. First-time installation sets up chemistry, AutoDock Vina, PDBFixer, OpenMM and MolScrub for guided structure repair and ligand-state review. P2Rank pocket prediction remains an optional add-on.</p>
               </div>
-              <aside class="docking-welcome-mascot" aria-label="BioToolsKit installation guide">
-                <img src="assets/images/dock-welcome-mascot.svg" alt="Sleepy chibi BioToolsKit mascot in a lavender shirt and cream trousers, shrugging with a small breath puff" width="210" height="280" loading="lazy">
-                <div class="docking-welcome-bubble" data-welcome-message="greeting" aria-hidden="true"></div>
-                <div class="docking-welcome-bubble docking-welcome-bubble-secondary" data-welcome-message="guide" aria-hidden="true"></div>
-                <span class="docking-welcome-live sr-only" aria-live="polite"></span>
-              </aside>
             </div>
 
             <details class="docking-platform-details" open>
@@ -201,6 +196,13 @@ biotoolskit-dock serve</code></pre>
             </div>
           </div>
         </details>
+              <aside class="docking-welcome-mascot" aria-label="BioToolsKit installation guide">
+                <img src="assets/images/dock-welcome-mascot.svg" alt="Sleepy chibi BioToolsKit mascot in a lavender shirt and cream trousers, shrugging with a small breath puff" width="210" height="280" loading="lazy">
+                <div class="docking-welcome-bubble" data-welcome-message="greeting" aria-hidden="true"></div>
+                <div class="docking-welcome-bubble docking-welcome-bubble-secondary" data-welcome-message="guide" aria-hidden="true"></div>
+                <span class="docking-welcome-live sr-only" aria-live="polite"></span>
+              </aside>
+</div>
       </div>
     </section>
 
@@ -888,6 +890,6 @@ biotoolskit-dock check --pocket</code></pre>
 
   <script src="assets/js/main.js?v=docking-page-version-052"></script>
   <script src="https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js"></script>
-  <script src="assets/js/docking-page.js?v=dock082-mascot-typing-20261231"></script>
+  <script src="assets/js/docking-page.js?v=dock082-mascot-position-20261231"></script>
 </body>
 </html>
