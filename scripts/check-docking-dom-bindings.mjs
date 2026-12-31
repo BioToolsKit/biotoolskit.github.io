@@ -15,15 +15,22 @@ for (const [name, pattern] of [
 }
 
 const html = readFileSync("molecular-docking.html", "utf8");
+const setupRowStart = html.indexOf('<div class="docking-setup-row">');
+const installPanelStart = html.indexOf('<details class="docking-setup-details" id="dock-setup">', setupRowStart);
+const mascotStart = html.indexOf('<aside class="docking-welcome-mascot"', installPanelStart);
+const installPanelEnd = html.lastIndexOf("</details>", mascotStart);
 
-if (!html.includes('assets/images/dock-welcome-mascot.svg') ||
+if (!html.includes('assets/images/dock-welcome-mascot.png') ||
     !html.includes('data-welcome-message="greeting"') ||
     !html.includes('data-welcome-message="guide"') ||
     !source.includes("initializeWelcomeMascot") ||
     !source.includes("prefers-reduced-motion: reduce") ||
     !stylesheet.includes(".docking-welcome-bubble.is-visible") ||
-    !stylesheet.includes("@keyframes docking-word-pop")) {
-  console.error("The Dock welcome mascot, sequential speech bubbles or reduced-motion support is missing.");
+    !stylesheet.includes("@keyframes docking-word-pop") ||
+    setupRowStart < 0 || installPanelStart < setupRowStart ||
+    installPanelEnd < installPanelStart || mascotStart < installPanelEnd ||
+    !stylesheet.includes(".docking-setup-row")) {
+  console.error("The approved Dock mascot must sit beside (not inside) the installation panel, with sequential speech bubbles and reduced-motion support.");
   process.exitCode = 1;
 }
 

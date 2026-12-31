@@ -6457,3 +6457,80 @@ main .join-inner .button { font-size: 16px; }
 }
 
 .docking-page-body .docking-welcome-line { display: block; }
+
+
+/* Approved mascot: separate from the installation panel so the panel remains fully clickable. */
+.docking-page-body .docking-setup-row {
+  display: grid;
+  grid-template-columns: minmax(0, 970px) minmax(245px, 1fr);
+  align-items: center;
+  gap: 30px;
+}
+.docking-page-body .docking-setup-row > .docking-setup-details {
+  width: 100%;
+  min-width: 0;
+}
+.docking-page-body .docking-setup-row .docking-first-install-note {
+  display: block;
+  overflow: visible;
+}
+.docking-page-body .docking-setup-row .docking-first-install-copy {
+  max-width: 100%;
+}
+.docking-page-body .docking-setup-row .docking-welcome-mascot {
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  overflow: visible;
+  pointer-events: none;
+}
+.docking-page-body .docking-setup-row .docking-welcome-mascot::before {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 36px;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(121, 220, 105, .3), rgba(121, 220, 105, 0));
+  z-index: -1;
+}
+.docking-page-body .docking-setup-row .docking-welcome-mascot img {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .22));
+  animation: docking-mascot-bob 3.8s ease-in-out infinite;
+}
+.docking-page-body .docking-setup-row .docking-welcome-bubble {
+  top: -8px;
+  left: 50%;
+  width: min(290px, 100%);
+  min-height: 58px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.docking-page-body .docking-setup-row .docking-welcome-bubble-secondary {
+  border-radius: 23px 23px 8px 23px;
+}
+.docking-page-body .docking-setup-row .docking-welcome-live { pointer-events: none; }
+@media (max-width: 1180px) {
+  .docking-page-body .docking-setup-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docking-page-body .docking-setup-row .docking-welcome-mascot {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docking-page-body .docking-setup-row .docking-welcome-mascot img,
+  .docking-page-body .docking-setup-row .docking-welcome-word { animation: none !important; }
+  .docking-page-body .docking-setup-row .docking-welcome-bubble { transition: none; }
+}
