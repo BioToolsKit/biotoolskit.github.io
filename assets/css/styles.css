@@ -6965,7 +6965,7 @@ main .join-inner .button { font-size: 16px; }
 }
 
 
-/* Final Dock hero guidance placement: bubble to the boy's right, arrow tip onto the install card. */
+/* Dock hero guide: restore the approved curved arrow and aim the bubble tail toward the mascot. */
 @media (min-width: 761px) {
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble,
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble.is-visible {
@@ -6977,31 +6977,51 @@ main .join-inner .button { font-size: 16px; }
     padding: 8px 10px;
     transform: translate(0, 0) scale(1);
   }
+
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::before,
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: -19px;
+    bottom: -6px;
+    width: 29px;
+    height: 20px;
+    background: #edf9dd;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    pointer-events: none;
+  }
+
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after,
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::after {
-    left: 20px;
+    left: -22px;
     right: auto;
+    bottom: -8px;
+    width: 34px;
+    height: 24px;
+    border: 0;
+    background: #8edb54;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    transform: none;
+    z-index: 0;
   }
+
   .docking-page-body .docking-setup-row .docking-welcome-pointer {
     display: block;
     position: absolute;
     z-index: 4;
-    left: 65%;
-    right: auto;
-    top: -128px;
-    width: 100px;
-    height: 126px;
+    left: auto;
+    right: 260px;
+    top: -73px;
+    width: 110px;
+    height: 30px;
     object-fit: contain;
-    transform: none;
+    transform: rotate(-55deg);
     transform-origin: center center;
     filter: none;
     pointer-events: none;
   }
-}
 
-
-/* Make room for the greeting bubble on the mascot's right without disturbing the copy or install panel. */
-@media (min-width: 761px) {
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-mascot {
     transform: translate(-70px, 14px);
   }
