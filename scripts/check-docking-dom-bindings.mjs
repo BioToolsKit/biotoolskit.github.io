@@ -31,9 +31,9 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
     !stylesheet.includes(".docking-welcome-bubble.is-visible") ||
     !stylesheet.includes("dock-welcome-speech-bubble.svg") ||
     !stylesheet.includes("left: calc(50% + 42px);") ||
-    !stylesheet.includes("width: 150px;") ||
+    !stylesheet.includes("width: 135px;") ||
     !stylesheet.includes("top: 48px;") ||
-    !stylesheet.includes("height: 90px;") ||
+    !stylesheet.includes("height: 81px;") ||
     !stylesheet.includes("background-size: 100% 100%;") ||
     !stylesheet.includes("right: 225px;") ||
     !stylesheet.includes("display: flex;") ||
@@ -292,7 +292,7 @@ if (!/if \(hasPreparedMolecularFile\("receptor"\) && hasPreparedMolecularFile\("
   process.exitCode = 1;
 }
 if (!html.includes("GUIDED PREPARATION · DOCK 0.8.2") ||
-    !/styles\.css\?v=dock083-bubble-smaller-above-head-20261231/.test(html) ||
+    !/styles\.css\?v=dock083-bubble-compact-only-20261231/.test(html) ||
     !/docking-page\.js\?v=dock082-[a-z0-9-]+/.test(html)) {
   console.error("Dock 0.8.2 must expose its release label and cache-busted viewer assets.");
   process.exitCode = 1;
