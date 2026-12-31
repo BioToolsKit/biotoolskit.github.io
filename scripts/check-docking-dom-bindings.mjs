@@ -20,10 +20,10 @@ const heroMascotStart = html.indexOf('<aside class="docking-welcome-mascot"', he
 const heroLayoutEnd = html.indexOf('<div class="docking-setup-row">', heroMascotStart);
 const installPanelStart = html.indexOf('<details class="docking-setup-details" id="dock-setup">', heroLayoutEnd);
 
-if (!html.includes('assets/images/dock-welcome-mascot-20261231.svg?v=20261231-1') ||
+if (!html.includes('assets/images/dock-welcome-mascot-approved.png?v=20261231-5') ||
     !html.includes('class="docking-welcome-pointer"') ||
-    !html.includes('M225 12 C166 -4 92 4 50 44') ||
-    !html.includes('M50 91 L20 101 L46 120 Z') ||
+    !html.includes('M148 8 C108 -2 48 0 22 29') ||
+    !html.includes('M28 100 L12 82 M28 100 L45 82') ||
     !html.includes('data-welcome-message="greeting"') ||
     !html.includes('data-welcome-message="guide"') ||
     !source.includes("initializeWelcomeMascot") ||
@@ -31,14 +31,14 @@ if (!html.includes('assets/images/dock-welcome-mascot-20261231.svg?v=20261231-1'
     !stylesheet.includes(".docking-welcome-bubble.is-visible") ||
     !stylesheet.includes("@keyframes docking-word-pop") ||
     !stylesheet.includes(".docking-hero-welcome-layout") ||
-    !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(170px, 230px)") ||
-    !stylesheet.includes(".docking-setup-row .docking-welcome-pointer") ||
-    !stylesheet.includes("width: min(100%, 178px)") ||
-    !stylesheet.includes("top: -94px") ||
-    !html.includes('width="1080" height="1495"') ||
+    !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(180px, 220px)") ||
+    !stylesheet.includes("width: min(100%, 176px)") ||
+    !stylesheet.includes("left: 18px;") ||
+    !stylesheet.includes("top: -88px;") ||
+    !html.includes('width="310" height="494"') ||
     heroLayoutStart < 0 || heroMascotStart < heroLayoutStart ||
     heroLayoutEnd < heroMascotStart || installPanelStart < heroLayoutEnd) {
-  console.error("The crisp vector mascot, compact hero, sequential speech bubbles and looped installation pointer must appear above the first-screen installation panel.");
+  console.error("The approved mascot must be small in the first-screen hero, above the installation panel, with the loop arrow tip anchored to the card.");
   process.exitCode = 1;
 }
 
