@@ -249,8 +249,8 @@ window.$3Dmol = {
     naturalHeight: img.naturalHeight
   }));
   assert.equal(mascotQuality.complete, true);
-  assert.ok(mascotQuality.naturalWidth >= 520 && mascotQuality.naturalHeight >= 720,
-    "the welcome illustration should be a full-resolution scalable SVG");
+  assert.ok(mascotQuality.naturalWidth >= 1080 && mascotQuality.naturalHeight >= 1080,
+    "the welcome illustration should be a 1080-class scalable SVG");
   const mascotBounds = await welcomeMascot.boundingBox();
   const installBounds = await installSummary.boundingBox();
   const viewportHeight = await page.evaluate(() => window.innerHeight);
