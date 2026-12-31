@@ -39,7 +39,7 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
     !stylesheet.includes("top: -128px;") ||
     !stylesheet.includes("width: 100px;") ||
     !stylesheet.includes("height: 126px;") ||
-    !stylesheet.includes("transform: translateY(14px);") ||
+    !stylesheet.includes("transform: translate(-70px, 14px);") ||
     !stylesheet.includes("top: 38px;") ||
     !stylesheet.includes("transform: translateX(-50%) translateY(38px);") ||
     !html.includes('width="720" height="1080"') ||
