@@ -30,17 +30,18 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
     !source.includes("prefers-reduced-motion: reduce") ||
     !stylesheet.includes(".docking-welcome-bubble.is-visible") ||
     !stylesheet.includes("dock-welcome-speech-bubble.svg") ||
-    !stylesheet.includes("left: calc(50% + 72px);") ||
-    !stylesheet.includes("width: 170px;") ||
-    !stylesheet.includes("height: 102px;") ||
+    !stylesheet.includes("left: calc(50% + 42px);") ||
+    !stylesheet.includes("width: 150px;") ||
+    !stylesheet.includes("top: 48px;") ||
+    !stylesheet.includes("height: 90px;") ||
     !stylesheet.includes("background-size: 100% 100%;") ||
     !stylesheet.includes("right: 225px;") ||
     !stylesheet.includes("display: flex;") ||
     !stylesheet.includes("border-radius: 0;") ||
     !welcomeBubbleAsset.includes("M 31 12") ||
     !welcomeBubbleAsset.includes("L 7 93") ||
-    !welcomeBubbleAsset.includes("L 130 168") ||
-    !welcomeBubbleAsset.includes("L 158 141") ||
+    !welcomeBubbleAsset.includes("L 67 168") ||
+    !welcomeBubbleAsset.includes("L 95 141") ||
     !stylesheet.includes("@keyframes docking-word-pop") ||
     !stylesheet.includes(".docking-hero-welcome-layout") ||
     !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(180px, 220px)") ||
@@ -291,7 +292,7 @@ if (!/if \(hasPreparedMolecularFile\("receptor"\) && hasPreparedMolecularFile\("
   process.exitCode = 1;
 }
 if (!html.includes("GUIDED PREPARATION · DOCK 0.8.2") ||
-    !/styles\.css\?v=dock083-arrow-shadow-left-original-doodle-20261231/.test(html) ||
+    !/styles\.css\?v=dock083-bubble-smaller-above-head-20261231/.test(html) ||
     !/docking-page\.js\?v=dock082-[a-z0-9-]+/.test(html)) {
   console.error("Dock 0.8.2 must expose its release label and cache-busted viewer assets.");
   process.exitCode = 1;
