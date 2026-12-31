@@ -6965,53 +6965,42 @@ main .join-inner .button { font-size: 16px; }
 }
 
 
-/* Dock hero guide: place the compact arrow below the mascot and use a rounded speech tail. */
+/* Dock hero guide: center the curved arrow beneath the boy and use the hand-drawn left-tail bubble. */
 @media (min-width: 761px) {
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble,
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble.is-visible {
-    left: calc(50% + 82px);
+    left: calc(50% + 72px);
     right: auto;
     top: 60px;
-    width: 160px;
-    min-height: 48px;
-    padding: 8px 10px;
-    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 170px;
+    height: 68px;
+    min-height: 68px;
+    padding: 8px 10px 8px 22px;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: url("../images/dock-welcome-speech-bubble.svg?v=20261231-1");
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    box-shadow: none;
+    filter: drop-shadow(0 5px 10px rgba(3, 24, 15, .15));
+    font-size: 12.5px;
+    line-height: 1.35;
+    text-align: center;
     transform: translate(0, 0) scale(1);
   }
 
-  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after,
-  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::after {
-    content: "";
-    position: absolute;
-    z-index: 0;
-    left: -8px;
-    right: auto;
-    bottom: 8px;
-    width: 14px;
-    height: 14px;
-    background: #8edb54;
-    border-left: 2px solid #8edb54;
-    border-bottom: 2px solid #8edb54;
-    border-radius: 0 0 0 3px;
-    transform: rotate(45deg);
-    transform-origin: center;
-    pointer-events: none;
-  }
-
   .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::before,
-  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::before {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    left: -7px;
-    bottom: 9px;
-    width: 12px;
-    height: 12px;
-    background: #edf9dd;
-    border-radius: 0 0 0 2px;
-    transform: rotate(45deg);
-    transform-origin: center;
-    pointer-events: none;
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble::after,
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::before,
+  .docking-page-body .docking-hero-welcome-layout .docking-welcome-bubble-secondary::after {
+    content: none;
+    display: none;
   }
 
   .docking-page-body .docking-setup-row .docking-welcome-pointer {
@@ -7019,7 +7008,7 @@ main .join-inner .button { font-size: 16px; }
     position: absolute;
     z-index: 4;
     left: auto;
-    right: 100px;
+    right: 140px;
     top: -62px;
     width: 86px;
     height: 24px;
