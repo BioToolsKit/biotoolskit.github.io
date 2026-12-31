@@ -4576,7 +4576,7 @@ main .join-inner .button { font-size: 16px; }
 .docking-pocket-install-note {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  gap: 16px;
   margin-bottom: 16px;
   padding: 14px 15px;
   border: 1px solid rgba(151,194,123,.25);
@@ -4603,7 +4603,9 @@ main .join-inner .button { font-size: 16px; }
   font-size: 11px;
   line-height: 1.7;
 }
-.docking-pocket-install-note .docking-setup-actions { margin-top: 0; }
+.docking-pocket-install-note > .docking-serve-block { margin-top: 0; }
+.docking-pocket-install-note .docking-setup-actions { margin-top: 10px; }
+.docking-pocket-install-note > .docking-serve-block + .docking-serve-block { margin-top: 0; }
 .docking-pocket-install-note .docking-setup-actions .button {
   min-height: 36px;
   font-size: 11px;

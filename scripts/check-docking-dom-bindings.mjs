@@ -60,6 +60,43 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
   process.exitCode = 1;
 }
 
+
+const installCode = id => {
+  const openingTag = '<code id="' + id + '">';
+  const start = html.indexOf(openingTag);
+  if (start < 0) return "";
+  const contentStart = start + openingTag.length;
+  const end = html.indexOf("</code>", contentStart);
+  return end < 0 ? "" : html.slice(contentStart, end);
+};
+const installCommandRequirements = [
+  ["linux-install-command-text", "install_unix.sh"],
+  ["macos-install-command-text", "install_unix.sh"],
+  ["pocket-install-command-text", "setup_p2rank_windows.ps1"],
+  ["pocket-install-conda-command-text", "conda info --base"]
+];
+for (const [id, required] of installCommandRequirements) {
+  if (!installCode(id).includes(required)) {
+    console.error("First-install command block #" + id + " is missing " + required + ".");
+    process.exitCode = 1;
+  }
+}
+if (!installCode("linux-install-command-text").includes("biotoolskit-dock-install.sh") ||
+    !installCode("macos-install-command-text").includes("biotoolskit-dock-install.sh") ||
+    !installCode("pocket-install-command-text").includes("-ProjectRoot") ||
+    !installCode("pocket-install-conda-command-text").includes("conda activate biotoolskit-dock")) {
+  console.error("Fresh-machine installer invocations are incomplete.");
+  process.exitCode = 1;
+}
+const pocketInstallStyleStart = stylesheet.indexOf(".docking-pocket-install-note {");
+const pocketInstallStyleEnd = stylesheet.indexOf(".docking-pocket-form {", pocketInstallStyleStart);
+const pocketInstallStyle = stylesheet.slice(pocketInstallStyleStart, pocketInstallStyleEnd);
+if (!pocketInstallStyle.includes("gap: 16px;") ||
+    !pocketInstallStyle.includes(".docking-pocket-install-note > .docking-serve-block + .docking-serve-block { margin-top: 0; }")) {
+  console.error("P2Rank platform command cards must have a clear 16px grid gap.");
+  process.exitCode = 1;
+}
+
 const identifierPattern = /\b(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
 const declarationPattern = /\b(?:const|let|var|function)\s+(preparation(?:Receptor|Ligand)[A-Z]\w*)\b/g;
 const uiIdentifiers = new Set(Array.from(source.matchAll(identifierPattern), match => match[1]));
