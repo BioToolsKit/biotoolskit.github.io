@@ -22,7 +22,7 @@ const installPanelStart = html.indexOf('<details class="docking-setup-details" i
 
 if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4') ||
     !html.includes('class="docking-welcome-pointer"') ||
-    !html.includes("assets/images/dock-install-arrow-horizontal-lime.svg?v=20261231-7") ||
+    !html.includes("assets/images/dock-install-arrow-user-variant.svg?v=20261231-8") ||
     !html.includes('data-welcome-message="greeting"') ||
     !html.includes('data-welcome-message="guide"') ||
     !source.includes("initializeWelcomeMascot") ||
@@ -33,9 +33,12 @@ if (!html.includes('assets/images/dock-mascot-kanna-720x1080.avif?v=20261231-4')
     !stylesheet.includes("grid-template-columns: minmax(0, 1fr) minmax(180px, 220px)") ||
     !stylesheet.includes("width: min(100%, 144px)") ||
     !stylesheet.includes("right: 204px;") ||
+    !stylesheet.includes("left: calc(50% - 190px);") ||
+    !stylesheet.includes("right: 25px;") ||
+    !stylesheet.includes("transform: rotate(-55deg);") ||
     !stylesheet.includes("top: -92px;") ||
     !stylesheet.includes("width: 132px;") ||
-    !stylesheet.includes("height: 38px;") ||
+    !stylesheet.includes("height: 36px;") ||
     !stylesheet.includes("transform: translateY(14px);") ||
     !stylesheet.includes("top: 38px;") ||
     !stylesheet.includes("transform: translateX(-50%) translateY(38px);") ||
