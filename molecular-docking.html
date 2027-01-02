@@ -521,10 +521,7 @@ biotoolskit-dock serve</code></pre>
             </div>
             <div class="docking-serve-block">
               <div class="docking-setup-intro"><strong>Windows · Command Prompt</strong></div>
-              <pre class="docking-command-block docking-command-wrap"><code id="pocket-install-command-text">cd /d "%USERPROFILE%\biotoolskit-dock"
-curl.exe -fL --retry 3 "https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/setup_p2rank_windows.ps1" -o "%TEMP%\biotoolskit-p2rank-setup.ps1"
-powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\biotoolskit-p2rank-setup.ps1" -ProjectRoot "%USERPROFILE%\biotoolskit-dock"
-del "%TEMP%\biotoolskit-p2rank-setup.ps1"</code></pre>
+              <pre class="docking-command-block docking-command-wrap"><code id="pocket-install-command-text">cd /d "%USERPROFILE%\biotoolskit-dock" && curl.exe -fL --retry 3 "https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/setup_p2rank_windows.ps1" -o "%TEMP%\biotoolskit-p2rank-setup.ps1" && powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\biotoolskit-p2rank-setup.ps1" -ProjectRoot "%USERPROFILE%\biotoolskit-dock"</code></pre>
               <div class="docking-setup-actions">
                 <button class="button button-quiet" type="button" data-copy-source="pocket-install-command-text" data-copy-status="pocket-install-copy-status">Copy Windows P2Rank commands</button>
                 <span class="docking-setup-copy-status" id="pocket-install-copy-status" role="status" aria-live="polite">Automatically installs Java 17+ and Git for Windows when missing. Requires Windows Package Manager (winget).</span>
