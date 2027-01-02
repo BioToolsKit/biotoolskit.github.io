@@ -190,6 +190,57 @@ biotoolskit-dock serve</code></pre>
               </div>
             </details>
 
+            <details class="docking-platform-details docking-clean-reinstall">
+              <summary>Clean reinstall · Remove an incomplete or broken Dock installation</summary>
+              <div class="docking-platform-content">
+                <div class="docking-setup-intro">
+                  <p>If a previous installation stopped halfway or you want to start again, close BioToolsKit Dock first (press Ctrl+C in its terminal). Run only the cleanup block for your operating system, then return to the installation instructions above. These commands remove BioToolsKit Dock and its managed Vina, P2Rank and structure-preparation files; they do not uninstall system-wide Python, Java, Git, Conda/Miniforge or other applications.</p>
+                  <p><strong>Warning:</strong> this deletes the local Dock installation folder and its virtual environment. Back up any project files you saved inside that folder before continuing.</p>
+                </div>
+
+                <div class="docking-serve-block">
+                  <div class="docking-setup-intro"><strong>Windows · Command Prompt</strong></div>
+                  <pre class="docking-command-block"><code id="windows-clean-install-command-text">rmdir /s /q "%USERPROFILE%\biotoolskit-dock"
+rmdir /s /q "%LOCALAPPDATA%\BioToolsKit\Dock\structure-tools"
+del /q "%LOCALAPPDATA%\BioToolsKit\Dock\structure-tools.json"
+rmdir /s /q "%LOCALAPPDATA%\BioToolsKit\tools\AutoDock-Vina"
+rmdir /s /q "%LOCALAPPDATA%\BioToolsKit\tools\P2Rank"</code></pre>
+                  <div class="docking-setup-actions">
+                    <button class="button button-quiet" type="button" data-copy-source="windows-clean-install-command-text" data-copy-status="windows-clean-install-copy-status">Copy Windows cleanup commands</button>
+                    <span class="docking-setup-copy-status" id="windows-clean-install-copy-status" role="status" aria-live="polite">Removes the Dock project, virtual environment and managed tools.</span>
+                  </div>
+                </div>
+
+                <div class="docking-serve-block">
+                  <div class="docking-setup-intro"><strong>Linux · Bash / Terminal</strong></div>
+                  <pre class="docking-command-block"><code id="linux-clean-install-command-text">conda env remove --name biotoolskit-dock --yes
+rm -rf "$HOME/biotoolskit-dock"
+rm -rf "$HOME/.local/share/biotoolskit-dock/structure-tools"
+rm -f "$HOME/.config/biotoolskit-dock/structure-tools.json"
+rm -rf "$HOME/.local/share/BioToolsKit/tools/AutoDock-Vina"
+rm -rf "$HOME/.local/share/BioToolsKit/tools/P2Rank"</code></pre>
+                  <div class="docking-setup-actions">
+                    <button class="button button-quiet" type="button" data-copy-source="linux-clean-install-command-text" data-copy-status="linux-clean-install-copy-status">Copy Linux cleanup commands</button>
+                    <span class="docking-setup-copy-status" id="linux-clean-install-copy-status" role="status" aria-live="polite">Removes the Dock Conda environment, project and managed tools. Miniforge is retained.</span>
+                  </div>
+                </div>
+
+                <div class="docking-serve-block">
+                  <div class="docking-setup-intro"><strong>macOS · Terminal</strong></div>
+                  <pre class="docking-command-block"><code id="macos-clean-install-command-text">conda env remove --name biotoolskit-dock --yes
+rm -rf "$HOME/biotoolskit-dock"
+rm -rf "$HOME/.local/share/biotoolskit-dock/structure-tools"
+rm -f "$HOME/.config/biotoolskit-dock/structure-tools.json"
+rm -rf "$HOME/.local/share/BioToolsKit/tools/AutoDock-Vina"
+rm -rf "$HOME/.local/share/BioToolsKit/tools/P2Rank"</code></pre>
+                  <div class="docking-setup-actions">
+                    <button class="button button-quiet" type="button" data-copy-source="macos-clean-install-command-text" data-copy-status="macos-clean-install-copy-status">Copy macOS cleanup commands</button>
+                    <span class="docking-setup-copy-status" id="macos-clean-install-copy-status" role="status" aria-live="polite">Removes the Dock Conda environment, project and managed tools. Miniforge is retained.</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+
             <div class="docking-setup-reconnect-note">
               <strong>When Do I Need a New Pairing Code?</strong>
               <p>If the Dock process is still running and this browser tab has its saved session, select <strong>Connect / Verify Runner</strong> — no new code is needed. If you stopped or restarted Dock, run the separate Start Dock block above and use the new URL and one-time code printed in the terminal. If you lost the browser tab's saved session but Dock is still paired, stop Dock with Ctrl+C and start it again to generate a fresh code. You never need to reinstall just to reconnect.</p>
