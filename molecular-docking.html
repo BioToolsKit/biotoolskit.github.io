@@ -94,7 +94,7 @@
 powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\biotoolskit-install.ps1"</code></pre>
                 <div class="docking-setup-actions">
                   <button class="button button-primary" type="button" data-copy-source="windows-install-command-text" data-copy-status="windows-install-copy-status">Copy Windows Installation Commands</button>
-                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Includes Java 17+ for P2Rank, protein repair and ligand-state tools. Git for Windows is not required.</span>
+                  <span class="docking-setup-copy-status" id="windows-install-copy-status" role="status" aria-live="polite">Includes Java 17+, Vina, the structure worker and P2Rank 2.5.1 in first-time setup. Git for Windows is not required.</span>
                 </div>
 
                 <div class="docking-serve-block">
@@ -141,7 +141,7 @@ bash "$HOME/biotoolskit-dock-install.sh"
 rm -f "$HOME/biotoolskit-dock-install.sh"</code></pre>
                 <div class="docking-setup-actions">
                   <button class="button button-primary" type="button" data-copy-source="linux-install-command-text" data-copy-status="linux-install-copy-status">Copy Linux install commands</button>
-                  <span class="docking-setup-copy-status" id="linux-install-copy-status" role="status" aria-live="polite">Run once. Installs Miniforge when needed, plus chemistry, Vina and structure-preparation tools.</span>
+                  <span class="docking-setup-copy-status" id="linux-install-copy-status" role="status" aria-live="polite">Run once. Installs Miniforge if needed, chemistry, Vina, the structure worker and P2Rank 2.5.1; verifies all capabilities.</span>
                 </div>
 
                 <div class="docking-serve-block">
@@ -171,7 +171,7 @@ bash "$HOME/biotoolskit-dock-install.sh"
 rm -f "$HOME/biotoolskit-dock-install.sh"</code></pre>
                 <div class="docking-setup-actions">
                   <button class="button button-primary" type="button" data-copy-source="macos-install-command-text" data-copy-status="macos-install-copy-status">Copy macOS install commands</button>
-                  <span class="docking-setup-copy-status" id="macos-install-copy-status" role="status" aria-live="polite">Run once. Requires Git and Conda/Miniforge.</span>
+                  <span class="docking-setup-copy-status" id="macos-install-copy-status" role="status" aria-live="polite">Run once. Installs Conda/Miniforge if needed, Vina, the structure worker and P2Rank 2.5.1; verifies all capabilities.</span>
                 </div>
 
                 <div class="docking-serve-block">
@@ -567,30 +567,27 @@ rm -rf "$HOME/.local/share/BioToolsKit/tools/P2Rank"</code></pre>
 
           <div class="docking-pocket-install-note" id="pocket-install-instructions">
             <div>
-              <strong>Install P2Rank once on this computer</strong>
-              <p>P2Rank 2.5.1 is an optional download of about 276 MB. Java 17+ is installed during the first Dock installation. The Windows commands below install Java 17+ when missing. P2Rank is launched directly through Java with a Windows-native classpath; Git for Windows/Git Bash is not required. Linux/macOS use the Java runtime in the Dock Conda environment. Complete first-time Dock installation before running the matching P2Rank block.</p>
+              <strong>P2Rank is included in first-time installation</strong>
+              <p>New Windows, Linux and macOS installations now download and verify P2Rank 2.5.1 automatically, along with Java 17+ and the structure-preparation worker. The P2Rank archive is about 276 MB. You do not need to copy a separate P2Rank command before connecting the website or entering the pairing code. The commands below are for updating or repairing an existing Dock installation.</p>
             </div>
             <div class="docking-serve-block">
-              <div class="docking-setup-intro"><strong>Windows · Command Prompt</strong></div>
-              <pre class="docking-command-block docking-command-wrap"><code id="pocket-install-command-text">cd /d "%USERPROFILE%\biotoolskit-dock"
-curl.exe -fL --retry 3 "https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/setup_p2rank_windows.ps1" -o "%TEMP%\biotoolskit-p2rank-setup.ps1"
-powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\biotoolskit-p2rank-setup.ps1" -ProjectRoot "%USERPROFILE%\biotoolskit-dock"</code></pre>
+              <div class="docking-setup-intro"><strong>Update an existing Windows installation · Command Prompt</strong></div>
+              <pre class="docking-command-block docking-command-wrap"><code id="pocket-install-command-text">cd /d "%USERPROFILE%\\biotoolskit-dock"
+update_windows.bat</code></pre>
               <div class="docking-setup-actions">
-                <button class="button button-quiet" type="button" data-copy-source="pocket-install-command-text" data-copy-status="pocket-install-copy-status">Copy Windows P2Rank commands</button>
-                <span class="docking-setup-copy-status" id="pocket-install-copy-status" role="status" aria-live="polite">Automatically installs Java 17+ when missing. Requires Windows Package Manager (winget).</span>
+                <button class="button button-quiet" type="button" data-copy-source="pocket-install-command-text" data-copy-status="pocket-install-copy-status">Copy Windows update commands</button>
+                <span class="docking-setup-copy-status" id="pocket-install-copy-status" role="status" aria-live="polite">Refreshes the backend, reinstalls optional tools and checks P2Rank.</span>
               </div>
             </div>
             <div class="docking-serve-block">
-              <div class="docking-setup-intro"><strong>Linux / macOS · Conda</strong></div>
+              <div class="docking-setup-intro"><strong>Update an existing Linux / macOS installation · Bash or Terminal</strong></div>
               <pre class="docking-command-block"><code id="pocket-install-conda-command-text">cd "$HOME/biotoolskit-dock"
-source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate biotoolskit-dock
-java -version
-biotoolskit-dock install-p2rank
-biotoolskit-dock check --pocket</code></pre>
+curl -fL --retry 3 "https://raw.githubusercontent.com/BioToolsKit/biotoolskit-dock/main/update_unix.sh" -o "$HOME/biotoolskit-dock-update.sh"
+bash "$HOME/biotoolskit-dock-update.sh"
+rm -f "$HOME/biotoolskit-dock-update.sh"</code></pre>
               <div class="docking-setup-actions">
-                <button class="button button-quiet" type="button" data-copy-source="pocket-install-conda-command-text" data-copy-status="pocket-install-conda-copy-status">Copy Conda P2Rank commands</button>
-                <span class="docking-setup-copy-status" id="pocket-install-conda-copy-status" role="status" aria-live="polite">Uses OpenJDK 17 from the Dock Conda environment.</span>
+                <button class="button button-quiet" type="button" data-copy-source="pocket-install-conda-command-text" data-copy-status="pocket-install-conda-copy-status">Copy Linux / macOS update commands</button>
+                <span class="docking-setup-copy-status" id="pocket-install-conda-copy-status" role="status" aria-live="polite">Reuses the existing Conda environment, repairs worker registration, installs P2Rank and verifies all capabilities.</span>
               </div>
             </div>
           </div>
